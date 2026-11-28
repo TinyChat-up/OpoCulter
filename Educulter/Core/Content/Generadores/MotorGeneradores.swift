@@ -148,6 +148,7 @@ enum MotorGeneradores {
             GeneradorTildeContexto(),
             // Fase 05K: volúmenes, sucesos, palabras variables y diccionario.
             GeneradorVolumen(), GeneradorSucesos(), GeneradorPalabrasVariables(), GeneradorLema(), GeneradorOrdenAlfabetico(),
+            GeneradorFrecuencias(), GeneradorMedidasCentrales(),
         ]
         return Dictionary(uniqueKeysWithValues: todos.map { ($0.tipo, $0) })
     }()

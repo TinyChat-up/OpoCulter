@@ -23,6 +23,7 @@ enum RespuestaEjemplo {
         case .rayosX(let p): .rayosX(p.respuestaCorrecta)
         case .editor(let p): .editor(p.respuestaCorrecta)
         case .figuraVolumen(let p): .volumen(p.respuestaCorrecta)
+        case .frecuencias(let p): .frecuencias(p.respuestaCorrecta)
         }
     }
 
@@ -95,6 +96,15 @@ enum RespuestaEjemplo {
             var r = p.respuestaCorrecta
             r.resultado = p.erroneos.sorted { $0.key < $1.key }.first { $0.value != p.resultado }?.value ?? "0"
             return .volumen(r)
+        case .frecuencias(let p):
+            // La primera casilla por rellenar (o la pregunta) con un valor equivocado.
+            var r = p.respuestaCorrecta
+            if let c = p.celdasPorRellenar.first {
+                r.valores[c.id] = c.erroneos.sorted { $0.key < $1.key }.first?.value ?? "\((Payload.Frecuencias.valor(c.valor)?.valorDouble ?? 0) + 1)".replacingOccurrences(of: ".", with: ",")
+            } else if let q = p.pregunta {
+                r.valores[Payload.Frecuencias.idPregunta] = q.erroneos.sorted { $0.key < $1.key }.first?.value ?? "0"
+            }
+            return .frecuencias(r)
         }
     }
 }
@@ -166,6 +176,8 @@ enum DescripcionSolucion {
             return p.faltas.map { "«\($0.correcta.trimmingCharacters(in: .punctuationCharacters))»: \($0.uso)" }.joined(separator: "; ")
         case .figuraVolumen(let p):
             return "\(p.resultado) \(p.unidad)"
+        case .frecuencias(let p):
+            return p.textoSolucion
         }
     }
 }
@@ -193,6 +205,7 @@ extension Respuesta {
         case (.rayosX(let p), .rayosX(let r)): r.capa > p.capas
         case (.editor, .editor(let r)): !r.marcadas.isEmpty && r.marcadas.allSatisfy { r.cambios[$0] != nil }
         case (.figuraVolumen, .volumen(let r)): r.unidad != nil && Racional.interpretar(r.resultado) != nil
+        case (.frecuencias(let p), .frecuencias(let r)): p.completa(r)
         default: false
         }
     }

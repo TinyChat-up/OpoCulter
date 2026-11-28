@@ -101,7 +101,9 @@ struct ValidadorContenido: Sendable {
     static let maxCaracteresRegla = 140
     /// Errores con el texto literal de la dirección (D-143): no se recortan, así que no se les
     /// aplican los dos límites de arriba.
-    static let textosDeLaDireccion: Set<String> = ["ERR.LEN.ORT.CTX.1"]
+    static let textosDeLaDireccion: Set<String> = ["ERR.LEN.ORT.CTX.1",
+                                                   // Fase 05L §0.6: revisión de la dirección de los errores de la 05K.
+                                                   "ERR.MAT.GEO.VOL.8", "ERR.MAT.GEO.VOL.9", "ERR.LEN.CLA.VAR.1", "ERR.LEN.CLA.VAR.2"]
 
     /// Catálogo de errores: ids, competencias, textos, remedios y patrones; y que los errores
     /// puestos a mano en los ítems estáticos existan.
@@ -313,6 +315,7 @@ struct ValidadorContenido: Sendable {
         case .recuerdo(let p): validarRecuerdo(p)
         case .figuraArea(let p): validarFigura(p)
         case .figuraVolumen(let p): validarVolumen(p)
+        case .frecuencias(let p): validarFrecuencias(p)
         case .rayosX(let p): validarRayosX(p)
         case .editor(let p): validarEditor(p)
         }
@@ -363,6 +366,29 @@ struct ValidadorContenido: Sendable {
             if p.tokens.first(where: { $0.id == f.token })?.texto == f.correcta { m.append("editor: la falta ya está bien escrita") }
             if f.uso.isEmpty { m.append("editor: falta sin uso") }
         }
+        return m
+    }
+
+    private func validarFrecuencias(_ p: Payload.Frecuencias) -> [String] {
+        var m: [String] = []
+        if p.categorias.isEmpty { m.append("frecuencias sin categorías") }
+        m += Self.idsUnicos(p.categorias.map(\.id), "categorías")
+        m += Self.idsUnicos(p.celdas.map(\.id), "casillas")
+        if p.celdasPorRellenar.isEmpty && p.pregunta == nil { m.append("frecuencias sin nada que completar") }
+        let cats = Set(p.categorias.map(\.id)), cols = Set(p.columnas.map(\.id))
+        if p.celdas.contains(where: { c in c.categoria.map { !cats.contains($0) } ?? false || !cols.contains(c.columna) }) { m.append("casilla de una fila o columna inexistente") }
+        if p.celdas.contains(where: { Racional.interpretar($0.valor) == nil }) { m.append("casilla sin valor numérico") }
+        if p.celdas.contains(where: { c in c.erroneos.values.contains { Racional.interpretar($0)?.valor == Racional.interpretar(c.valor)?.valor } }) { m.append("un error típico da el valor correcto") }
+        if let q = p.pregunta {
+            guard let v = Racional.interpretar(q.valor)?.valor else { return m + ["pregunta sin valor numérico"] }
+            if q.erroneos.values.contains(where: { Racional.interpretar($0)?.valor == v }) { m.append("un error típico da la respuesta correcta") }
+        }
+        if !p.fichas.isEmpty {
+            if p.fichas.contains(where: { !cats.contains($0.categoria) }) { m.append("ficha de una categoría inexistente") }
+            for c in p.categorias where p.fichas.filter({ $0.categoria == c.id }).count != c.absoluta { m.append("las fichas de \(c.nombre) no dan su frecuencia") }
+        }
+        if p.categorias.map(\.absoluta).contains(where: { $0 < 0 }) { m.append("frecuencia negativa") }
+        if p.descripcion.isEmpty { m.append("frecuencias sin descripción para VoiceOver") }
         return m
     }
 

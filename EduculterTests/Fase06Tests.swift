@@ -464,7 +464,7 @@ struct ServicioAccesoStoreKitTests {
     @Test("Productos: un grupo con mensual 9,99 € y anual 49,99 €, los dos con 7 días gratis")
     func productos() async throws {
         let productos = try await Product.products(for: ProductosPremium.todos)
-        #expect(Set(productos.map(\.id)) == ["com.educulter.dev.premium.mensual", "com.educulter.dev.premium.anual"])
+        #expect(Set(productos.map(\.id)) == ["com.educulter.app.premium.mensual", "com.educulter.app.premium.anual"])
         let grupo = Set(productos.compactMap(\.subscription?.subscriptionGroupID))
         #expect(grupo.count == 1)
         let ofertas = await servicio().ofertas()

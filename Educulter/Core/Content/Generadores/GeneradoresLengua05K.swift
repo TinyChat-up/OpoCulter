@@ -209,7 +209,7 @@ struct GeneradorPalabrasVariables: GeneradorItems {
         return Muestra(clave: "\(justificar ? "just" : "var")|" + elegidas.map(\.texto).sorted().joined(separator: ","),
                        valores: ["pregunta": pregunta], payload: .clasificar(payload),
                        explicacion: "Son variables el sustantivo, el adjetivo, el determinante, el pronombre y el verbo; son invariables el adverbio, la preposición, la conjunción y la interjección.",
-                       erroresHabituales: errores, pistas: ["Prueba a ponerla en plural o en femenino: si no admite ningún cambio, es invariable."],
+                       erroresHabituales: errores, pistas: ["Prueba a cambiarla: ponla en plural, en femenino o, si es un verbo, en otra persona. Si no admite ningún cambio, es invariable."],
                        complejidad: Double(nivel) + Double(elegidas.filter { $0.texto.count <= 2 }.count) * 0.05,
                        datos: ["palabras": elegidas.map { "\($0.texto):\($0.clase)" }.joined(separator: ";")])
     }

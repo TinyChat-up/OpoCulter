@@ -33,6 +33,8 @@ enum Respuesta: Codable, Sendable, Equatable {
     case editor(RespuestaEditor)
     /// 05K: «Capas y sólidos».
     case volumen(RespuestaVolumen)
+    /// 05L: «Datos vivos».
+    case frecuencias(RespuestaFrecuencias)
 
     struct ParRespuesta: Codable, Sendable, Equatable, Hashable {
         var izquierda: String
@@ -129,6 +131,8 @@ enum Evaluador {
         case (.figuraArea(let p), .figura(let r)):
             return evaluarFigura(p, r)
         case (.figuraVolumen(let p), .volumen(let r)):
+            return p.evaluar(r)
+        case (.frecuencias(let p), .frecuencias(let r)):
             return p.evaluar(r)
         case (.rayosX(let p), .rayosX(let r)):
             let errores = (1...p.capas).flatMap { p.errores(capa: $0, r) }

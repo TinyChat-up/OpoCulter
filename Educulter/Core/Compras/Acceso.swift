@@ -61,10 +61,10 @@ enum TablaAcceso {
 /// Productos de la suscripción «Premium» (un grupo, dos suscripciones autorrenovables con 7 días
 /// gratis). Los ids se derivan del identificador del paquete: `<bundleID>.premium.mensual|anual`.
 enum ProductosPremium {
-    static let prefijoPorDefecto = "com.educulter.dev"
+    static let prefijoPorDefecto = "com.educulter.app"
 
     static func prefijo(_ bundle: Bundle = .main) -> String {
-        // En los tests, el paquete principal es la app anfitriona (com.educulter.dev).
+        // En los tests, el paquete principal es la app anfitriona (com.educulter.app).
         bundle.bundleIdentifier ?? prefijoPorDefecto
     }
 

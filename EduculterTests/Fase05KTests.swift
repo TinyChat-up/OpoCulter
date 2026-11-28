@@ -453,7 +453,7 @@ struct Fase05KIntegracionTests {
         #expect(bloque("MAT.GEO.VOL.T01", .regla) == "El volumen de un prisma es el área de la base por la altura. En un ortoedro: largo · ancho · alto.")
         #expect(bloque("MAT.GEO.VOL.T01", .truco) == "Piensa en capas: el área de la base es una capa y la altura dice cuántas capas hay.")
         #expect(bloque("MAT.PRO.SUCESOS.T01", .truco) == "Escribe primero el espacio muestral completo; después marca los resultados de cada suceso.")
-        #expect(bloque("LEN.CLA.VAR.T01", .truco) == "Prueba a ponerla en plural o en femenino: si no admite ningún cambio, es invariable.")
+        #expect(bloque("LEN.CLA.VAR.T01", .truco) == "Prueba a cambiarla: ponla en plural, en femenino o, si es un verbo, en otra persona. Si no admite ningún cambio, es invariable.")
         #expect(bloque("LEN.LEX.DICC.T01", .regla) == "En el diccionario, los verbos aparecen en infinitivo; los sustantivos, en singular; y los adjetivos, en masculino singular.")
         #expect(bloque("LEN.LEX.DICC.T01", .truco) == "Desde 2010, «ch» y «ll» no son letras aparte: «chocolate» va entre «cesta» y «cielo».")
         // LEN.LEX.DICC.T01 conserva sus bloques anteriores.

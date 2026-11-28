@@ -28,13 +28,13 @@
 
 ## 4. Crear la app y los 2 productos en App Store Connect
 
-**Antes de crear nada, avisa a la dirección**: el identificador de la app es hoy `com.educulter.dev` y los productos se llaman como él. Si se cambia en la fase 08, hay que cambiar también los productos.
+El identificador definitivo de la app es **`com.educulter.app`** (decidido en la fase 05L). Si al registrarlo Apple dice que está ocupado, usa el alternativo **`com.alejandropaya.educulter`**, avisa a la dirección y cambia también el prefijo de los dos productos (por ejemplo, `com.alejandropaya.educulter.premium.mensual`).
 
 1. **Apps** > **+** > **Nueva app**.
    - Plataforma: iOS.
    - Nombre: el comercial que decida la dirección.
    - Idioma principal: Español (España).
-   - Identificador del paquete: `com.educulter.dev` (o el definitivo que diga la dirección).
+   - Identificador del paquete: `com.educulter.app` (alternativo: `com.alejandropaya.educulter`). Si no aparece en la lista, créalo antes en <https://developer.apple.com/account/resources/identifiers> > **+** > App IDs > App, con ese mismo identificador.
    - SKU: `educulter-ios`.
 2. Dentro de la app > **Suscripciones** > **Crear** un grupo de suscripción:
    - Nombre de referencia: `Premium`.
@@ -44,7 +44,7 @@
 | Dato | Mensual | Anual |
 |---|---|---|
 | Nombre de referencia | Premium mensual | Premium anual |
-| ID del producto | `com.educulter.dev.premium.mensual` | `com.educulter.dev.premium.anual` |
+| ID del producto | `com.educulter.app.premium.mensual` | `com.educulter.app.premium.anual` |
 | Duración | 1 mes | 1 año |
 | Precio (España) | 9,99 € | 49,99 € |
 | Nivel en el grupo | 2 | 1 (el más alto) |
@@ -92,6 +92,15 @@ ADMOB_INTERSTICIAL_ID = ca-app-pub-1234567890123456/1234567890
 2. No pongas comillas ni espacios de más. No toques `Config/Anuncios-Debug.xcconfig`: Debug usa siempre los de prueba de Google.
 3. Si lo prefieres, mándale los dos identificadores a la dirección y Claude Code los pega.
 4. Mientras alguno siga pendiente (los ceros o `PENDIENTE`), tenga otro formato o sea de prueba, la versión de Release no muestra anuncios ni da error.
+
+## 7. Antes de enviar a Apple: comprobación obligatoria
+
+Antes de subir cualquier compilación a App Store Connect (TestFlight o revisión), Claude Code ejecuta `scripts/comprobar_archive.sh` sobre el archive de Release. Si dice «NO SE ENVÍA A APPLE», no se envía.
+
+- [ ] **Bloqueante (D-161):** no se envía a Apple si el ID de AdMob es el marcador de ceros (`ca-app-pub-0000000000000000~0000000000`) o el intersticial es `PENDIENTE`.
+- [ ] Bloqueante: el `.app` no lleva IDs de prueba de Google, ni `pendiente/`, ni el interruptor de Premium simulado, ni un `.storekit`.
+- [ ] Bloqueante: el bundle ID es `com.educulter.app` (o el alternativo `com.alejandropaya.educulter`) y está `PrivacyInfo.xcprivacy`.
+- [ ] Aviso: la política de privacidad ya no es la URL provisional (fase 08).
 
 ## Otros pendientes para la fase 08
 

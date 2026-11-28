@@ -25,6 +25,8 @@ enum Mecanica: String, Codable, Sendable, CaseIterable {
     case editor
     /// Fase 05K: volumen de un sólido por capas («Capas y sólidos»).
     case figuraVolumen
+    /// 05L: «Datos vivos» (frecuencias con gráfico).
+    case frecuencias
 }
 
 /// Peldaños de la escalera de dominio.
@@ -204,6 +206,7 @@ enum Payload: Sendable, Equatable {
     case rayosX(RayosX)
     case editor(Editor)
     case figuraVolumen(FiguraVolumen)
+    case frecuencias(Frecuencias)
 
     var mecanica: Mecanica {
         switch self {
@@ -225,6 +228,7 @@ enum Payload: Sendable, Equatable {
         case .rayosX: .rayosX
         case .editor: .editor
         case .figuraVolumen: .figuraVolumen
+        case .frecuencias: .frecuencias
         }
     }
 
@@ -412,6 +416,7 @@ enum Payload: Sendable, Equatable {
         case .rayosX: .rayosX(try RayosX(from: decoder))
         case .editor: .editor(try Editor(from: decoder))
         case .figuraVolumen: .figuraVolumen(try FiguraVolumen(from: decoder))
+        case .frecuencias: .frecuencias(try Frecuencias(from: decoder))
         }
     }
 
@@ -435,6 +440,7 @@ enum Payload: Sendable, Equatable {
         case .rayosX(let p): try p.encode(to: encoder)
         case .editor(let p): try p.encode(to: encoder)
         case .figuraVolumen(let p): try p.encode(to: encoder)
+        case .frecuencias(let p): try p.encode(to: encoder)
         }
     }
 }

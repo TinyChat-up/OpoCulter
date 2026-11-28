@@ -638,6 +638,10 @@
     {
      "generador": "estadisticaBasica",
      "patron": "^El rango es"
+    },
+    {
+     "generador": "medidasCentrales",
+     "patron": "^El rango es"
     }
    ]
   },
@@ -653,6 +657,10 @@
    "detecta": [
     {
      "generador": "estadisticaBasica",
+     "patron": "^La moda es"
+    },
+    {
+     "generador": "medidasCentrales",
      "patron": "^La moda es"
     }
    ]
@@ -670,6 +678,10 @@
     {
      "generador": "estadisticaBasica",
      "patron": "ordenar los datos"
+    },
+    {
+     "generador": "medidasCentrales",
+     "patron": "ordenar los datos"
     }
    ]
   },
@@ -685,6 +697,10 @@
    "detecta": [
     {
      "generador": "estadisticaBasica",
+     "patron": "^(La media se divide|Falta dividir)"
+    },
+    {
+     "generador": "medidasCentrales",
      "patron": "^(La media se divide|Falta dividir)"
     }
    ]
@@ -2239,11 +2255,11 @@
   {
    "id": "ERR.MAT.GEO.VOL.8",
    "competencia": "MAT.GEO.VOL",
-   "descripcion": "Das lo que baja el agua, no la altura final.",
+   "descripcion": "Das lo que baja el agua, no la altura que queda.",
    "remedio": {
     "plantilla": "MAT.GEO.VOL.G06",
     "dificultad": 6,
-    "explicacion": "Calcula cuánto baja el agua y réstalo de la altura que tenía."
+    "explicacion": "Pasa los litros que se sacan a dm³, divide entre el área de la base para saber cuánto baja el agua y réstalo de la altura que tenía."
    },
    "detecta": [
     {
@@ -2255,11 +2271,11 @@
   {
    "id": "ERR.MAT.GEO.VOL.9",
    "competencia": "MAT.GEO.VOL",
-   "descripcion": "Te equivocas al calcular un paso del volumen.",
+   "descripcion": "Te saltas una medida o multiplicas mal.",
    "remedio": {
     "plantilla": "MAT.GEO.VOL.G02",
     "dificultad": 2,
-    "explicacion": "Comprueba cada paso: área de la base (largo · ancho) y después, por la altura."
+    "explicacion": "Calcula primero el área de la base (largo · ancho) y después multiplícala por la altura. Comprueba que has usado las tres medidas."
    },
    "detecta": [
     {
@@ -2387,7 +2403,7 @@
    "remedio": {
     "plantilla": "LEN.CLA.VAR.G01",
     "dificultad": 2,
-    "explicacion": "Prueba a ponerla en plural o en femenino: si no admite ningún cambio, es invariable."
+    "explicacion": "Prueba a cambiarla: ponla en plural, en femenino o, si es un verbo, en otra persona (canto, cantamos). Si no admite ningún cambio, es invariable."
    },
    "detecta": [
     {
@@ -2403,7 +2419,7 @@
    "remedio": {
     "plantilla": "LEN.CLA.VAR.G02",
     "dificultad": 3,
-    "explicacion": "Adjetivos y determinantes varían en género y número; los verbos, en persona y número."
+    "explicacion": "Sustantivos: varían en número (y algunos en género). Adjetivos, determinantes y pronombres: en género y número. Verbos: en persona y número (y también en tiempo y modo)."
    },
    "detecta": [
     {
@@ -2489,6 +2505,182 @@
     {
      "generador": "ordenAlfabetico",
      "patron": "compara letra a letra"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.CENTRAL.5",
+   "competencia": "MAT.EST.CENTRAL",
+   "descripcion": "Promedias los valores de la tabla sin tener en cuenta sus frecuencias.",
+   "remedio": {
+    "plantilla": "MAT.EST.CENTRAL.G05",
+    "dificultad": 5,
+    "explicacion": "Multiplica cada valor por su frecuencia, suma los productos y divide entre el total de datos."
+   },
+   "detecta": [
+    {
+     "generador": "medidasCentrales",
+     "patron": "^Has hecho la media de los valores sin tener en cuenta"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.CENTRAL.6",
+   "competencia": "MAT.EST.CENTRAL",
+   "descripcion": "Con N par, tomas un dato central en vez de su media.",
+   "remedio": {
+    "plantilla": "MAT.EST.CENTRAL.G04",
+    "dificultad": 3,
+    "explicacion": "Con un número par de datos, la mediana es la media de los dos centrales: súmalos y divide entre 2."
+   },
+   "detecta": [
+    {
+     "generador": "medidasCentrales",
+     "patron": "^Con un número par de datos"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.CENTRAL.7",
+   "competencia": "MAT.EST.CENTRAL",
+   "descripcion": "Divides entre los valores distintos, no entre el total de datos.",
+   "remedio": {
+    "plantilla": "MAT.EST.CENTRAL.G05",
+    "dificultad": 5,
+    "explicacion": "La media se divide entre el número total de datos (N), aunque algunos valores se repitan."
+   },
+   "detecta": [
+    {
+     "generador": "medidasCentrales",
+     "patron": "^Divides entre el número de valores distintos"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.CENTRAL.8",
+   "competencia": "MAT.EST.CENTRAL",
+   "descripcion": "No ves que dos datos empatan y hay dos modas.",
+   "remedio": {
+    "plantilla": "MAT.EST.CENTRAL.G03",
+    "dificultad": 2,
+    "explicacion": "Si dos datos se repiten las mismas veces, y más que los demás, hay dos modas."
+   },
+   "detecta": [
+    {
+     "generador": "medidasCentrales",
+     "patron": "^Hay (dos modas|una sola moda)"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.CENTRAL.9",
+   "competencia": "MAT.EST.CENTRAL",
+   "descripcion": "Das cuántas veces se repite el dato en vez del dato.",
+   "remedio": {
+    "plantilla": "MAT.EST.CENTRAL.G03",
+    "dificultad": 2,
+    "explicacion": "La moda es el dato que más se repite; su frecuencia solo dice cuántas veces sale."
+   },
+   "detecta": [
+    {
+     "generador": "medidasCentrales",
+     "patron": "^Das cuántas veces se repite"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.FREC.1",
+   "competencia": "MAT.EST.FREC",
+   "descripcion": "Divides al revés: el total entre la frecuencia.",
+   "remedio": {
+    "plantilla": "MAT.EST.FREC.G02",
+    "dificultad": 2,
+    "explicacion": "La frecuencia relativa es la absoluta entre el total: fr = f ÷ N."
+   },
+   "detecta": [
+    {
+     "generador": "frecuencias",
+     "patron": "^Has dividido al revés"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.FREC.2",
+   "competencia": "MAT.EST.FREC",
+   "descripcion": "Te dejas datos en el recuento o cuentas uno dos veces.",
+   "remedio": {
+    "plantilla": "MAT.EST.FREC.G01",
+    "dificultad": 1,
+    "explicacion": "Cuenta cada ficha una sola vez y comprueba al final que el recuento suma el total."
+   },
+   "detecta": [
+    {
+     "generador": "frecuencias",
+     "patron": "^Revisa el recuento"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.FREC.3",
+   "competencia": "MAT.EST.FREC",
+   "descripcion": "Tus frecuencias relativas no suman 1.",
+   "remedio": {
+    "plantilla": "MAT.EST.FREC.G03",
+    "dificultad": 3,
+    "explicacion": "Las relativas suman 1, los porcentajes 100 y los ángulos 360°: compruébalo al final."
+   },
+   "detecta": [
+    {
+     "generador": "frecuencias",
+     "patron": "^Las frecuencias relativas suman 1"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.FREC.4",
+   "competencia": "MAT.EST.FREC",
+   "descripcion": "Confundes el decimal y el porcentaje: falta × 100 o ÷ 100.",
+   "remedio": {
+    "plantilla": "MAT.EST.FREC.G03",
+    "dificultad": 3,
+    "explicacion": "Del decimal al porcentaje, multiplica por 100; del porcentaje al decimal, divide entre 100."
+   },
+   "detecta": [
+    {
+     "generador": "frecuencias",
+     "patron": "^(Eso es el decimal|Pasa el porcentaje a decimal)"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.FREC.5",
+   "competencia": "MAT.EST.FREC",
+   "descripcion": "Calculas sobre otra categoría o una sola fila, no sobre el total.",
+   "remedio": {
+    "plantilla": "MAT.EST.FREC.G05",
+    "dificultad": 5,
+    "explicacion": "La frecuencia relativa y el porcentaje se calculan siempre sobre el total de datos."
+   },
+   "detecta": [
+    {
+     "generador": "frecuencias",
+     "patron": "^(Calcula sobre el total|Usa los totales)"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.FREC.6",
+   "competencia": "MAT.EST.FREC",
+   "descripcion": "Multiplicas por 100 en vez de por 360 en los sectores.",
+   "remedio": {
+    "plantilla": "MAT.EST.FREC.G06",
+    "dificultad": 6,
+    "explicacion": "El círculo entero son 360°: ángulo = fr · 360° (y al revés, divide entre 360)."
+   },
+   "detecta": [
+    {
+     "generador": "frecuencias",
+     "patron": "^En los sectores el total son 360"
     }
    ]
   }

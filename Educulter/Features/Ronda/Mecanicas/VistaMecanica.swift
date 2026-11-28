@@ -64,6 +64,7 @@ struct VistaMecanica: View {
             case .rayosX(let p): MecanicaRayosX(p: p, ctx: contexto, respuesta: respuesta)
             case .editor(let p): MecanicaEditor(p: p, ctx: contexto, respuesta: respuesta)
             case .figuraVolumen(let p): MecanicaVolumen(p: p, ctx: contexto, respuesta: respuesta)
+            case .frecuencias(let p): MecanicaFrecuencias(p: p, ctx: contexto, respuesta: respuesta)
             }
         }
     }
