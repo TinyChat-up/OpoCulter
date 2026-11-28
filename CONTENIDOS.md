@@ -461,3 +461,22 @@ Validación técnica: el lote pasa el validador sin cambios; en Release se carga
 - **Errores típicos**: 121 → **144**: 10 de MAT.GEO.VOL (los 6 de la dirección y 4 de los pasos), 6 de MAT.PRO.SUCESOS, 2 de LEN.CLA.VAR y 5 de LEN.LEX.DICC. **ERR.LEN.ORT.CTX.1** lleva el texto de la dirección sin cambios (D-143). Ningún distractor de una plantilla aprobada queda sin etiquetar.
 - **Decisiones de la 05I**: FR.0088 y FR.0089 vuelven a `ambigua: false`, y las 4 figuras tienen su página del cuadernillo oficial (`paginaFigura`, D-147).
 - **Cobertura del examen real** (`equivalencias.json`, D-148): «sí» pasa de 40,3 % a 42,4 % y «sí + parcial», de 77,7 % a 83,5 %.
+
+### Fase 05L · «Datos vivos» y medidas de centralización (28/11/2026)
+- **Competencias:** ya existían en el catálogo con otros ids de los del prompt (`MAT.EST.FREC` y `MAT.EST.CENTRAL`, no `MAT.EST.CENT`). Se usan esas y no se duplica ninguna. `MAT.EST.CENTRAL.G01` (`estadisticaBasica`) se mantiene.
+- **11 plantillas nuevas, aprobadas** (revisor `direccion`, 28/11/2026) tras superar sus propiedades: 200 semillas × 6 niveles con oráculo independiente (`Fase05LTests`) y 1000 semillas en el test general. Las plantillas pasan de 139 a 150 en Debug y de 134 a 145 en Release.
+  - **MAT.EST.FREC.G01–G06** «Datos vivos» (`frecuencias`, mecánica `frecuencias`, D-166):
+    1. recuento de 8–12 fichas en 3 categorías → frecuencia absoluta;
+    2. recuento con total 10 o 20 → absoluta y relativa como fracción;
+    3. tabla con total 20, 25 o 50 → relativa en decimal, porcentaje y la suma;
+    4. perfil del examen: total 40, 80, 120, 125 o 200 con una absoluta que falta, a partir de su relativa o de su porcentaje (2026 O 19), o probabilidad estimada como frecuencia relativa de aciertos entre intentos, en fracción (2026 O 15);
+    5. leer un gráfico de barras: cuántos más, qué fracción, qué porcentaje;
+    6. sectores: ángulo = fr · 360°, o del ángulo al porcentaje o a la frecuencia.
+  - **MAT.EST.CENTRAL.G02–G06** (`medidasCentrales`, D-167): media de una lista (G02), moda como elección, con el caso de dos modas, «Las dos» (G03), mediana con N impar y par (G04), media desde una tabla de frecuencias (G05) y rango (G06).
+- **Teoría:** MAT.EST.FREC.T01, nueva, y MAT.EST.CENTRAL.T01, sustituida por el texto de la dirección (regla, esquema y truco). Hay 66 tarjetas en Debug y 64 en Release.
+- **Errores típicos:** 144 → **155**.
+  - 6 de MAT.EST.FREC (los de la dirección).
+  - 5 de MAT.EST.CENTRAL: los 3 de la dirección que faltaban (5–7) y 2 que necesitan los distractores de la moda (8–9). Los 4 que ya existían siguen con sus ids y ahora también detectan el generador nuevo.
+- **Errores de la 05K revisados por la dirección:** ERR.MAT.GEO.VOL.8 y .9 y ERR.LEN.CLA.VAR.1 y .2 llevan su texto literal. También cambia el truco de LEN.CLA.VAR.T01 (D-165).
+- **Cobertura del examen real** (`equivalencias.json`, D-168): «sí» pasa de 42,4 % a **44,6 %** y «sí + parcial», de 83,5 % a **85,6 %**.
+- **Recuento:** `Content/recuento.json` regenerado, con 328 182 preguntas distintas («al menos»).

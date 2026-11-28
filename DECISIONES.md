@@ -852,3 +852,52 @@ La tabla es un tipo puro, `TablaAcceso`, con `FuncionApp`. En la versión gratui
 - **Filas bloqueadas del Tribunal:** solo llevan el candado, que VoiceOver lee como «Premium».
 - **Test:** usa `Educulter.storekit` con `SKTestSession`. Descarta solo los avisos de tipografía y recorte de los textos que dibuja StoreKit en los botones de los planes, el nombre y «1 semana gratis y luego …».
 
+
+## Fase 05L — «Datos vivos»
+
+### D-163 · 2026-11-28 · Fase 05L · Vigente
+**Bundle ID definitivo: `com.educulter.app`.**
+- **Dónde cambia:** en los tres targets (`com.educulter.app`, `.tests` y `.uitests`), en `Educulter.storekit` y en los productos: `com.educulter.app.premium.mensual` y `com.educulter.app.premium.anual`.
+- **Alternativo:** `com.alejandropaya.educulter`, si el principal está ocupado al registrarlo. `docs/legal/PENDIENTES_PROPIETARIO.md` lleva los valores exactos.
+- **iPhone:** la app se instala como nueva (el progreso de pruebas de la antigua no pasa) y la antigua (`com.educulter.dev`) se desinstala.
+- Sustituye al bundle provisional de la D-007.
+
+### D-164 · 2026-11-28 · Fase 05L · Vigente
+**Decisiones sobre el informe de la 06.**
+- **D-161 confirmada.** Se añade un punto bloqueante a la comprobación previa al envío (`PENDIENTES_PROPIETARIO.md` §7): no se envía a Apple si el ID de AdMob es el marcador de ceros o el intersticial es `PENDIENTE`.
+- **Script de comprobación:** `scripts/comprobar_archive.sh` revisa el archive. Bloquea por los IDs pendientes, por IDs de prueba de Google, por `pendiente/`, por el interruptor de Debug, por un `.storekit`, por el bundle ID y por la falta de `PrivacyInfo.xcprivacy`, y avisa por la URL de privacidad provisional. Sale con código 1 y «NO SE ENVÍA A APPLE».
+- **D-157 aceptada.**
+- **Web pública** (privacidad y app-ads.txt): en la fase 08, en un repositorio público aparte con GitHub Pages.
+- **Aviso de StoreKitTest:** se documenta y no se silencia. Al compilar los targets de tests, la cabecera de Apple `StoreKitTest.framework/Headers/SKTestTransaction.h:34` da `'SKPaymentTransactionState' is deprecated: first deprecated in iOS 18.0` (SDK de iOS 27.2). No es código nuestro y no cuenta para «0 avisos».
+
+### D-165 · 2026-11-28 · Fase 05L · Vigente
+**Errores de la 05K revisados por la dirección.**
+- **Aceptados:** los 23.
+- **Con el texto literal de la dirección:** ERR.MAT.GEO.VOL.8 y .9 (descripción y explicación) y ERR.LEN.CLA.VAR.1 y .2 (explicación). También el truco de LEN.CLA.VAR.T01, que es además la pista del generador.
+- **Validador:** los 4 pasan de sus límites y se admiten por su id (`textosDeLaDireccion`, como la D-143).
+- **Documento:** `docs/revision/ERRORES_05K.md` queda «revisado por la dirección».
+
+### D-166 · 2026-11-28 · Fase 05L · Vigente
+**«Datos vivos» (MAT.EST.FREC).** Es una mecánica nueva, `frecuencias` (patrón `modelo` con gráfico, juego «Datos vivos», contrato de intento con pista, reintento y variante sin ayudas).
+- **Recuento:** en los niveles 1–2, los datos son fichas. Se toca una ficha y luego su categoría, y suma una marca (de cinco en cinco). Sin ficha elegida, tocar la categoría devuelve la última.
+- **Corrección:** el recuento ayuda a contar y no se evalúa; mandan las casillas tecleadas. Las fracciones equivalentes y los decimales valen por su valor.
+- **Gráfico:** con Swift Charts, sin librerías externas. Las barras crecen en directo con cada frecuencia absoluta correcta; con «Reducir movimiento», sin animación. En la lectura y en los sectores rotulados se ve entero.
+- **VoiceOver:** el gráfico se lee como la tabla de datos, sin las respuestas.
+- **Datos exactos:** los porcentajes tienen una cifra decimal como mucho y los ángulos son enteros.
+- **Nivel 4:** reproduce las dos tareas del examen real, 2026 O 19 (completar la tabla con una absoluta que falta) y 2026 O 15 (probabilidad estimada = frecuencia relativa, en fracción).
+- **Errores (los 6 de la dirección):** el de «decimal y porcentaje» cubre también hallar la absoluta desde un porcentaje sin dividir entre 100. El de «otra categoría» cubre también usar una sola fila en vez de los totales.
+
+### D-167 · 2026-11-28 · Fase 05L · Vigente
+**Medidas centrales (MAT.EST.CENTRAL).**
+- **Ids:** la competencia ya existía con este id (no `MAT.EST.CENT`). Los errores siguen su numeración: los 1–4 existentes no cambian y ahora también detectan el generador nuevo.
+- **Generador:** `medidasCentrales`, con 5 plantillas (media de una lista, moda, mediana, media desde una tabla y rango), niveles 1–6 y distractores calculados de errores reales.
+- **Moda:** es una elección; con dos modas, la respuesta es «Las dos: a y b». Un test comprueba que solo hay una opción correcta.
+- **Errores nuevos:** los de la dirección son ERR.MAT.EST.CENTRAL.5 (sin frecuencias), .6 (N par) y .7 (valores distintos). Su «mediana sin ordenar» y «la moda es el mayor» ya eran el .3 y el .2.
+- **Errores propios:** .8 (no ver las dos modas) y .9 (dar la frecuencia en vez del dato), que los necesitan los distractores.
+- **Tablas:** se escriben en el enunciado («nota 7 → 4 alumnos · …»), con singular y plural, y un contexto que encaja con los valores.
+
+### D-168 · 2026-11-28 · Fase 05L · Vigente
+**Cobertura del examen real.**
+- **Pasan a «sí»:** 2019 O 17, 2026 O 19 y 2026 O 15 (esta, ahora en MAT.EST.FREC).
+- **Siguen «parcial»:** 2022 O 17 (ya hay media y moda desde una tabla, pero no mediana ni rango) y 2024 O 20 (30 datos sueltos).
+- **Resultado:** «sí» pasa de 42,4 % a **44,6 %** y «sí + parcial», de 83,5 % a **85,6 %**.
