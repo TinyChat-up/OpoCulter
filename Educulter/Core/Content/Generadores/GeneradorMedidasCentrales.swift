@@ -40,13 +40,31 @@ struct GeneradorMedidasCentrales: GeneradorItems {
         ("Estas son las temperaturas a mediodía (en °C) durante {n} días", true),
         ("Estos son los kilos de fruta que se gastaron en el comedor durante {n} días", true),
     ]
-    /// Contextos de tablas: (título, nombre del valor, nombre de la frecuencia, admite decimales).
-    static let contextosTabla: [(String, String, String, Bool)] = [
-        ("Hermanos que tiene cada alumno de una clase", "hermanos", "alumnos", false),
-        ("Goles que marcó un equipo en cada partido de la liga escolar", "goles", "partidos", false),
-        ("Libros prestados cada día en la biblioteca del colegio", "libros", "días", false),
-        ("Notas de un examen de Matemáticas", "nota", "alumnos", true),
-        ("Tiempo (en horas) que dedican a leer cada semana los alumnos de un curso", "horas", "alumnos", true),
+    /// Contexto de una tabla de frecuencias: cómo se lee cada fila («2 hermanos → 9 alumnos»,
+    /// «nota 7 → 4 alumnos»), si admite valores decimales y el valor máximo con sentido.
+    struct ContextoTabla {
+        var titulo: String
+        var valor: (uno: String, varios: String)
+        /// El nombre va delante del número («nota 7»).
+        var nombreDelante = false
+        var frecuencia: (uno: String, varios: String)
+        var decimales: Bool
+        var maximo: Double
+
+        func fila(_ v: Racional, _ f: Int) -> String {
+            let n = FormatoNumero.numero(v)
+            let valorTexto = nombreDelante ? "\(valor.uno) \(n)" : "\(n) \(v == rac(1) ? valor.uno : valor.varios)"
+            return "\(valorTexto) → \(f) \(f == 1 ? frecuencia.uno : frecuencia.varios)"
+        }
+    }
+
+    static let contextosTabla: [ContextoTabla] = [
+        ContextoTabla(titulo: "Hermanos que tiene cada alumno de una clase", valor: ("hermano", "hermanos"), frecuencia: ("alumno", "alumnos"), decimales: false, maximo: 6),
+        ContextoTabla(titulo: "Goles que marcó un equipo en cada partido de la liga escolar", valor: ("gol", "goles"), frecuencia: ("partido", "partidos"), decimales: false, maximo: 8),
+        ContextoTabla(titulo: "Libros prestados cada día en la biblioteca del colegio", valor: ("libro", "libros"), frecuencia: ("día", "días"), decimales: false, maximo: 12),
+        ContextoTabla(titulo: "Notas de un examen de Matemáticas", valor: ("nota", "nota"), nombreDelante: true, frecuencia: ("alumno", "alumnos"), decimales: true, maximo: 10),
+        ContextoTabla(titulo: "Horas que dedican a leer cada semana los alumnos de un curso", valor: ("hora", "horas"), frecuencia: ("alumno", "alumnos"), decimales: true, maximo: 8),
+        ContextoTabla(titulo: "Temperatura a mediodía en una semana de invierno (en °C)", valor: ("°C", "°C"), frecuencia: ("día", "días"), decimales: true, maximo: 15),
     ]
 
     // MARK: Datos por nivel
@@ -103,8 +121,8 @@ struct GeneradorMedidasCentrales: GeneradorItems {
     }
 
     static func textoLista(_ datos: [Racional]) -> String { datos.map(f).joined(separator: "; ") }
-    static func textoTabla(_ filas: [(Racional, Int)], valor: String, frecuencia: String) -> String {
-        filas.map { "\(f($0.0)) \(valor) → \($0.1) \(frecuencia)" }.joined(separator: " · ")
+    static func textoTabla(_ filas: [(Racional, Int)], _ c: ContextoTabla) -> String {
+        filas.map { c.fila($0.0, $0.1) }.joined(separator: " · ")
     }
 
     // MARK: Muestra
@@ -146,9 +164,12 @@ struct GeneradorMedidasCentrales: GeneradorItems {
         return c.0.replacingOccurrences(of: "{n}", with: "\(datos.count)") + ": " + Self.textoLista(datos) + "."
     }
 
-    private func contextoTabla(decimales: Bool, rng: inout GeneradorConSemilla) -> (String, String, String, Bool) {
-        let opciones = Self.contextosTabla.filter { decimales ? $0.3 : !$0.3 || $0.0.hasPrefix("Notas") }
-        return rng.elemento(opciones.isEmpty ? Self.contextosTabla : opciones)
+    /// Un contexto que encaja con los valores de la tabla (decimales y máximo).
+    private func contextoTabla(_ filas: [(Racional, Int)], rng: inout GeneradorConSemilla) -> ContextoTabla {
+        let decimales = filas.contains { !$0.0.esEntero }
+        let maximo = filas.map(\.0.valorDouble).max() ?? 0
+        let opciones = Self.contextosTabla.filter { (!decimales || $0.decimales) && $0.maximo >= maximo }
+        return rng.elemento(opciones.isEmpty ? [Self.contextosTabla[3]] : opciones)
     }
 
     // MARK: Media de una lista
@@ -190,8 +211,8 @@ struct GeneradorMedidasCentrales: GeneradorItems {
             (Self.div(suma, rac(filas.count)), "Divides entre el número de valores distintos (\(filas.count)): divide entre el total de datos (\(n))."),
             (suma, "Falta dividir la suma entre el número de datos (\(n))."),
         ]
-        let c = contextoTabla(decimales: nivel == 6, rng: &rng)
-        let enunciado = "\(c.0): \(Self.textoTabla(filas, valor: c.1, frecuencia: c.2)). Calcula la media."
+        let c = contextoTabla(filas, rng: &rng)
+        let enunciado = "\(c.titulo): \(Self.textoTabla(filas, c)). Calcula la media."
         let pasos = [
             Pasos.op("Multiplica cada valor por su frecuencia y suma", zip(filas, productos).map { "\(Self.f($0.0.0)) · \($0.0.1)" }.joined(separator: " + "), suma,
                      porque: "porque cada valor cuenta tantas veces como se repite"),
@@ -215,8 +236,8 @@ struct GeneradorMedidasCentrales: GeneradorItems {
         let datosOraculo: String
         if enTabla {
             filas = Self.tabla(nivel, rng: &rng)
-            let c = contextoTabla(decimales: nivel == 6, rng: &rng)
-            enunciado = "\(c.0): \(Self.textoTabla(filas, valor: c.1, frecuencia: c.2)). ¿Cuál es la moda?"
+            let c = contextoTabla(filas, rng: &rng)
+            enunciado = "\(c.titulo): \(Self.textoTabla(filas, c)). ¿Cuál es la moda?"
             datosOraculo = "tabla=" + filas.map { "\(Self.f($0.0))x\($0.1)" }.joined(separator: ";")
         } else {
             let (n, maximo) = [1: (7, 9), 2: (8, 12), 3: (10, 20)][nivel] ?? (8, 12)

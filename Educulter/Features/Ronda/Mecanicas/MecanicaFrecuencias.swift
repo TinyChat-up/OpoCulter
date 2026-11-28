@@ -34,7 +34,7 @@ struct MecanicaFrecuencias: View {
     private var marcarFallos: Bool { ctx.corregido || !ctx.marcasReintento.isEmpty }
     private var errores: [String] { ctx.resultado?.errores ?? ctx.marcasReintento }
 
-    static let colores: [Color] = [Paleta.matematicas, Paleta.lengua, Paleta.recompensa, Paleta.lenguaTinta, Paleta.matematicasTinta]
+    static let colores: [Color] = [Paleta.matematicas, Paleta.recompensa, Paleta.lenguaTinta, Paleta.recompensaTexto, Paleta.matematicasTinta]
     private func color(_ id: String) -> Color {
         let i = p.categorias.firstIndex { $0.id == id } ?? 0
         return Self.colores[i % Self.colores.count]

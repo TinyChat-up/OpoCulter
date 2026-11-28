@@ -615,8 +615,8 @@
         "MAT.EST.FRECUENCIAS"
       ],
       "competencia": "MAT.EST.FREC",
-      "entrena": "no",
-      "nota": "Provisional MAT.EST.FRECUENCIAS."
+      "entrena": "si",
+      "nota": "Tabla de frecuencia absoluta, relativa y porcentaje con total 25: «Datos vivos», nivel 3 (05L)."
     },
     {
       "examen": "OF.2019.O",
@@ -836,7 +836,7 @@
       ],
       "competencia": "MAT.EST.CENTRAL",
       "entrena": "parcial",
-      "nota": "Tabla de frecuencias con decimales: el generador da listas de datos."
+      "nota": "Tabla de frecuencias con decimales (N = 30): la media y la moda desde una tabla, sí (05L); la mediana y el rango desde una tabla, no."
     },
     {
       "examen": "OF.2022.O",
@@ -1089,7 +1089,7 @@
       ],
       "competencia": "MAT.EST.CENTRAL",
       "entrena": "parcial",
-      "nota": "30 datos: el generador usa de 5 a 8."
+      "nota": "30 datos sueltos: las listas de la app tienen como mucho 10 (05L); con tabla de frecuencias, sí."
     },
     {
       "examen": "OF.2026.A",
@@ -1473,9 +1473,9 @@
       "competenciaOriginal": [
         "MAT.PRO.LAPLACE"
       ],
-      "competencia": "MAT.PRO.SUCESOS",
-      "entrena": "no",
-      "nota": "Probabilidad estimada por la frecuencia relativa: la 05K no la practica."
+      "competencia": "MAT.EST.FREC",
+      "entrena": "si",
+      "nota": "Probabilidad estimada = frecuencia relativa de aciertos entre intentos, en fracción: «Datos vivos», nivel 4 (05L)."
     },
     {
       "examen": "OF.2026.O",
@@ -1518,8 +1518,8 @@
         "MAT.EST.FRECUENCIAS"
       ],
       "competencia": "MAT.EST.FREC",
-      "entrena": "no",
-      "nota": ""
+      "entrena": "si",
+      "nota": "Completar la tabla con una absoluta que falta a partir de su relativa: «Datos vivos», nivel 4 (05L)."
     },
     {
       "examen": "OF.2026.O",

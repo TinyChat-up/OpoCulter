@@ -106,6 +106,17 @@ final class AccesibilidadUITests: CasoUI {
         }
     }
 
+    /// Fase 05L: «Datos vivos» (recuento con fichas, tabla del perfil del examen y sectores) y las
+    /// medidas centrales (media desde una tabla y moda).
+    @MainActor
+    func testPantallasFase05L() throws {
+        for (escena, id) in [("item:MAT.EST.FREC.G01#1:antes", "graficoFrecuencias"), ("item:MAT.EST.FREC.G03#2:relleno", "tablaFrecuencias"),
+                             ("item:MAT.EST.FREC.G06#4:antes", "graficoFrecuencias"),
+                             ("item:MAT.EST.CENTRAL.G05#1:antes", "mecanica_numerico"), ("item:MAT.EST.CENTRAL.G03#2:antes", "mecanica_eleccion")] {
+            try auditar(self.escena(escena, espera: id), escena)
+        }
+    }
+
     /// Fase 06: la hoja de bloqueo del Tribunal y la pantalla Premium (usuario gratis), con la tienda
     /// de pruebas `Educulter.storekit` (sin ella, StoreKit muestra su propio aviso de «no disponible»).
     @MainActor
