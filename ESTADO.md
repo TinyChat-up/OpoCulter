@@ -1,8 +1,29 @@
 # Estado del proyecto
 
-**Fase actual:** 06 (monetización) · **Terminada y fusionada en `main`**.
-**Siguiente:** 05L «Datos vivos» (estadística) y fase 07 (calidad y TestFlight).
-**Última actualización:** 2026-11-28
+**Fase actual:** 05L «Datos vivos» · **Terminada y fusionada en `main`**.
+**Siguiente:** fase 07 (calidad y TestFlight).
+**Última actualización:** 2026-11-29
+
+## Fase 05L — Resultado
+
+| Verificación | Resultado | Evidencia |
+|---|---|---|
+| §0 Decisiones de la 06 | ✅ D-161 confirmada, con punto bloqueante y `scripts/comprobar_archive.sh`; bundle ID `com.educulter.app` (alternativo en `PENDIENTES_PROPIETARIO.md`); D-157 aceptada; aviso de StoreKitTest documentado; 4 textos de la 05K y el truco de LEN.CLA.VAR.T01 con el texto de la dirección | D-163–D-165, `Fase05LCasosTests` |
+| §2 MAT.EST.FREC | ✅ «Datos vivos»: fichas, tabla, barras que crecen y sectores; niveles 1–6; 6 errores; oráculo independiente; nivel 4 = 2026 O 15 y O 19 | D-166, `Fase05LPropiedadesTests` (200 semillas × 6 niveles) |
+| §3 MAT.EST.CENTRAL | ✅ Media, moda («las dos»), mediana (N par), media desde tabla y rango; 5 errores nuevos (+2 propios); una sola opción correcta por ítem de elección | D-167 |
+| §4–§5 | ✅ Tarjetas FREC.T01 y CENTRAL.T01 con el texto de la dirección; Camino, sesión diaria y «Por bloques»; `recuento.json` regenerado; cobertura: sí 44,6 %, sí + parcial 85,6 % | D-168 |
+| Tests unitarios | ✅ Batería completa: **890 en verde**, 2 fallos y 1 omitido (`ESTIMAR`). Corregidos: 4 porqués de «Datos vivos» de más de 70 caracteres (`coherencia`, repetida en verde con las suites de la 05L). El otro, `PersonajesV3Tests/instantanea(tilde)`, es intermitente y anterior (el primer render del proceso sale vacío; el render guardado es idéntico byte a byte a la referencia; repetido, en verde) | `xcodebuild test` |
+| StoreKit | ✅ La batería se quedaba colgada: simulador en modo Sandbox (D-170). 7 de 7 en verde tras borrar el simulador, con límite de 3 min por test y 30 s de espera | `ServicioAccesoStoreKitTests` |
+| Accesibilidad | ✅ `AccesibilidadUITests` 6 de 6 con la pantalla nueva (`testPantallasFase05L`, 5 escenas). Corregido en la app lo que salió (D-169) | `-only-testing` |
+| Avisos del compilador | ✅ 0 en la app y en el archive (aparte el de la cabecera de StoreKitTest en los targets de tests, D-164) | logs |
+| Archive Release | ✅ `clean archive` correcto, no subido. `scripts/comprobar_archive.sh`: bundle `com.educulter.app`, sin `pendiente/` ni IDs de prueba de Google; **bloquea** solo por los IDs de AdMob pendientes del propietario (esperado) | `build/Educulter.xcarchive` |
+| iPhone físico | ✅ Instalada y abierta con el bundle nuevo («iPhone de Alejandro»); la antigua (`com.educulter.dev`) y su runner de tests, desinstalados con `devicectl`. Xcode creó solo el perfil de desarrollo del bundle nuevo (firma automática) | `devicectl` |
+| Capturas | 5 en el simulador: recuento-fichas, barras-creciendo, nivel4-perfil-examen, sectores y media-desde-tabla | [docs/capturas/05L/](docs/capturas/05L/) |
+
+## Pendiente (05L)
+1. IDs reales de AdMob y registro del bundle en App Store Connect (propietario, `PENDIENTES_PROPIETARIO.md`).
+2. Mediana y rango desde una tabla (2022 O 17 sigue «parcial») y listas de 30 datos (2024 O 20).
+3. `PersonajesV3Tests/instantanea`: intermitente en el primer render (fase 07).
 
 ## Fase 06 — Resultado
 

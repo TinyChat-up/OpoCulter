@@ -901,3 +901,17 @@ La tabla es un tipo puro, `TablaAcceso`, con `FuncionApp`. En la versión gratui
 - **Pasan a «sí»:** 2019 O 17, 2026 O 19 y 2026 O 15 (esta, ahora en MAT.EST.FREC).
 - **Siguen «parcial»:** 2022 O 17 (ya hay media y moda desde una tabla, pero no mediana ni rango) y 2024 O 20 (30 datos sueltos).
 - **Resultado:** «sí» pasa de 42,4 % a **44,6 %** y «sí + parcial», de 83,5 % a **85,6 %**.
+
+### D-169 · 2026-11-29 · Fase 05L · Vigente
+**Accesibilidad de «Datos vivos».** Lo que señaló `performAccessibilityAudit()` en las pantallas nuevas, corregido en la app:
+- **Fichas y leyenda en flujo** (`DisposicionFlujo`), no en `LazyVGrid`, que no reajusta el texto al cambiar su tamaño (como en Hoy). El ancho mínimo de una ficha crece con el texto (`@ScaledMetric`).
+- **Leyenda propia** (color, símbolo y nombre, con Dynamic Type) en vez de la de Swift Charts. En las barras, el eje X se oculta y cada barra lleva encima su símbolo (también vacía); las etiquetas del eje se recortaban. El gráfico se oculta a VoiceOver porque el grupo ya lee la tabla de datos entera.
+- **Símbolos con contraste:** en las fichas, las cajas y la leyenda, las variantes oscuras de la paleta. Las barras y los sectores conservan sus colores.
+- **Cabeceras de la tabla:** «Frec. absoluta», «Frec. relativa» (VoiceOver lee el nombre entero). **Cajas del recuento:** con los tamaños de accesibilidad, una por fila.
+- **Test (no la app):** en la pasada desplazada, el límite superior es el borde de la barra de la ronda (Salir) más 44 pt del difuminado del borde, como ya se hacía con la barra inferior. Esa barra es más alta que la barra de estado de 110 pt. Con la pantalla a la vista, la leyenda se lee bien; se audita entera en la primera pasada.
+- **Contenido:** la tabla de temperaturas decía «una semana de invierno» con 30 días; ahora, «durante varios días de invierno».
+
+### D-170 · 2026-11-29 · Fase 05L · Vigente
+**StoreKitTest más robusto.**
+- **Causa del bloqueo de la batería completa:** en un simulador recién clonado o borrado, `storekitd` puede atender a la app como Sandbox en vez de con la configuración de la prueba. Sin productos, «Restaurar compras» (`AppStore.sync`) se quedaba esperando sin fin. No era del bundle ID: con el antiguo pasaba igual.
+- **Cambios:** la suite lleva `.timeLimit(.minutes(3))`, así que un test atascado ya no bloquea la batería. La espera de `actualizarHasta` sube de 10 a 30 s: la caducidad de una suscripción en su periodo de prueba tarda unos 15 s en llegar (en la 06 pasaba justo en el límite). Las comprobaciones no cambian.

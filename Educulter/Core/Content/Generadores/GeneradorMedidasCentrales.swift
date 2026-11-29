@@ -64,7 +64,7 @@ struct GeneradorMedidasCentrales: GeneradorItems {
         ContextoTabla(titulo: "Libros prestados cada día en la biblioteca del colegio", valor: ("libro", "libros"), frecuencia: ("día", "días"), decimales: false, maximo: 12),
         ContextoTabla(titulo: "Notas de un examen de Matemáticas", valor: ("nota", "nota"), nombreDelante: true, frecuencia: ("alumno", "alumnos"), decimales: true, maximo: 10),
         ContextoTabla(titulo: "Horas que dedican a leer cada semana los alumnos de un curso", valor: ("hora", "horas"), frecuencia: ("alumno", "alumnos"), decimales: true, maximo: 8),
-        ContextoTabla(titulo: "Temperatura a mediodía en una semana de invierno (en °C)", valor: ("°C", "°C"), frecuencia: ("día", "días"), decimales: true, maximo: 15),
+        ContextoTabla(titulo: "Temperatura a mediodía durante varios días de invierno (en °C)", valor: ("°C", "°C"), frecuencia: ("día", "días"), decimales: true, maximo: 15),
     ]
 
     // MARK: Datos por nivel

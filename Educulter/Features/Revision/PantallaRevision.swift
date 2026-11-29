@@ -474,6 +474,14 @@ struct VistaCaptura: View {
                 // Rayos X a mitad (05H): verbo y sujeto confirmados, en la capa de las funciones.
                 modelo.respuesta = .rayosX(Respuesta.RespuestaRayosX(verbo: Set(x.verbo), sujeto: Set(x.sujeto), omitido: x.omitido,
                                                                     funciones: x.grupos.first.map { [$0.id: $0.funcion] } ?? [:], capa: x.capas >= 4 ? 4 : 2))
+            } else if modo == "mitad", let item = modelo.itemActual, case .frecuencias(let f) = item.payload {
+                // Datos vivos a mitad (05L): las fichas de las dos primeras categorías contadas y sus
+                // frecuencias absolutas escritas; sus barras ya han crecido.
+                let cats = Set(f.categorias.prefix(2).map(\.id))
+                var r = Respuesta.RespuestaFrecuencias()
+                for ficha in f.fichas where cats.contains(ficha.categoria) { r.asignaciones[ficha.id] = ficha.categoria }
+                for c in f.celdasPorRellenar where c.columna == "absoluta" && c.categoria.map(cats.contains) == true { r.valores[c.id] = c.valor }
+                modelo.respuesta = .frecuencias(r)
             } else if modo == "relleno" {
                 // Respuesta correcta puesta pero sin comprobar.
                 modelo.rellenarParaPruebas(correcta: true)
