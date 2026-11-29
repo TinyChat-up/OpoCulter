@@ -27,7 +27,8 @@ LC_ALL=C grep -aqF "ajusteSimularPremium" "$APP/Educulter" && bloqueos+=("El bin
 [[ "$BUNDLE" == "com.educulter.app" || "$BUNDLE" == "com.alejandropaya.educulter" ]] || bloqueos+=("Bundle ID inesperado: $BUNDLE.")
 [[ -f "$APP/PrivacyInfo.xcprivacy" ]] || bloqueos+=("Falta PrivacyInfo.xcprivacy.")
 # Avisos (no bloquean).
-grep -q "example.com/educulter/privacidad" <(LC_ALL=C strings -a "$APP/Educulter") && avisos+=("La URL de la política de privacidad sigue siendo la provisional (fase 08).")
+grep -q "example.com/educulter/privacidad" <(LC_ALL=C strings -a "$APP/Educulter") && bloqueos+=("La URL de la política de privacidad es la provisional.")
+grep -q "tinychat-up.github.io/educulter-web/privacidad.html" <(LC_ALL=C strings -a "$APP/Educulter") || bloqueos+=("Falta la URL de la política de privacidad.")
 
 echo "Archive: $ARCHIVE"
 echo "Bundle: $BUNDLE · AdMob app: $GAD · intersticial: $INTER"

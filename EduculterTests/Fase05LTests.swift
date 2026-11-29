@@ -124,7 +124,7 @@ enum Oraculo05L {
         let pregunta = m.datos["pregunta"] ?? ""
         var datos: [Double] = []
         var filas: [(Double, Int)] = []
-        if pregunta == "mediaTabla" || (m.datos["datos"] ?? "").hasPrefix("tabla=") {
+        if m.datos["tabla"] != nil || (m.datos["datos"] ?? "").hasPrefix("tabla=") {
             let texto = (m.datos["tabla"] ?? m.datos["datos"] ?? "").replacingOccurrences(of: "tabla=", with: "")
             filas = texto.split(separator: ";").compactMap { s in
                 let p = s.split(separator: "x")
@@ -139,11 +139,12 @@ enum Oraculo05L {
         let o = datos.sorted()
         let n = datos.count
         switch pregunta {
-        case "media", "mediaTabla", "mediana", "rango":
+        case "media", "mediaTabla", "mediana", "rango", "medianaTabla", "rangoTabla":
             guard case .numerico(let num) = item.payload, let r = numero(num.respuesta) else { return ["payload"] }
             let esperado: Double = switch pregunta {
-            case "mediana": n % 2 == 1 ? o[n / 2] : (o[n / 2 - 1] + o[n / 2]) / 2
-            case "rango": o.last! - o.first!
+            // Los datos se despliegan de la tabla: un valor con frecuencia 0 no aparece.
+            case "mediana", "medianaTabla": n % 2 == 1 ? o[n / 2] : (o[n / 2 - 1] + o[n / 2]) / 2
+            case "rango", "rangoTabla": o.last! - o.first!
             default: datos.reduce(0, +) / Double(n)
             }
             var f: [String] = []

@@ -155,7 +155,8 @@ struct PantallaFinPartida: View {
         let p = resultado.partida
         let records = (try? servicio.recordsSupervivencia()) ?? RecordsSupervivencia(partidas: [])
         // Récord: Cuarto guiña; si no, el personaje del área, alegre (D-105).
-        let aparicion = ReglasPersonaje.aparicion(para: resultado.esRecord ? .record : .finSesion(area: p.area == "MIX" ? nil : p.area))!
+        let aparicion = ReglasPersonaje.aparicion(para: resultado.esRecord ? .record : .finSesion(area: p.area == "MIX" ? nil : p.area))
+            ?? AparicionPersonaje(companero: .cuarto, estado: .alegre)
         let estadoPersonaje = aparicion.estado
         VStack(spacing: 0) {
             ScrollView {

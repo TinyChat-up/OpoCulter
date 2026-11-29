@@ -835,8 +835,8 @@
         "MAT.EST.CENTRAL"
       ],
       "competencia": "MAT.EST.CENTRAL",
-      "entrena": "parcial",
-      "nota": "Tabla de frecuencias con decimales (N = 30): la media y la moda desde una tabla, sí (05L); la mediana y el rango desde una tabla, no."
+      "entrena": "si",
+      "nota": "Tabla de frecuencias con decimales (N = 30): media y moda desde una tabla (05L); mediana con las frecuencias acumuladas y rango desde una tabla (07)."
     },
     {
       "examen": "OF.2022.O",

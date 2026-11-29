@@ -68,7 +68,7 @@
       "competencias": [
         "LEN.REC.FIGURAS"
       ],
-      "solucionModelo": "Primer fragmento: enumeración (serie de elementos que lo dejaría todo). Segundo fragmento: anáfora (repetición de «si me llamaras» al comienzo de los versos).",
+      "solucionModelo": "Primer fragmento: enumeración (serie de elementos que lo dejaría todo). Segundo fragmento: anáfora (repetición de la misma oración condicional al comienzo de los versos).",
       "rubrica": {
         "bien": "Marca las dos figuras correctas.",
         "regular": "Acierta una de las dos.",
@@ -114,7 +114,7 @@
       "competencias": [
         "LEN.ORT.DIA"
       ],
-      "solucionModelo": "Es un caso de tilde diacrítica. «Si» sin tilde es una conjunción (aquí introduce una exclamación de deseo, con valor condicional: «¡si me llamaras!»). «Sí» con tilde es un adverbio de afirmación (también puede ser pronombre reflexivo: «para sí»).",
+      "solucionModelo": "Es un caso de tilde diacrítica. «Si» sin tilde es una conjunción (aquí introduce una exclamación de deseo, con valor condicional, como en «¡si vinieras!»). «Sí» con tilde es un adverbio de afirmación (también puede ser pronombre reflexivo: «para sí»).",
       "rubrica": {
         "bien": "Identifica la conjunción «si» y el adverbio de afirmación «sí» como tilde diacrítica.",
         "regular": "La explicación es correcta pero incompleta o imprecisa.",

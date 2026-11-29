@@ -96,7 +96,7 @@ EQ = {
     ("OF.2022.O", 14): ("MAT.UNI.LMC", "si", ""),
     ("OF.2022.O", 15): ("MAT.GEO.AREA", P, "Áreas compuestas con J63 (05G); parcial por decisión de la dirección (05H)."),
     ("OF.2022.O", 16): ("MAT.POR.CALC", "si", ""),
-    ("OF.2022.O", 17): ("MAT.EST.CENTRAL", "parcial", "Tabla de frecuencias con decimales (N = 30): la media y la moda desde una tabla, sí (05L); la mediana y el rango desde una tabla, no."),
+    ("OF.2022.O", 17): ("MAT.EST.CENTRAL", "si", "Tabla de frecuencias con decimales (N = 30): media y moda desde una tabla (05L); mediana con las frecuencias acumuladas y rango desde una tabla (07)."),
     ("OF.2022.O", 18): ("MAT.OPE.POT", "no", "Provisional MAT.NUM.POT10."),
     ("OF.2022.O", 19): ("MAT.POR.PROP", "si", "Reducción a la unidad con decimales."),
     ("OF.2022.O", 20): ("MAT.GEO.VOL", "si", "Suma de ortoedros (05K, nivel 4) con medidas que hay que convertir (nivel 6)."),

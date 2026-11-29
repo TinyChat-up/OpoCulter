@@ -281,25 +281,28 @@ final class IntentoEscritoRegistro {
     }
 }
 
-/// Esquema y contenedor del progreso.
+/// Esquema y contenedor del progreso (versionado desde la fase 07, D-172).
 enum EsquemaProgreso {
-    static var modelos: [any PersistentModel.Type] {
-        [IntentoRegistro.self, EstadoCompetenciaRegistro.self, RescateRegistro.self,
-         PerfilRegistro.self, LogroRegistro.self, DiagnosticoRegistro.self, PartidaRegistro.self, AjustesRegistro.self,
-         EventoErrorRegistro.self, IntentoActividadRegistro.self, ExamenTribunalRegistro.self, IntentoEscritoRegistro.self]
-    }
+    static var modelos: [any PersistentModel.Type] { EsquemaProgresoV1.models }
+
+    /// Nombre de la configuración: fija el archivo `Progreso.store` en Application Support. No cambia
+    /// nunca: cambiarlo dejaría el progreso de los usuarios en un archivo que la app ya no abre.
+    static let nombre = "Progreso"
+    static var urlPorDefecto: URL { URL.applicationSupportDirectory.appending(path: "\(nombre).store") }
 
     /// Contenedor local (sin CloudKit). `enMemoria` para tests.
     static func contenedor(enMemoria: Bool = false) throws -> ModelContainer {
-        let configuracion = ModelConfiguration(
-            "Progreso", schema: Schema(modelos), isStoredInMemoryOnly: enMemoria, cloudKitDatabase: .none
-        )
-        return try ModelContainer(for: Schema(modelos), configurations: configuracion)
+        if enMemoria {
+            let configuracion = ModelConfiguration(nombre, schema: Schema(versionedSchema: EsquemaProgresoV1.self), isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+            return try ModelContainer(for: Schema(versionedSchema: EsquemaProgresoV1.self), migrationPlan: PlanMigracionProgreso.self, configurations: configuracion)
+        }
+        return try contenedor(url: urlPorDefecto)
     }
 
-    /// Contenedor en un archivo concreto (tests de persistencia en disco).
+    /// Contenedor en un archivo concreto, con el plan de migración.
     static func contenedor(url: URL) throws -> ModelContainer {
-        let configuracion = ModelConfiguration("Progreso", schema: Schema(modelos), url: url, cloudKitDatabase: .none)
-        return try ModelContainer(for: Schema(modelos), configurations: configuracion)
+        let esquema = Schema(versionedSchema: EsquemaProgresoV1.self)
+        let configuracion = ModelConfiguration(nombre, schema: esquema, url: url, cloudKitDatabase: .none)
+        return try ModelContainer(for: esquema, migrationPlan: PlanMigracionProgreso.self, configurations: configuracion)
     }
 }

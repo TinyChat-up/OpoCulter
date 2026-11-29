@@ -28,6 +28,17 @@ struct Racional: Hashable, Sendable, CustomStringConvertible {
         self.denominador = d / g
     }
 
+    /// Valor de un `Double` redondeado a `escala` (10, 100…) como racional exacto; 0 si no es finito
+    /// o no cabe. Para mostrar puntuaciones sin desempaquetados forzados (fase 07 §1.3).
+    static func redondeado(_ v: Double, escala: Int) -> Racional {
+        let x = (v * Double(escala)).rounded()
+        guard x.isFinite, abs(x) < 1e15, let r = Racional(numerador: Int(x), denominador: escala) else { return .cero }
+        return r
+    }
+
+    /// Cero: `0/1` siempre es válido (invariante: denominador 1, sin desbordamiento).
+    static let cero = Racional(numerador: 0, denominador: 1)!
+
     var description: String {
         denominador == 1 ? "\(numerador)" : "\(numerador)/\(denominador)"
     }

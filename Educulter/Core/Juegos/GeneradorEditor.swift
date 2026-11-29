@@ -103,7 +103,7 @@ struct GeneradorEditor: GeneradorItems {
         let puntos = faltas.reduce(0.0) { $0 + ($1.tilde ? 0.25 : 0.5) }
         var explicacion = faltas.map { "«\($0.correcta.trimmingCharacters(in: CharacterSet(charactersIn: "¿¡?!.,;:")))»: \($0.uso)." }.joined(separator: " ")
         if penalizacion {
-            explicacion += " En el examen, cada palabra mal escrita resta 0,5 y cada tilde, 0,25: sin corregir, −\(FormatoNumero.numero(Racional(numerador: Int(puntos * 100), denominador: 100)!))."
+            explicacion += " En el examen, cada palabra mal escrita resta 0,5 y cada tilde, 0,25: sin corregir, −\(FormatoNumero.numero(Racional.redondeado(puntos, escala: 100)))."
         }
         var errores: [ErrorHabitual] = []
         for (f, fam) in zip(faltas, usadas) {

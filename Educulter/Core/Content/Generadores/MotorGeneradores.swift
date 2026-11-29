@@ -126,6 +126,13 @@ enum ErrorGenerador: Error, Equatable, CustomStringConvertible {
 }
 
 /// Motor: `(plantilla, semilla) → Item`, determinista. El id del ítem es `<plantilla.id>#<semilla>`.
+///
+/// Desempaquetados forzados de los generadores (fase 07 §1.3, D-174): los `!` y `rng.elemento` que
+/// quedan en `Generadores/` son invariantes de programación. Leen tablas del propio generador o datos
+/// del contenido empaquetado ya filtrados (p. ej. `nacimiento != nil` antes de `nacimiento!`). El
+/// contenido viaja dentro de la app: solo cambia con una versión nueva, y antes de cada build todas
+/// las plantillas pasan 200 semillas × 6 niveles (`Fase07TextosTests`). Lo que depende de datos sin
+/// filtrar usa `?? valor` o lanza `ErrorGenerador`, que la app maneja sin cerrarse.
 enum MotorGeneradores {
     static let generadores: [String: any GeneradorItems] = {
         let todos: [any GeneradorItems] = [

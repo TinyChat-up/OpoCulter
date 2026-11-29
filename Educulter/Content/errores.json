@@ -2589,6 +2589,38 @@
    ]
   },
   {
+   "id": "ERR.MAT.EST.CENTRAL.10",
+   "competencia": "MAT.EST.CENTRAL",
+   "descripcion": "Buscas el centro de la tabla sin contar las frecuencias.",
+   "remedio": {
+    "plantilla": "MAT.EST.CENTRAL.G07",
+    "dificultad": 4,
+    "explicacion": "Cada valor cuenta tantas veces como sale: acumula las frecuencias y busca el puesto central."
+   },
+   "detecta": [
+    {
+     "generador": "medidasCentrales",
+     "patron": "^Has buscado el centro de la tabla"
+    }
+   ]
+  },
+  {
+   "id": "ERR.MAT.EST.CENTRAL.11",
+   "competencia": "MAT.EST.CENTRAL",
+   "descripcion": "Das la posición del centro en vez del dato que la ocupa.",
+   "remedio": {
+    "plantilla": "MAT.EST.CENTRAL.G07",
+    "dificultad": 4,
+    "explicacion": "El puesto central dice dónde mirar; la mediana es el valor que ocupa ese puesto."
+   },
+   "detecta": [
+    {
+     "generador": "medidasCentrales",
+     "patron": "^Das la posición del dato central"
+    }
+   ]
+  },
+  {
    "id": "ERR.MAT.EST.FREC.1",
    "competencia": "MAT.EST.FREC",
    "descripcion": "Divides al revés: el total entre la frecuencia.",

@@ -170,10 +170,10 @@ final class EntornoApp {
                 if opciones.borrarAlmacen {
                     for sufijo in ["", "-shm", "-wal"] { try? FileManager.default.removeItem(at: URL(filePath: url.path(percentEncoded: false) + sufijo)) }
                 }
-                try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
-                repositorio = RepositorioSwiftData(contenedor: try EsquemaProgreso.contenedor(url: url))
+                repositorio = RepositorioSwiftData(contenedor: try AperturaAlmacen.abrir(url: url).contenedor)
             } else {
-                repositorio = RepositorioSwiftData(contenedor: try EsquemaProgreso.contenedor())
+                // Si el almacén no se abre, se copia a `Copias/`, se anota y se empieza con uno limpio (D-172).
+                repositorio = RepositorioSwiftData(contenedor: try AperturaAlmacen.abrir(url: EsquemaProgreso.urlPorDefecto).contenedor)
             }
             let rng = opciones.semilla.map(GeneradorConSemilla.init(semilla:)) ?? .aleatorio()
             let servicio = ServicioSesion(banco: banco, repositorio: repositorio, rng: rng)

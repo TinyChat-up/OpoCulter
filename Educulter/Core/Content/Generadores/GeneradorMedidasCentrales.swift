@@ -21,7 +21,7 @@ struct GeneradorMedidasCentrales: GeneradorItems {
     let mecanicas: Set<Mecanica> = [.numerico, .eleccion]
     let marcadores: Set<String> = ["pregunta", "contexto"]
 
-    enum Pregunta: String { case media, mediaTabla, moda, mediana, rango }
+    enum Pregunta: String { case media, mediaTabla, moda, mediana, rango, medianaTabla, rangoTabla }
 
     static func f(_ v: Racional) -> String { FormatoNumero.numero(v) }
     /// División de racionales con divisor distinto de cero (aquí, siempre).
@@ -138,6 +138,8 @@ struct GeneradorMedidasCentrales: GeneradorItems {
             case .moda: m = moda(nivel, rng: &rng)
             case .mediana: m = mediana(nivel, rng: &rng)
             case .rango: m = rango(nivel, rng: &rng)
+            case .medianaTabla: m = medianaTabla(nivel, rng: &rng)
+            case .rangoTabla: m = rangoTabla(nivel, rng: &rng)
             }
             if let m { return m }
         }
@@ -348,6 +350,110 @@ struct GeneradorMedidasCentrales: GeneradorItems {
                        erroresHabituales: errores(sol, reglas), pistas: ["Busca el dato mayor y el menor y réstalos."],
                        complejidad: Double(nivel) + Double(datos.count) * 0.05,
                        datos: ["pregunta": "rango", "datos": datos.map(Self.f).joined(separator: ";"), "respuesta": Self.f(sol)])
+            .conPasos(pasos)
+    }
+
+    // MARK: Mediana desde una tabla de frecuencias (fase 07 §0.2, 2022 O 17)
+
+    /// Texto de la tabla para el oráculo («4x3;5x0;…»).
+    static func claveTabla(_ filas: [(Racional, Int)]) -> String { filas.map { "\(f($0.0))x\($0.1)" }.joined(separator: ";") }
+
+    /// Frecuencias acumuladas de las filas (en su orden, de menor a mayor valor).
+    static func acumuladas(_ filas: [(Racional, Int)]) -> [Int] {
+        var total = 0
+        return filas.map { total += $0.1; return total }
+    }
+
+    /// Valor que ocupa la posición `k` (desde 1) contando con las frecuencias acumuladas.
+    static func valor(enPosicion k: Int, _ filas: [(Racional, Int)]) -> Racional {
+        let acum = acumuladas(filas)
+        return filas[acum.firstIndex { $0 >= k } ?? filas.count - 1].0
+    }
+
+    private func medianaTabla(_ nivel: Int, rng: inout GeneradorConSemilla) -> Muestra? {
+        var filas = Self.tabla(nivel, rng: &rng)
+        // N impar en los niveles 1–2; desde el 3, par o impar.
+        let quiereImpar = nivel <= 2 || rng.entero(0...1) == 0
+        let n0 = filas.map(\.1).reduce(0, +)
+        if (n0 % 2 == 1) != quiereImpar { filas[rng.entero(0...(filas.count - 1))].1 += 1 }
+        let n = filas.map(\.1).reduce(0, +)
+        let par = n % 2 == 0
+        let (k1, k2) = par ? (n / 2, n / 2 + 1) : ((n + 1) / 2, (n + 1) / 2)
+        let (a, b) = (Self.valor(enPosicion: k1, filas), Self.valor(enPosicion: k2, filas))
+        let sol = Self.div(a + b, rac(2))
+        guard let d = Self.decimales(sol), d <= max(Self.maxDecimales(nivel), 1) else { return nil }
+        // Error real: el valor central de la tabla sin contar las frecuencias.
+        let valores = filas.map(\.0)
+        let sinFrecuencias = valores.count % 2 == 1 ? valores[valores.count / 2] : Self.div(valores[valores.count / 2 - 1] + valores[valores.count / 2], rac(2))
+        guard sinFrecuencias != sol else { return nil }
+        let acum = Self.acumuladas(filas)
+        var reglas: [(Racional, String)] = [
+            (sinFrecuencias, "Has buscado el centro de la tabla sin contar las frecuencias: cada valor cuenta tantas veces como sale."),
+            (rac(k1), "Das la posición del dato central (el \(k1).º), no el dato que ocupa esa posición."),
+        ]
+        if par && a != b {
+            reglas += [(a, "Con un número par de datos, la mediana es la media de los dos centrales (\(Self.f(a)) y \(Self.f(b)))."),
+                       (b, "Con un número par de datos, la mediana es la media de los dos centrales (\(Self.f(a)) y \(Self.f(b))).")]
+        }
+        // Al menos dos errores distintos (en los niveles bajos, con valores pequeños, coinciden).
+        let habituales = errores(sol, reglas)
+        guard habituales.count >= 2 else { return nil }
+        let c = contextoTabla(filas, rng: &rng)
+        let enunciado = "\(c.titulo): \(Self.textoTabla(filas, c)). Calcula la mediana."
+        let textoAcum = zip(filas, acum).map { "\(Self.f($0.0.0)): \($0.1)" }.joined(separator: "; ")
+        var pasos = [Pasos.dato("Acumula las frecuencias", textoAcum, porque: "porque la acumulada dice hasta qué puesto llega cada valor")]
+        if par {
+            pasos.append(Pasos.dato("N = \(n) es par: los centrales son el \(k1).º y el \(k2).º", "\(k1).º: \(Self.f(a)); \(k2).º: \(Self.f(b))"))
+            pasos.append(Pasos.op("Haz la media de los dos centrales", "(\(Self.f(a)) + \(Self.f(b))) : 2", sol))
+        } else {
+            pasos.append(Pasos.op("N = \(n) es impar: el central es el \(k1).º", "Puesto \(k1).º", sol))
+        }
+        return Muestra(clave: "medianaTabla|" + Self.claveTabla(filas), valores: ["pregunta": enunciado], payload: numerico(sol),
+                       explicacion: "Acumuladas: \(textoAcum). " + (par ? "Centrales: \(k1).º y \(k2).º (\(Self.f(a)) y \(Self.f(b))); mediana = \(Self.f(sol))."
+                                                                         : "Central: el \(k1).º; mediana = \(Self.f(sol))."),
+                       erroresHabituales: habituales, pistas: ["Acumula las frecuencias y busca qué valor ocupa el puesto central."],
+                       complejidad: Double(nivel) + Double(filas.count) * 0.1 + (par ? 0.2 : 0),
+                       datos: ["pregunta": "medianaTabla", "tabla": Self.claveTabla(filas), "respuesta": Self.f(sol)])
+            .conPasos(pasos)
+    }
+
+    // MARK: Rango desde una tabla de frecuencias (fase 07 §0.2)
+
+    private func rangoTabla(_ nivel: Int, rng: inout GeneradorConSemilla) -> Muestra? {
+        var filas = Self.tabla(nivel, rng: &rng)
+        // Desde el nivel 4, un valor de un extremo puede no aparecer (frecuencia 0): no es un dato.
+        if nivel >= 4, filas.count >= 4, rng.entero(0...1) == 0 {
+            let i = rng.entero(0...1) == 0 ? 0 : filas.count - 1
+            let quitadas = filas[i].1
+            filas[i].1 = 0
+            filas[i == 0 ? 1 : filas.count - 2].1 += quitadas
+        }
+        let presentes = filas.filter { $0.1 > 0 }
+        guard let menor = presentes.first?.0, let mayor = presentes.last?.0 else { return nil }
+        let sol = mayor - menor
+        guard sol.valorDouble > 0 else { return nil }
+        let frecuencias = filas.map(\.1).filter { $0 > 0 }
+        let (fMax, fMin) = (frecuencias.max() ?? 0, frecuencias.min() ?? 0)
+        var reglas: [(Racional, String)] = [
+            (rac(fMax - fMin), "El rango es la diferencia entre el valor mayor y el menor, no entre las frecuencias."),
+            (mayor, "El rango es el mayor menos el menor, no solo el mayor."),
+            (mayor + menor, "El rango es una resta: mayor − menor."),
+        ]
+        if let primero = filas.first?.0, let ultimo = filas.last?.0, ultimo - primero != sol {
+            reglas.insert((ultimo - primero, "El rango es entre los datos que aparecen: un valor con frecuencia 0 no es un dato."), at: 0)
+        }
+        let habituales = errores(sol, reglas)
+        guard habituales.count >= 2 else { return nil }
+        let c = contextoTabla(filas, rng: &rng)
+        let enunciado = "\(c.titulo): \(Self.textoTabla(filas, c)). Calcula el rango."
+        let pasos = [Pasos.dato("Busca el valor mayor y el menor que aparecen", "mayor: \(Self.f(mayor)); menor: \(Self.f(menor))",
+                                porque: "porque un valor con frecuencia 0 no está entre los datos"),
+                     Pasos.op("Resta el menor al mayor", "\(Self.f(mayor)) − \(Self.f(menor))", sol)]
+        return Muestra(clave: "rangoTabla|" + Self.claveTabla(filas), valores: ["pregunta": enunciado], payload: numerico(sol),
+                       explicacion: "Rango = mayor − menor (de los valores que aparecen) = \(Self.f(mayor)) − \(Self.f(menor)) = \(Self.f(sol)).",
+                       erroresHabituales: habituales, pistas: ["Mira los valores, no las frecuencias: el mayor menos el menor que aparecen."],
+                       complejidad: Double(nivel) + Double(filas.count) * 0.05 + (filas.contains { $0.1 == 0 } ? 0.3 : 0),
+                       datos: ["pregunta": "rangoTabla", "tabla": Self.claveTabla(filas), "respuesta": Self.f(sol)])
             .conPasos(pasos)
     }
 

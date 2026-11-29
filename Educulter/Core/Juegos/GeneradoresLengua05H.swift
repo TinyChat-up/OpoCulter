@@ -70,7 +70,7 @@ struct BancoFormacion: Codable, Sendable, Equatable {
             }
             return p.base.map { "\(nombre) \($0) (\(forma)-)" } ?? "\(nombre) \(forma)"
         }
-        return "\(w.palabra): \(nombresTipo[w.tipo]!.lowercased()) (\(piezas.joined(separator: " + ")))"
+        return "\(w.palabra): \((nombresTipo[w.tipo] ?? w.tipo).lowercased()) (\(piezas.joined(separator: " + ")))"
     }
 }
 
@@ -220,6 +220,7 @@ struct GeneradorFormacion: GeneradorItems {
     private func segmentar(_ p: Plantilla, _ b: BancoFormacion, rng: inout GeneradorConSemilla) throws -> Muestra {
         let candidatas = b.palabras.filter { w in
             !w.soloClasificar && w.piezas.count >= 2 && w.tipo != "compuesta" && w.piezas.map(\.texto).joined() == w.palabra
+                && w.piezas.allSatisfy { !$0.texto.isEmpty }
         }
         guard !candidatas.isEmpty else { throw ErrorGenerador.sinRecursos(tipo) }
         let w = rng.elemento(candidatas)
@@ -234,8 +235,8 @@ struct GeneradorFormacion: GeneradorItems {
             i += n
         }
         return Muestra(clave: "segmentar|\(w.palabra)", valores: [:],
-                       payload: .segmentar(Payload.Segmentar(tokens: letras, etiquetas: usadas.map { ElementoNombre(id: $0, nombre: nombres[$0]!) }, segmentos: segmentos)),
-                       explicacion: w.piezas.map { "\(nombres[$0.clase]!.lowercased()) «\($0.texto)»" }.joined(separator: " | ") + ".",
+                       payload: .segmentar(Payload.Segmentar(tokens: letras, etiquetas: usadas.map { ElementoNombre(id: $0, nombre: nombres[$0] ?? $0) }, segmentos: segmentos)),
+                       explicacion: w.piezas.map { "\((nombres[$0.clase] ?? $0.clase).lowercased()) «\($0.texto)»" }.joined(separator: " | ") + ".",
                        pistas: ["Busca primero el lexema, la parte que comparte con «\(w.base)»."],
                        complejidad: Double(w.piezas.count) + Double(w.palabra.count) * 0.1 + Double(p.dificultad) * 0.5,
                        datos: ["palabra": w.palabra], juego: "Fabrica")

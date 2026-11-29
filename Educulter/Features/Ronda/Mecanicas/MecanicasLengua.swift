@@ -178,8 +178,8 @@ struct MecanicaRayosX: View {
         let capa = r.capa
         if p.porCapas {
             let errores = p.errores(capa: capa, r)
-            if !errores.isEmpty {
-                aviso = explicacion(errores.first!)
+            if let primero = errores.first {
+                aviso = explicacion(primero)
                 actualizar { $0.fallos.insert(capa) }
                 return
             }
@@ -350,7 +350,7 @@ struct MecanicaEditor: View {
             let palabras = p.faltas.filter { !$0.tilde && r.cambios[$0.token] != $0.correcta }.count
             let tildes = p.faltas.filter { $0.tilde && r.cambios[$0.token] != $0.correcta }.count
             let total = Double(palabras) * 0.5 + Double(tildes) * 0.25
-            Text("En el examen: −0,5 por palabra mal escrita y −0,25 por tilde. Te habrían quitado \(FormatoNumero.numero(Racional(numerador: Int(total * 100), denominador: 100)!)) puntos.")
+            Text("En el examen: −0,5 por palabra mal escrita y −0,25 por tilde. Te habrían quitado \(FormatoNumero.numero(Racional.redondeado(total, escala: 100))) puntos.")
                 .font(.footnote.weight(.medium)).foregroundStyle(Paleta.textoPrincipal).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("penalizacionEditor")
         }
