@@ -391,6 +391,7 @@ struct MecanicaConstruir: View {
                         switch parte {
                         case .palabra(let palabra):
                             Text(palabra).font(.body).foregroundStyle(Paleta.textoPrincipal).frame(minHeight: Medidas.tactilMinimo)
+                                .accessibilityLabel(palabra.trimmingCharacters(in: .punctuationCharacters))
                         case .hueco(let id, let cola):
                             HStack(spacing: 2) {
                                 huecoVista(id, numero: numeros[id] ?? 0, texto: colocadas[id].flatMap { textos[$0] })

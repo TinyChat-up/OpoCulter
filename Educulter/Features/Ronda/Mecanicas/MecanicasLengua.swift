@@ -278,6 +278,7 @@ struct MecanicaEditor: View {
                         .buttonStyle(.pulsable)
                         .disabled(ctx.corregido)
                         .accessibilityAddTraits(r.marcadas.contains(token.id) ? .isSelected : [])
+                        .accessibilityLabel((r.cambios[token.id] ?? token.texto).trimmingCharacters(in: .punctuationCharacters))
                         .accessibilityIdentifier("ed_\(token.id)")
                     }
                 }

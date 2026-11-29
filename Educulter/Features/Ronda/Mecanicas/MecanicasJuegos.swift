@@ -169,6 +169,7 @@ struct MecanicaRecuerdo: View {
 
 /// Patrón `modelo` con figura: estrategia, cortes, área de cada parte, total y unidad por separado.
 struct MecanicaFiguraArea: View {
+    @Environment(\.dynamicTypeSize) private var tamano
     let p: Payload.FiguraArea
     let ctx: ContextoMecanica
     @Binding var respuesta: Respuesta?
@@ -247,7 +248,7 @@ struct MecanicaFiguraArea: View {
                 ForEach(Array(p.rotulos.enumerated()), id: \.offset) { _, rot in
                     let a = punto(rot.a), b = punto(rot.b)
                     Text(rot.texto).font(.numerica(.caption)).foregroundStyle(Paleta.textoPrincipal)
-                        .padding(.horizontal, 3).background(Paleta.fondo.opacity(0.9), in: Capsule())
+                        .padding(.horizontal, 4).padding(.vertical, 1).background(Paleta.fondo, in: Capsule())
                         .position(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
                 }
                 // Nombres de las partes (A, B, C).
@@ -328,10 +329,11 @@ struct MecanicaFiguraArea: View {
     private var estrategia: some View {
         VStack(alignment: .leading, spacing: Espacio.s) {
             Text("1. Estrategia").font(.headline).foregroundStyle(Paleta.textoPrincipal).accessibilityAddTraits(.isHeader)
-            HStack(spacing: Espacio.s) {
+            let fila = tamano.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Espacio.s)) : AnyLayout(HStackLayout(spacing: Espacio.s))
+            fila {
                 ForEach(Payload.FiguraArea.Estrategia.allCases, id: \.self) { e in
                     Button { actualizar { $0.estrategia = e; $0.cortes = []; $0.areas = [:] }; avisoCorte = nil } label: {
-                        Text(e.nombre).frame(maxWidth: .infinity)
+                        Text(e.nombre).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(EstiloBotonSecundario())
                     .overlay(RoundedRectangle(cornerRadius: Radio.tarjeta, style: .continuous)

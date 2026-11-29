@@ -4,6 +4,8 @@ import SwiftUI
 /// «Marcar para revisar», borrador por pregunta y «Entregar». Sin personajes, sin XP y sin colores de
 /// acierto: ningún feedback hasta entregar.
 struct PantallaExamen: View {
+    /// Ancho de una casilla del mapa: cinco por fila con el texto normal; crece con el texto.
+    @ScaledMetric(relativeTo: .subheadline) private var anchoCasilla: CGFloat = 58
     @Bindable var modelo: ModeloExamen
     let cerrar: () -> Void
     /// Hoja abierta al entrar (capturas): «mapa» o «borrador».
@@ -210,10 +212,10 @@ struct PantallaExamen: View {
                 Button { modelo.ir(a: modelo.actual - 1) } label: { Image(systemName: "chevron.left") }
                     .buttonStyle(EstiloBotonSecundario()).disabled(modelo.actual == 0).accessibilityLabel("Anterior")
                 Button { modelo.alternarMarca() } label: {
-                    Label(modelo.sesion.marcadas.contains(modelo.actual) ? "Desmarcar" : "Marcar para revisar", systemImage: "flag")
+                    Label(modelo.sesion.marcadas.contains(modelo.actual) ? "Desmarcar" : "Marcar para revisar", systemImage: "flag").soloIconoConTextoGrande()
                 }
                 .buttonStyle(EstiloBotonSecundario()).accessibilityIdentifier("botonMarcar")
-                Button { verBorrador = true } label: { Label("Borrador", systemImage: "pencil.and.scribble") }
+                Button { verBorrador = true } label: { Label("Borrador", systemImage: "pencil.and.scribble").soloIconoConTextoGrande() }
                     .buttonStyle(EstiloBotonSecundario()).accessibilityIdentifier("botonBorrador")
                 Button { modelo.ir(a: modelo.actual + 1) } label: { Image(systemName: "chevron.right") }
                     .buttonStyle(EstiloBotonSecundario()).disabled(modelo.actual + 1 >= modelo.total).accessibilityLabel("Siguiente")
@@ -231,12 +233,13 @@ struct PantallaExamen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Espacio.m) {
-                    HStack(spacing: Espacio.l) {
+                    // En flujo (fase 07): la leyenda y las casillas se reparten de nuevo con el texto grande.
+                    DisposicionFlujo(espacioH: Espacio.l, espacioV: Espacio.xs) {
                         leyenda("Sin responder", Paleta.superficie)
                         leyenda("Respondida", Paleta.primario.opacity(0.25))
                         Label("Marcada", systemImage: "flag.fill").font(.caption).foregroundStyle(Paleta.recompensaTexto)
                     }
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Espacio.s), count: 5), spacing: Espacio.s) {
+                    DisposicionFlujo(espacioH: Espacio.s, espacioV: Espacio.s) {
                         ForEach(0..<modelo.total, id: \.self) { i in
                             Button { modelo.ir(a: i); verMapa = false } label: {
                                 VStack(spacing: 2) {
@@ -244,7 +247,7 @@ struct PantallaExamen: View {
                                     Image(systemName: modelo.sesion.marcadas.contains(i) ? "flag.fill" : (modelo.sesion.respondida(i) ? "checkmark" : "circle"))
                                         .font(.caption2)
                                 }
-                                .frame(maxWidth: .infinity, minHeight: 56)
+                                .frame(minWidth: min(anchoCasilla, 320), minHeight: 56)
                                 .background(modelo.sesion.respondida(i) ? Paleta.primario.opacity(0.25) : Paleta.superficie, in: RoundedRectangle(cornerRadius: Radio.ficha))
                                 .overlay(RoundedRectangle(cornerRadius: Radio.ficha).strokeBorder(i == modelo.actual ? Paleta.contorno : Paleta.borde, lineWidth: i == modelo.actual ? 2 : 1))
                             }
@@ -260,13 +263,14 @@ struct PantallaExamen: View {
             .navigationTitle("Mapa de preguntas")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.medium, .large])
+        // A toda altura (fase 07): a media altura la hoja se escala y la leyenda se medía recortada.
+        .presentationDetents([.large])
     }
 
     private func leyenda(_ t: String, _ c: Color) -> some View {
         HStack(spacing: 4) {
             RoundedRectangle(cornerRadius: 3).fill(c).overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Paleta.borde)).frame(width: 14, height: 14)
-            Text(t).font(.caption)
+            Text(t).font(.caption).fixedSize()
         }
     }
 

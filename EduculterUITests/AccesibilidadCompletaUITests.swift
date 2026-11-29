@@ -17,7 +17,8 @@ final class AccesibilidadCompletaUITests: CasoUI {
         app.launchArguments = ["-enMemoria", "-semilla", "42", "-avatar", "0", "-sinAvisoRecordatorio", "-progresoDemo", "-captura", escena] + extra
         app.launch()
         XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 60), "\(escena): sin contenido")
-        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        // Que terminen la presentación y las animaciones de entrada antes de medir el contraste.
+        RunLoop.current.run(until: Date().addingTimeInterval(5))
         return app
     }
 

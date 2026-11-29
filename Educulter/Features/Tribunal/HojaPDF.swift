@@ -6,6 +6,7 @@ import UIKit
 /// compartirlo no empieza el reloj ni registra ningún intento; eso lo hacen «Empezar en papel» y
 /// «Corregir una prueba hecha en papel».
 struct HojaPDF: View {
+    @Environment(\.dynamicTypeSize) private var tamano
     let simulacro: SimulacroOriginal
     let empezarEnPapel: () -> Void
     let corregirEnPapel: () -> Void
@@ -24,22 +25,28 @@ struct HojaPDF: View {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 VStack(spacing: Espacio.s) {
-                    HStack(spacing: Espacio.s) {
-                        Button { imprimir() } label: { Label("Imprimir", systemImage: "printer") }
+                    // Con los tamaños de accesibilidad, un botón por fila.
+                    let fila = tamano.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Espacio.s)) : AnyLayout(HStackLayout(spacing: Espacio.s))
+                    fila {
+                        Button { imprimir() } label: { Label("Imprimir", systemImage: "printer").fixedSize(horizontal: false, vertical: true) }
                             .buttonStyle(EstiloBotonSecundario())
                             .disabled(archivo == nil)
                             .accessibilityIdentifier("botonImprimir")
                         if let archivo {
-                            ShareLink(item: archivo) { Label("Compartir", systemImage: "square.and.arrow.up") }
+                            ShareLink(item: archivo) { Label("Compartir", systemImage: "square.and.arrow.up").fixedSize(horizontal: false, vertical: true) }
                                 .buttonStyle(EstiloBotonSecundario())
                                 .accessibilityIdentifier("botonCompartir")
                         }
                     }
                     BotonPrincipal(titulo: "Empezar en papel", icono: "timer", acento: Paleta.primario) { empezarEnPapel() }
                         .accessibilityIdentifier("botonEmpezarPapel")
-                    Button("Corregir una prueba hecha en papel") { corregirEnPapel() }
+                    Button { corregirEnPapel() } label: {
+                        Text("Corregir una prueba hecha en papel").multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, minHeight: Medidas.tactilMinimo)
+                            .contentShape(Rectangle())
+                    }
                         .font(.subheadline.weight(.semibold))
-                        .frame(minHeight: Medidas.tactilMinimo)
                         .accessibilityIdentifier("botonCorregirPapel")
                     Text("«Empezar en papel» pone en marcha la cuenta atrás de \(simulacro.entrada.minutos) min. Corregir sin tiempo deja la duración como desconocida.")
                         .font(.caption).foregroundStyle(Paleta.textoSecundario).multilineTextAlignment(.center)

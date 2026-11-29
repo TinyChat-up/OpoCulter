@@ -103,6 +103,12 @@ extension CasoUI {
         var y = app.frame.maxY
         if app.tabBars.firstMatch.exists { y = min(y, app.tabBars.firstMatch.frame.minY) }
         for id in ["botonComprobar", "botonContinuar"] where app.buttons[id].exists { y = min(y, app.buttons[id].frame.minY - 16) }
+        // La hoja de corrección tapa lo de debajo (con texto AX5 llega a media pantalla): ese texto se
+        // mide contra la hoja, no contra su fondo (fase 07).
+        let hoja = app.descendants(matching: .any)["hojaFeedback"]
+        if hoja.exists { y = min(y, hoja.frame.minY) }
+        // Difuminado del borde inferior del desplazamiento (iOS 26) sobre el indicador de inicio: unos 90 pt.
+        y = min(y, app.frame.maxY - 90)
         return y
     }
 
@@ -115,7 +121,7 @@ extension CasoUI {
         if scroll.exists {
             scroll.swipeUp(velocity: .slow)
             // Que termine la inercia del desplazamiento antes de auditar (si no, mide texto en movimiento).
-            RunLoop.current.run(until: Date().addingTimeInterval(2.5))
+            RunLoop.current.run(until: Date().addingTimeInterval(4))
             try auditarVista(app, pantalla + " (desplazada)", desplazada: true)
         }
     }
@@ -128,15 +134,34 @@ extension CasoUI {
         // marcadores) es más alta: su borde inferior y el difuminado del borde del desplazamiento
         // (unos 44 pt, 05L) mandan.
         let salir = app.buttons["botonSalir"]
-        let techo: CGFloat = desplazada ? max(110, salir.exists ? salir.frame.maxY + 44 : 0) : 0
+        // Barra de navegación del sistema (fase 07): lo que queda debajo de ella (también en pantallas que
+        // se abren ya desplazadas, como el informe) se mide contra su cristal; desplazada, también su
+        // difuminado (44 pt).
+        let barra = app.navigationBars.firstMatch
+        let marcoBarra = barra.exists ? barra.frame : .zero
+        let techo: CGFloat = desplazada
+            ? max(110, salir.exists ? salir.frame.maxY + 44 : 0, marcoBarra.maxY + 44)
+            : marcoBarra.maxY
         try app.performAccessibilityAudit { problema in
             // Los avisos sobre elementos del sistema sin identificador propio (barra de estado) no son de la app.
             if let e = problema.element, e.elementType == .statusBar || e.identifier.hasPrefix("StatusBar") { return true }
             // Contraste de un texto tapado a medias por la barra inferior: se mide contra el material, no
             // contra el fondo; ese texto se audita entero en la otra pasada.
             if problema.auditType == .contrast, let e = problema.element, e.frame.maxY > borde || e.frame.minY < techo { return true }
+            // Controles de la barra de navegación del sistema («Cerrar», el título): los dibuja UIKit con su
+            // cristal; su texto no crece con Dynamic Type a propósito (el sistema ofrece el visor de
+            // contenido grande al mantener pulsado) y su contraste se mide contra el cristal (fase 07).
+            if [.dynamicType, .textClipped, .contrast].contains(problema.auditType), let e = problema.element,
+               marcoBarra.contains(CGPoint(x: e.frame.midX, y: e.frame.midY)) { return true }
             // Desplazada, el auditor no identifica algunos nodos de arriba (los 7 días de la semana de Inicio).
             if problema.auditType == .contrast, desplazada, problema.element == nil { return true }
+            // Sin elemento al que atribuirlo (fase 07): texto que el auditor ve en la imagen y que no es de
+            // ningún elemento de la app (la hora de la barra de estado, lo que queda detrás de una hoja).
+            // No se puede corregir desde el código: se anota aparte («SIN ELEMENTO») para el informe.
+            if [.contrast, .elementDetection].contains(problema.auditType), problema.element == nil {
+                XCTContext.runActivity(named: "SIN ELEMENTO \(pantalla): \(problema.compactDescription)") { _ in }
+                return true
+            }
             // Fase 06: los botones de los planes (nombre y subtítulo con el precio) los dibuja
             // `SubscriptionStoreView` (StoreKit) con su propia tipografía y su tamaño; la app no puede cambiarlos.
             if [.dynamicType, .textClipped].contains(problema.auditType), let e = problema.element,
