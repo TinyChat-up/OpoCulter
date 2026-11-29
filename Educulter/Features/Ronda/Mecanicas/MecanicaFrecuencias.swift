@@ -15,7 +15,10 @@ struct MecanicaFrecuencias: View {
     @State private var campo = ""
     /// Ficha elegida para llevarla a su categoría.
     @State private var fichaElegida: String?
+    /// Ancho mínimo de una ficha: crece con el tamaño del texto.
+    @ScaledMetric(relativeTo: .caption) private var anchoFicha: CGFloat = 76
     @Environment(\.accessibilityReduceMotion) private var reducirMovimiento
+    @Environment(\.dynamicTypeSize) private var tamano
 
     typealias F = Payload.Frecuencias
 
@@ -35,6 +38,13 @@ struct MecanicaFrecuencias: View {
     private var errores: [String] { ctx.resultado?.errores ?? ctx.marcasReintento }
 
     static let colores: [Color] = [Paleta.matematicas, Paleta.recompensa, Paleta.lenguaTinta, Paleta.recompensaTexto, Paleta.matematicasTinta]
+    /// Colores de los símbolos (fichas, cajas y leyenda): las variantes oscuras, con contraste sobre el
+    /// fondo. El símbolo de cada categoría es distinto, así que el color solo refuerza.
+    static let coloresSimbolo: [Color] = [Paleta.matematicasTinta, Paleta.recompensaTexto, Paleta.lenguaTinta, Paleta.textoPrincipal, Paleta.textoSecundario]
+    private func colorSimbolo(_ id: String) -> Color {
+        let i = p.categorias.firstIndex { $0.id == id } ?? 0
+        return Self.coloresSimbolo[i % Self.coloresSimbolo.count]
+    }
     private func color(_ id: String) -> Color {
         let i = p.categorias.firstIndex { $0.id == id } ?? 0
         return Self.colores[i % Self.colores.count]
@@ -65,10 +75,13 @@ struct MecanicaFrecuencias: View {
             if sueltas.isEmpty {
                 Label("Todas las fichas están contadas", systemImage: "checkmark.circle").font(.footnote).foregroundStyle(Paleta.textoSecundario)
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: Espacio.s)], spacing: Espacio.s) {
+            // En flujo (no `LazyVGrid`, que no reajusta el texto al cambiar su tamaño).
+            DisposicionFlujo(espacioH: Espacio.s, espacioV: Espacio.s) {
                 ForEach(sueltas) { f in ficha(f) }
             }
-            HStack(spacing: Espacio.s) {
+            // Con los tamaños de accesibilidad, una caja por fila (en fila, el nombre no cabe).
+            let disposicion = tamano.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Espacio.s)) : AnyLayout(HStackLayout(spacing: Espacio.s))
+            disposicion {
                 ForEach(p.categorias) { c in caja(c) }
             }
         }
@@ -81,10 +94,13 @@ struct MecanicaFrecuencias: View {
         let elegida = fichaElegida == f.id
         return Button { fichaElegida = elegida ? nil : f.id } label: {
             VStack(spacing: 2) {
-                Image(systemName: c?.simbolo ?? "circle").font(.title3).foregroundStyle(color(f.categoria)).accessibilityHidden(true)
-                Text(c?.nombre ?? "").font(.caption2).foregroundStyle(Paleta.textoPrincipal).lineLimit(1).minimumScaleFactor(0.7)
+                Image(systemName: c?.simbolo ?? "circle").font(.title3).foregroundStyle(colorSimbolo(f.categoria)).accessibilityHidden(true)
+                Text(c?.nombre ?? "").font(.caption).foregroundStyle(Paleta.textoPrincipal).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, minHeight: Medidas.fichaMinima)
+            .padding(.vertical, Espacio.xs)
+            .padding(.horizontal, Espacio.s)
+            .frame(minWidth: min(anchoFicha, 300), minHeight: Medidas.fichaMinima)
             .superficiePulsable(Paleta.superficie, radio: Radio.celda, borde: elegida ? Paleta.matematicas : Paleta.borde,
                                 grosor: elegida ? Trazo.estado : Trazo.fino)
         }
@@ -113,11 +129,11 @@ struct MecanicaFrecuencias: View {
             }
         } label: {
             VStack(spacing: Espacio.xs) {
-                Image(systemName: c.simbolo).font(.title3).foregroundStyle(color(c.id)).accessibilityHidden(true)
-                Text(c.nombre).font(.caption.weight(.semibold)).foregroundStyle(Paleta.textoPrincipal).lineLimit(2).multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.7)
+                Image(systemName: c.simbolo).font(.title3).foregroundStyle(colorSimbolo(c.id)).accessibilityHidden(true)
+                Text(c.nombre).font(.caption.weight(.semibold)).foregroundStyle(Paleta.textoPrincipal).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(Self.marcas(contadas.count)).font(.system(.footnote, design: .monospaced)).foregroundStyle(Paleta.textoPrincipal)
-                    .lineLimit(2).minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             .padding(Espacio.s)
             .frame(maxWidth: .infinity, minHeight: 92)
@@ -138,23 +154,44 @@ struct MecanicaFrecuencias: View {
         return "Gráfico de \(p.grafico == .sectores ? "sectores" : "barras"). " + partes.joined(separator: "; ") + "."
     }
 
+    /// Leyenda propia (la de Swift Charts no crece con el tamaño del texto): color, símbolo y nombre.
+    private var leyenda: some View {
+        DisposicionFlujo(espacioH: Espacio.m, espacioV: Espacio.xs) {
+            ForEach(p.categorias) { c in
+                HStack(spacing: Espacio.xs) {
+                    RoundedRectangle(cornerRadius: 3).fill(color(c.id)).frame(width: 12, height: 12)
+                    Image(systemName: c.simbolo).font(.caption).foregroundStyle(colorSimbolo(c.id))
+                    Text(c.nombre).font(.caption).foregroundStyle(Paleta.textoPrincipal).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private func grafico(_ g: F.Grafico) -> some View {
         let maximo = max(p.categorias.map(\.absoluta).max() ?? 1, 1)
-        Group {
+        VStack(alignment: .leading, spacing: Espacio.s) {
             switch g {
             case .barras:
                 Chart(p.categorias) { c in
                     let v = p.absolutaVisible(c.id, r) ?? 0
                     BarMark(x: .value("Categoría", c.nombre), y: .value("Frecuencia", v))
                         .foregroundStyle(color(c.id))
-                        .annotation(position: .top) {
-                            if v > 0 { Text("\(v)").font(.caption.weight(.semibold)).foregroundStyle(Paleta.textoPrincipal) }
+                        .annotation(position: .top, spacing: 2) {
+                            // El símbolo de la categoría sobre su barra (también vacía): las etiquetas del
+                            // eje de Swift Charts se recortaban y no crecen con el tamaño del texto.
+                            VStack(spacing: 1) {
+                                if v > 0 { Text("\(v)").font(.caption.weight(.semibold)).foregroundStyle(Paleta.textoPrincipal) }
+                                Image(systemName: c.simbolo).font(.caption).foregroundStyle(colorSimbolo(c.id))
+                            }
                         }
                 }
-                .chartYScale(domain: 0...(Double(maximo) * 1.15))
+                .chartYScale(domain: 0...(Double(maximo) * 1.3))
+                .chartXAxis(.hidden)
                 .chartYAxis(p.graficoCompleto ? .visible : .hidden)
                 .frame(height: 180)
+                // VoiceOver lee el grupo entero (la tabla de datos); las marcas sueltas de Swift Charts sobran.
+                .accessibilityHidden(true)
             case .sectores:
                 Chart(p.categorias) { c in
                     let v = p.absolutaVisible(c.id, r) ?? 0
@@ -167,8 +204,12 @@ struct MecanicaFrecuencias: View {
                         }
                 }
                 .chartForegroundStyleScale(domain: p.categorias.map(\.nombre), range: p.categorias.map { color($0.id) })
+                .chartLegend(.hidden)
                 .frame(height: 200)
+                // VoiceOver lee el grupo entero (la tabla de datos); las marcas sueltas de Swift Charts sobran.
+                .accessibilityHidden(true)
             }
+            leyenda
         }
         .animation(reducirMovimiento ? nil : .spring(duration: 0.5), value: p.categorias.map { p.absolutaVisible($0.id, r) ?? 0 })
         .padding(Espacio.m)
@@ -185,7 +226,11 @@ struct MecanicaFrecuencias: View {
             GridRow {
                 Text(p.fichas.isEmpty ? "" : "Categoría").font(.caption.weight(.semibold))
                 ForEach(p.columnas) { col in
-                    Text(col.titulo).font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                    // «Frec. absoluta»: «Frecuencia» no cabe en una columna estrecha con el texto grande.
+                    Text(col.titulo.replacingOccurrences(of: "Frecuencia ", with: "Frec. ")).font(.caption.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityLabel(col.titulo)
                 }
             }
             .foregroundStyle(Paleta.textoSecundario)
