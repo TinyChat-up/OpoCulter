@@ -5,12 +5,16 @@
     "titulo": "Media, mediana, moda y rango",
     "bloques": [
       {
+        "tipo": "regla",
+        "contenido": "La media es la suma de todos los datos dividida entre el número de datos. La moda es el dato que más se repite. La mediana es el dato del centro cuando los datos están ordenados."
+      },
+      {
         "tipo": "esquema",
-        "contenido": "Media: suma de los datos ÷ número de datos\nMediana: el valor central con los datos ordenados (si hay un número par, la media de los dos centrales)\nModa: el valor que más se repite\nRango: el mayor menos el menor"
+        "contenido": "Media: suma ÷ N\nModa: el más repetido\nMediana: el del centro (si N es par, la media de los dos centrales)\nRango: mayor − menor"
       },
       {
         "tipo": "truco",
-        "contenido": "Ordena siempre los datos antes de buscar la mediana."
+        "contenido": "En una tabla de frecuencias, multiplica cada valor por su frecuencia antes de sumar."
       }
     ],
     "procedencia": {
@@ -19,12 +23,44 @@
       "anioMuerteAutor": null,
       "fuente": null,
       "licencia": "propia",
-      "notas": "Redacción original de la dirección del proyecto (lote 06)."
+      "notas": "Redacción original de la dirección del proyecto (PROMPT 05L §4, aprobada el 2026-11-28)."
     },
     "validacion": {
       "estado": "aprobado",
       "revisor": "direccion",
-      "fecha": "2026-11-27"
+      "fecha": "2026-11-28"
+    }
+  },
+  {
+    "id": "MAT.EST.FREC.T01",
+    "competencia": "MAT.EST.FREC",
+    "titulo": "Frecuencias",
+    "bloques": [
+      {
+        "tipo": "regla",
+        "contenido": "La frecuencia absoluta es el número de veces que aparece un dato. La frecuencia relativa es la frecuencia absoluta dividida entre el número total de datos."
+      },
+      {
+        "tipo": "esquema",
+        "contenido": "fr = f ÷ N\nLas fr suman 1\nPorcentaje = fr · 100\nSector = fr · 360°"
+      },
+      {
+        "tipo": "truco",
+        "contenido": "Comprueba al final: las frecuencias absolutas suman el total y los porcentajes, 100."
+      }
+    ],
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Redacción original de la dirección del proyecto (PROMPT 05L §4, aprobada el 2026-11-28)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
     }
   }
 ]

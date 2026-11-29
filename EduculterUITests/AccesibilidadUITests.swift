@@ -48,8 +48,11 @@ final class AccesibilidadUITests: CasoUI {
     func auditarVista(_ app: XCUIApplication, _ pantalla: String, desplazada: Bool = false) throws {
         let borde = bordeInferior(app)
         // Desplazada, lo de arriba queda bajo la barra de estado y su difuminado (unos 110 pt): se
-        // auditó entero en la primera pasada.
-        let techo: CGFloat = desplazada ? 110 : 0
+        // auditó entero en la primera pasada. En la ronda, la barra superior (Salir, progreso y
+        // marcadores) es más alta: su borde inferior y el difuminado del borde del desplazamiento
+        // (unos 44 pt, 05L) mandan.
+        let salir = app.buttons["botonSalir"]
+        let techo: CGFloat = desplazada ? max(110, salir.exists ? salir.frame.maxY + 44 : 0) : 0
         try app.performAccessibilityAudit { problema in
             // Los avisos sobre elementos del sistema sin identificador propio (barra de estado) no son de la app.
             if let e = problema.element, e.elementType == .statusBar || e.identifier.hasPrefix("StatusBar") { return true }
@@ -102,6 +105,17 @@ final class AccesibilidadUITests: CasoUI {
                              ("item:MAT.PRO.SUCESOS.G01@d4#1:antes", "mecanica_marcarTexto"),
                              ("item:LEN.CLA.VAR.G01#1:antes", "mecanica_clasificar"),
                              ("item:LEN.LEX.DICC.G01@d5#2:antes", "mecanica_ordenar")] {
+            try auditar(self.escena(escena, espera: id), escena)
+        }
+    }
+
+    /// Fase 05L: «Datos vivos» (recuento con fichas, tabla del perfil del examen y sectores) y las
+    /// medidas centrales (media desde una tabla y moda).
+    @MainActor
+    func testPantallasFase05L() throws {
+        for (escena, id) in [("item:MAT.EST.FREC.G01#1:antes", "graficoFrecuencias"), ("item:MAT.EST.FREC.G03#2:relleno", "tablaFrecuencias"),
+                             ("item:MAT.EST.FREC.G06#4:antes", "graficoFrecuencias"),
+                             ("item:MAT.EST.CENTRAL.G05#1:antes", "mecanica_numerico"), ("item:MAT.EST.CENTRAL.G03#2:antes", "mecanica_eleccion")] {
             try auditar(self.escena(escena, espera: id), escena)
         }
     }

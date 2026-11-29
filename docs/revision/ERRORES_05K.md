@@ -1,8 +1,8 @@
-# Errores típicos de la fase 05K (para revisión de la dirección)
+# Errores típicos de la fase 05K · revisado por la dirección
 
-Los 23 errores que entraron en `Educulter/Content/errores.json` en la fase 05K, con su texto actual. Las explicaciones las redactó Claude Code; la dirección las revisa. Hasta entonces no se cambian.
+**Estado:** revisado por la dirección el 2026-11-28 (PROMPT 05L §0.6). Se aceptan los 23 errores; en 4 (marcados con ✎) el texto es el de la dirección, sin cambios: ERR.MAT.GEO.VOL.8 y .9 (descripción y explicación) y ERR.LEN.CLA.VAR.1 y .2 (explicación). También cambia el truco de LEN.CLA.VAR.T01.
 
-Todos los textos son de Claude Code. ERR.MAT.GEO.VOL.1–6 corresponden a los errores que pedía el prompt de la 05K; los demás se añadieron porque los necesitan los distractores (D-145, D-146).
+Los textos de este documento coinciden con `Educulter/Content/errores.json` (los genera `scripts/errores_tipicos.py`).
 
 ## MAT.GEO.VOL · Volumen y capacidad
 
@@ -15,8 +15,8 @@ Todos los textos son de Claude Code. ERR.MAT.GEO.VOL.1–6 corresponden a los er
 | ERR.MAT.GEO.VOL.5 | Usas el diámetro como si fuera el radio. | El radio es la mitad del diámetro: divide entre 2 antes de calcular π · r². |
 | ERR.MAT.GEO.VOL.6 | No conviertes las medidas mixtas a la misma unidad. | Antes de multiplicar, pasa todas las medidas a la misma unidad (a dm, si quieres litros). |
 | ERR.MAT.GEO.VOL.7 | Usas la altura del depósito, no la del agua. | El agua ocupa un ortoedro con la altura del agua, no con la del depósito. |
-| ERR.MAT.GEO.VOL.8 | Das lo que baja el agua, no la altura final. | Calcula cuánto baja el agua y réstalo de la altura que tenía. |
-| ERR.MAT.GEO.VOL.9 | Te equivocas al calcular un paso del volumen. | Comprueba cada paso: área de la base (largo · ancho) y después, por la altura. |
+| ERR.MAT.GEO.VOL.8 ✎ | Das lo que baja el agua, no la altura que queda. | Pasa los litros que se sacan a dm³, divide entre el área de la base para saber cuánto baja el agua y réstalo de la altura que tenía. |
+| ERR.MAT.GEO.VOL.9 ✎ | Te saltas una medida o multiplicas mal. | Calcula primero el área de la base (largo · ancho) y después multiplícala por la altura. Comprueba que has usado las tres medidas. |
 | ERR.MAT.GEO.VOL.10 | Das el volumen en unidades lineales o cuadradas. | El volumen va en unidades cúbicas (cm³, m³) o en litros. |
 
 ## MAT.PRO.SUCESOS · Tipos de sucesos
@@ -34,8 +34,8 @@ Todos los textos son de Claude Code. ERR.MAT.GEO.VOL.1–6 corresponden a los er
 
 | Id | Descripción | Explicación (remedio) |
 |---|---|---|
-| ERR.LEN.CLA.VAR.1 | Confundes palabras variables e invariables. | Prueba a ponerla en plural o en femenino: si no admite ningún cambio, es invariable. |
-| ERR.LEN.CLA.VAR.2 | Confundes en qué cambia cada clase de palabra. | Adjetivos y determinantes varían en género y número; los verbos, en persona y número. |
+| ERR.LEN.CLA.VAR.1 ✎ | Confundes palabras variables e invariables. | Prueba a cambiarla: ponla en plural, en femenino o, si es un verbo, en otra persona (canto, cantamos). Si no admite ningún cambio, es invariable. |
+| ERR.LEN.CLA.VAR.2 ✎ | Confundes en qué cambia cada clase de palabra. | Sustantivos: varían en número (y algunos en género). Adjetivos, determinantes y pronombres: en género y número. Verbos: en persona y número (y también en tiempo y modo). |
 
 ## LEN.LEX.DICC · Uso del diccionario
 

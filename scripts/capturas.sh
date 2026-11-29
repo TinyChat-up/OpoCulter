@@ -10,7 +10,7 @@
 set -euo pipefail
 APP="$1"; SALIDA="$2"; CONJUNTO="${3:-05a}"
 UDID=$(xcrun simctl list devices available | grep -E "^ +iPhone 16 \(" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
-BUNDLE=com.educulter.dev
+BUNDLE=com.educulter.app
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 xcrun simctl install "$UDID" "$APP"

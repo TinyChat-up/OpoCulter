@@ -22,5 +22,279 @@
       "fecha": "2026-11-25"
     },
     "version": 1
+  },
+  {
+    "id": "MAT.EST.FREC.G01",
+    "competencia": "MAT.EST.FREC",
+    "peldano": 1,
+    "dificultad": 1,
+    "mecanica": "frecuencias",
+    "tipo": "frecuencias",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Datos vivos: recuento con fichas → frecuencia absoluta",
+    "parametros": {},
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §2); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.FREC.G02",
+    "competencia": "MAT.EST.FREC",
+    "peldano": 2,
+    "dificultad": 2,
+    "mecanica": "frecuencias",
+    "tipo": "frecuencias",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Datos vivos: recuento → absoluta y relativa como fracción",
+    "parametros": {},
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §2); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.FREC.G03",
+    "competencia": "MAT.EST.FREC",
+    "peldano": 3,
+    "dificultad": 3,
+    "mecanica": "frecuencias",
+    "tipo": "frecuencias",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Datos vivos: relativa en decimal, porcentaje y la suma",
+    "parametros": {},
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §2); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.FREC.G04",
+    "competencia": "MAT.EST.FREC",
+    "peldano": 4,
+    "dificultad": 4,
+    "mecanica": "frecuencias",
+    "tipo": "frecuencias",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Datos vivos: perfil del examen (tabla con total no redondo o probabilidad estimada)",
+    "parametros": {},
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §2); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.FREC.G05",
+    "competencia": "MAT.EST.FREC",
+    "peldano": 5,
+    "dificultad": 5,
+    "mecanica": "frecuencias",
+    "tipo": "frecuencias",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Datos vivos: leer un gráfico de barras",
+    "parametros": {},
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §2); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.FREC.G06",
+    "competencia": "MAT.EST.FREC",
+    "peldano": 5,
+    "dificultad": 6,
+    "mecanica": "frecuencias",
+    "tipo": "frecuencias",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Datos vivos: gráfico de sectores",
+    "parametros": {},
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §2); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.CENTRAL.G02",
+    "competencia": "MAT.EST.CENTRAL",
+    "peldano": 1,
+    "dificultad": 1,
+    "mecanica": "numerico",
+    "tipo": "medidasCentrales",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Media de una lista corta",
+    "parametros": {
+      "pregunta": "media"
+    },
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §3); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.CENTRAL.G03",
+    "competencia": "MAT.EST.CENTRAL",
+    "peldano": 2,
+    "dificultad": 2,
+    "mecanica": "eleccion",
+    "tipo": "medidasCentrales",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Moda (con listas de dos modas)",
+    "parametros": {
+      "pregunta": "moda"
+    },
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §3); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.CENTRAL.G04",
+    "competencia": "MAT.EST.CENTRAL",
+    "peldano": 3,
+    "dificultad": 3,
+    "mecanica": "numerico",
+    "tipo": "medidasCentrales",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Mediana con N impar y con N par",
+    "parametros": {
+      "pregunta": "mediana"
+    },
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §3); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.CENTRAL.G05",
+    "competencia": "MAT.EST.CENTRAL",
+    "peldano": 5,
+    "dificultad": 5,
+    "mecanica": "numerico",
+    "tipo": "medidasCentrales",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Media desde una tabla de frecuencias",
+    "parametros": {
+      "pregunta": "mediaTabla"
+    },
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §3); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.CENTRAL.G06",
+    "competencia": "MAT.EST.CENTRAL",
+    "peldano": 2,
+    "dificultad": 2,
+    "mecanica": "numerico",
+    "tipo": "medidasCentrales",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Rango",
+    "parametros": {
+      "pregunta": "rango"
+    },
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 05L: especificación de la dirección (PROMPT 05L §3); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase05LTests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-28"
+    },
+    "version": 1
   }
 ]

@@ -177,15 +177,15 @@ error("MAT.DIV.MCD", "Confundes el m.c.d. con el m.c.m.", "MAT.DIV.MCD.G01",
       ("mcmMcd", r"mínimo común múltiplo|Multiplicar los números"), ("estatico", r"."))
 
 error("MAT.EST.CENTRAL", "Calculas mal el rango.", "MAT.EST.CENTRAL.G01",
-      "El rango es el dato mayor menos el dato menor.", ("estadisticaBasica", r"^El rango es"))
+      "El rango es el dato mayor menos el dato menor.", ("estadisticaBasica", r"^El rango es"), ("medidasCentrales", r"^El rango es"))
 error("MAT.EST.CENTRAL", "Confundes la moda con el valor mayor.", "MAT.EST.CENTRAL.G01",
-      "La moda es el dato que más se repite, sea grande o pequeño.", ("estadisticaBasica", r"^La moda es"))
+      "La moda es el dato que más se repite, sea grande o pequeño.", ("estadisticaBasica", r"^La moda es"), ("medidasCentrales", r"^La moda es"))
 error("MAT.EST.CENTRAL", "Buscas la mediana sin ordenar los datos.", "MAT.EST.CENTRAL.G01",
       "Ordena los datos de menor a mayor; la mediana es el del centro (o la media de los dos centrales).",
-      ("estadisticaBasica", r"ordenar los datos"))
+      ("estadisticaBasica", r"ordenar los datos"), ("medidasCentrales", r"ordenar los datos"))
 error("MAT.EST.CENTRAL", "Divides mal al calcular la media.", "MAT.EST.CENTRAL.G01",
       "La media es la suma de los datos dividida entre cuántos datos hay.",
-      ("estadisticaBasica", r"^(La media se divide|Falta dividir)"))
+      ("estadisticaBasica", r"^(La media se divide|Falta dividir)"), ("medidasCentrales", r"^(La media se divide|Falta dividir)"))
 
 error("MAT.NUM.ORDEN", "Comparas decimales sin igualar las cifras decimales.", "MAT.NUM.ORDEN.G01",
       "Iguala las cifras decimales (0,5 = 0,50) y pasa las fracciones a decimal antes de comparar.",
@@ -448,10 +448,13 @@ error("MAT.GEO.VOL", "No conviertes las medidas mixtas a la misma unidad.", "MAT
       (V, r"^Pasa todas las medidas a la misma unidad"))
 error("MAT.GEO.VOL", "Usas la altura del depósito, no la del agua.", "MAT.GEO.VOL.G04",
       "El agua ocupa un ortoedro con la altura del agua, no con la del depósito.", (V, r"^Usa la altura del agua"))
-error("MAT.GEO.VOL", "Das lo que baja el agua, no la altura final.", "MAT.GEO.VOL.G06",
-      "Calcula cuánto baja el agua y réstalo de la altura que tenía.", (V, r"^Eso es lo que baja el agua"))
-error("MAT.GEO.VOL", "Te equivocas al calcular un paso del volumen.", "MAT.GEO.VOL.G02",
-      "Comprueba cada paso: área de la base (largo · ancho) y después, por la altura.", (V, r"^Revisa (ese paso|la operación)"))
+# Fase 05L §0.6: texto de la dirección, sin cambios (VOL.8 y VOL.9).
+error("MAT.GEO.VOL", "Das lo que baja el agua, no la altura que queda.", "MAT.GEO.VOL.G06",
+      "Pasa los litros que se sacan a dm³, divide entre el área de la base para saber cuánto baja el agua y réstalo de la altura que tenía.",
+      (V, r"^Eso es lo que baja el agua"), direccion=True)
+error("MAT.GEO.VOL", "Te saltas una medida o multiplicas mal.", "MAT.GEO.VOL.G02",
+      "Calcula primero el área de la base (largo · ancho) y después multiplícala por la altura. Comprueba que has usado las tres medidas.",
+      (V, r"^Revisa (ese paso|la operación)"), direccion=True)
 error("MAT.GEO.VOL", "Das el volumen en unidades lineales o cuadradas.", "MAT.GEO.VOL.G02",
       "El volumen va en unidades cúbicas (cm³, m³) o en litros.", (V, r"^Revisa la unidad"))
 
@@ -472,12 +475,13 @@ error("MAT.PRO.SUCESOS", "Confundes sucesos compatibles e incompatibles.", "MAT.
       "Son compatibles si hay algún resultado en que ocurren los dos a la vez.", (S, r"son (in)?compatibles\.$"))
 
 # Fase 05K §3: palabras variables e invariables (LEN.CLA.VAR).
+# Fase 05L §0.6: explicaciones de la dirección, sin cambios.
 error("LEN.CLA.VAR", "Confundes palabras variables e invariables.", "LEN.CLA.VAR.G01",
-      "Prueba a ponerla en plural o en femenino: si no admite ningún cambio, es invariable.",
-      ("palabrasVariables", r"^«[^»]*» es (in)?variable:"))
+      "Prueba a cambiarla: ponla en plural, en femenino o, si es un verbo, en otra persona (canto, cantamos). Si no admite ningún cambio, es invariable.",
+      ("palabrasVariables", r"^«[^»]*» es (in)?variable:"), direccion=True)
 error("LEN.CLA.VAR", "Confundes en qué cambia cada clase de palabra.", "LEN.CLA.VAR.G02",
-      "Adjetivos y determinantes varían en género y número; los verbos, en persona y número.",
-      ("palabrasVariables", r"(varía en|no admite cambios)"))
+      "Sustantivos: varían en número (y algunos en género). Adjetivos, determinantes y pronombres: en género y número. Verbos: en persona y número (y también en tiempo y modo).",
+      ("palabrasVariables", r"(varía en|no admite cambios)"), direccion=True)
 
 # Fase 05K §4: el diccionario (LEN.LEX.DICC): lema y orden alfabético.
 error("LEN.LEX.DICC", "Buscas la palabra tal como aparece, no por su forma de diccionario.", "LEN.LEX.DICC.G02",
@@ -492,6 +496,44 @@ error("LEN.LEX.DICC", "Crees que la tilde cambia el orden alfabético.", "LEN.LE
       "Las tildes no cuentan al ordenar: «cámara» se ordena como «camara».", ("ordenAlfabetico", r"las tildes no cambian"))
 error("LEN.LEX.DICC", "Ordenas solo por la primera letra.", "LEN.LEX.DICC.G01",
       "Si la primera letra coincide, mira la segunda, y así hasta la primera que cambie.", ("ordenAlfabetico", r"compara letra a letra"))
+
+# Fase 05L §3: medidas de centralización (MAT.EST.CENTRAL). Los errores 1–4 ya existían (siguen con sus
+# ids); 5–7 son los de la dirección que faltaban y 8–9, los que necesitan los distractores de la moda.
+M = "medidasCentrales"
+error("MAT.EST.CENTRAL", "Promedias los valores de la tabla sin tener en cuenta sus frecuencias.", "MAT.EST.CENTRAL.G05",
+      "Multiplica cada valor por su frecuencia, suma los productos y divide entre el total de datos.",
+      (M, r"^Has hecho la media de los valores sin tener en cuenta"))
+error("MAT.EST.CENTRAL", "Con N par, tomas un dato central en vez de su media.", "MAT.EST.CENTRAL.G04",
+      "Con un número par de datos, la mediana es la media de los dos centrales: súmalos y divide entre 2.",
+      (M, r"^Con un número par de datos"))
+error("MAT.EST.CENTRAL", "Divides entre los valores distintos, no entre el total de datos.", "MAT.EST.CENTRAL.G05",
+      "La media se divide entre el número total de datos (N), aunque algunos valores se repitan.",
+      (M, r"^Divides entre el número de valores distintos"))
+error("MAT.EST.CENTRAL", "No ves que dos datos empatan y hay dos modas.", "MAT.EST.CENTRAL.G03",
+      "Si dos datos se repiten las mismas veces, y más que los demás, hay dos modas.",
+      (M, r"^Hay (dos modas|una sola moda)"))
+error("MAT.EST.CENTRAL", "Das cuántas veces se repite el dato en vez del dato.", "MAT.EST.CENTRAL.G03",
+      "La moda es el dato que más se repite; su frecuencia solo dice cuántas veces sale.",
+      (M, r"^Das cuántas veces se repite"))
+
+# Fase 05L §2: «Datos vivos» (MAT.EST.FREC). Los 6 de la dirección.
+FR = "frecuencias"
+error("MAT.EST.FREC", "Divides al revés: el total entre la frecuencia.", "MAT.EST.FREC.G02",
+      "La frecuencia relativa es la absoluta entre el total: fr = f ÷ N.", (FR, r"^Has dividido al revés"))
+error("MAT.EST.FREC", "Te dejas datos en el recuento o cuentas uno dos veces.", "MAT.EST.FREC.G01",
+      "Cuenta cada ficha una sola vez y comprueba al final que el recuento suma el total.", (FR, r"^Revisa el recuento"))
+error("MAT.EST.FREC", "Tus frecuencias relativas no suman 1.", "MAT.EST.FREC.G03",
+      "Las relativas suman 1, los porcentajes 100 y los ángulos 360°: compruébalo al final.",
+      (FR, r"^Las frecuencias relativas suman 1"))
+error("MAT.EST.FREC", "Confundes el decimal y el porcentaje: falta × 100 o ÷ 100.", "MAT.EST.FREC.G03",
+      "Del decimal al porcentaje, multiplica por 100; del porcentaje al decimal, divide entre 100.",
+      (FR, r"^(Eso es el decimal|Pasa el porcentaje a decimal)"))
+error("MAT.EST.FREC", "Calculas sobre otra categoría o una sola fila, no sobre el total.", "MAT.EST.FREC.G05",
+      "La frecuencia relativa y el porcentaje se calculan siempre sobre el total de datos.",
+      (FR, r"^(Calcula sobre el total|Usa los totales)"))
+error("MAT.EST.FREC", "Multiplicas por 100 en vez de por 360 en los sectores.", "MAT.EST.FREC.G06",
+      "El círculo entero son 360°: ángulo = fr · 360° (y al revés, divide entre 360).",
+      (FR, r"^En los sectores el total son 360"))
 
 SALIDA.write_text(json.dumps({"version": 1, "errores": ERRORES}, ensure_ascii=False, indent=1) + "\n")
 print(f"{len(ERRORES)} errores en {len({e['competencia'] for e in ERRORES})} competencias → {SALIDA.relative_to(RAIZ)}")
