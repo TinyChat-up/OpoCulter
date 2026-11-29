@@ -161,11 +161,11 @@ struct GeneradorFrecuencias: GeneradorItems {
                   graficoCompleto: false, rotularAngulos: false, pregunta: nil, descripcion: Self.descripcion(titulo, cats, celdas, cols))
         let primera = cats[0]
         var pasos = [Pasos.dato("Lleva cada ficha a su categoría y cuenta las marcas", cats.map { "\($0.nombre): \($0.absoluta)" }.joined(separator: "; "),
-                                porque: "porque la frecuencia absoluta es el número de veces que aparece cada dato"),
+                                porque: "porque la frecuencia absoluta es cuántas veces aparece cada dato"),
                      Pasos.op("Comprueba que el recuento suma el total", cats.map { "\($0.absoluta)" }.joined(separator: " + "), rac(n))]
         if nivel == 2 {
             pasos.append(Pasos.dato("Divide cada frecuencia absoluta entre el total", "\(primera.nombre): \(primera.absoluta)/\(n)",
-                                    porque: "porque la frecuencia relativa es la parte del total que corresponde a cada dato"))
+                                    porque: "porque la frecuencia relativa es la parte del total de cada dato"))
         }
         pasos.append(Pasos.solucion("Completa la tabla", payload: .frecuencias(p)))
         return Caso(payload: p, enunciado: nivel == 1 ? "Cuenta los datos y completa la frecuencia absoluta de cada categoría."
@@ -248,7 +248,7 @@ struct GeneradorFrecuencias: GeneradorItems {
                 ? Pasos.op("Halla la absoluta de \(x.nombre) a partir de su porcentaje", "\(n) · \(Self.t(rac(x.absoluta * 100, n))) : 100", rac(x.absoluta),
                            porque: "porque el porcentaje es la parte de cada 100 y hay \(n) datos")
                 : Pasos.op("Halla la absoluta de \(x.nombre) a partir de su relativa", "\(Self.t(rac(x.absoluta, n))) · \(n)", rac(x.absoluta),
-                           porque: "porque la relativa es la absoluta entre el total: absoluta = relativa · total"),
+                           porque: "porque relativa = absoluta : total, luego absoluta = relativa · total"),
             Pasos.op("Calcula las relativas que faltan (\(cats[(falta + 1) % k].nombre))", "\(cats[(falta + 1) % k].absoluta) : \(n)", rac(cats[(falta + 1) % k].absoluta, n)),
             Pasos.dato("Comprueba la suma", "relativas: 1; porcentajes: 100"),
             Pasos.solucion("Completa la tabla", payload: .frecuencias(p)),
@@ -284,7 +284,7 @@ struct GeneradorFrecuencias: GeneradorItems {
                   graficoCompleto: true, rotularAngulos: false, pregunta: pregunta, descripcion: Self.descripcion(c.titulo, cats, celdas, cols))
         let pasos = [Pasos.op("Suma los intentos", intentos.map(String.init).joined(separator: " + "), rac(ti)),
                      Pasos.op("Suma los aciertos", aciertos.map(String.init).joined(separator: " + "), rac(ta)),
-                     Pasos.dato("Divide aciertos entre intentos", "\(ta)/\(ti)", porque: "porque la probabilidad estimada es la frecuencia relativa de los aciertos"),
+                     Pasos.dato("Divide aciertos entre intentos", "\(ta)/\(ti)", porque: "porque la probabilidad estimada es la frecuencia relativa de acierto"),
                      Pasos.solucion("Escribe la probabilidad estimada", payload: .frecuencias(p))]
         return Caso(payload: p, enunciado: "\(c.titulo). Completa los totales y calcula la probabilidad estimada de que \(c.suceso). No hace falta el porcentaje: puedes responder con una fracción.",
                     pasos: pasos, explicacion: "Intentos: \(ti); aciertos: \(ta). Probabilidad estimada = frecuencia relativa = \(ta)/\(ti).",

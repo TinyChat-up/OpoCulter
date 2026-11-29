@@ -413,7 +413,7 @@ struct TablaAccesoTests {
 
 // MARK: - StoreKit (StoreKitTest y Educulter.storekit)
 
-@Suite("06 · Servicio de acceso con StoreKitTest", .serialized)
+@Suite("06 · Servicio de acceso con StoreKitTest", .serialized, .timeLimit(.minutes(3)))
 @MainActor
 struct ServicioAccesoStoreKitTests {
     /// Una sola sesión para toda la suite: al liberarse, una sesión deja la tienda como estaba, y
@@ -446,9 +446,10 @@ struct ServicioAccesoStoreKitTests {
     }
 
     /// La caducidad y el reembolso de `SKTestSession` llegan a StoreKit un instante después: se
-    /// recalcula hasta que se cumple la condición (como mucho 10 s).
+    /// recalcula hasta que se cumple la condición (como mucho 30 s: la caducidad de una suscripción
+    /// en su periodo de prueba tarda unos 10 s en llegar, y con 10 s de margen fallaba a veces).
     func actualizarHasta(_ s: ServicioAcceso, _ condicion: () -> Bool) async throws {
-        for _ in 0..<100 {
+        for _ in 0..<300 {
             await s.actualizar()
             if condicion() { return }
             try await Task.sleep(for: .milliseconds(100))
