@@ -9,15 +9,38 @@ import UIKit
 @MainActor
 enum RenderPersonaje {
     /// Render estático (sin animación) a 400 × 420 pt y escala 1, sobre el papel claro.
+    ///
+    /// Causa del fallo intermitente de `instantanea(tilde)` (fase 07 §1.1): los tests corren dentro de
+    /// la app. Si el primer render llega mientras la app aún arranca en el hilo principal (el test
+    /// esperó ~7 s al actor principal), `ImageRenderer` devuelve una imagen vacía: todos los píxeles
+    /// transparentes, sin fondo siquiera (diferencia 0,8649 = la de la referencia contra ceros) o sin
+    /// datos PNG. Arreglo: esperar a que la escena de la app esté activa y, si aun así el render sale
+    /// vacío (no se ha hecho), repetirlo. La comparación con la referencia no cambia.
     static func imagen(_ c: Companero, _ e: EstadoPersonaje) -> UIImage? {
-        let vista = FiguraV3(companero: c, estado: e, animar: false)
-            .frame(width: 400, height: 420)
-            .background(Color(hex: 0xF4F8F0))
-            .environment(\.colorScheme, .light)
-        let r = ImageRenderer(content: vista)
-        r.scale = 1
-        return r.uiImage
+        esperarArranque()
+        for _ in 0..<5 {
+            let vista = FiguraV3(companero: c, estado: e, animar: false)
+                .frame(width: 400, height: 420)
+                .background(Color(hex: 0xF4F8F0))
+                .environment(\.colorScheme, .light)
+            let r = ImageRenderer(content: vista)
+            r.scale = 1
+            if let img = r.uiImage, img.pngData() != nil, !vacia(img) { return img }
+            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        }
+        return nil
     }
+
+    /// Espera (como mucho 30 s) a que la escena de la app esté en primer plano y activa.
+    static func esperarArranque() {
+        let limite = Date().addingTimeInterval(30)
+        while Date() < limite, !UIApplication.shared.connectedScenes.contains(where: { $0.activationState == .foregroundActive }) {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        }
+    }
+
+    /// Render no hecho: todos los píxeles transparentes (la figura siempre lleva fondo opaco).
+    static func vacia(_ i: UIImage) -> Bool { pixeles(i).map { p in stride(from: 3, to: p.count, by: 4).allSatisfy { p[$0] == 0 } } ?? true }
 
     /// Diferencia media por canal (0–1) entre dos imágenes del mismo tamaño.
     static func diferencia(_ a: UIImage, _ b: UIImage) -> Double? {
@@ -110,3 +133,4 @@ struct AvatarCatalogoTests {
         #expect(Avatar.migrar(9) == 3 && Avatar.con(id: 2)?.nombre == "cinta deportiva")
     }
 }
+

@@ -13,6 +13,9 @@
 		<key>UIImageRespectsSafeAreaInsets</key>
 		<true/>
 	</dict>
+	<!-- Cifrado (fase 07 §7): la app solo usa el cifrado estándar del sistema (HTTPS de Apple y Google); exenta. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<!-- Anuncios (fase 06 §2.4): identificadores de AdMob desde Config/Anuncios-*.xcconfig (en Release, PENDIENTE hasta que el
 	     propietario pegue los reales: la app no muestra anuncios). SKAdNetworkItems: lista oficial de Google (developers.google.com/admob/ios/3p-skadnetworks,
 	     actualizada el 30/01/2026; 50 redes). -->

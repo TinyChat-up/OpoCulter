@@ -101,4 +101,62 @@ final class InteraccionInstrumentsUITests: XCTestCase {
             }
         }
     }
+
+    // MARK: Fase 07 §3: ronda completa, Tribunal y reposo (memoria, CPU y tiempo)
+
+    /// Una ronda entera de la sesión diaria, con el botón de pruebas (Debug).
+    @MainActor
+    func testRondaCompleta() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-enMemoria", "-semilla", "42", "-avatar", "0", "-sinAvisoRecordatorio", "-ayudasDePrueba"]
+        app.launch()
+        XCTAssertTrue(app.buttons["botonEmpezarRonda"].waitForExistence(timeout: 60))
+        let o = XCTMeasureOptions()
+        o.iterationCount = 1
+        measure(metrics: [XCTMemoryMetric(application: app), XCTCPUMetric(application: app), XCTClockMetric()], options: o) {
+            app.buttons["botonEmpezarRonda"].tap()
+            if app.buttons["botonEmpezarTrasTeoria"].waitForExistence(timeout: 5) { app.buttons["botonEmpezarTrasTeoria"].tap() }
+            var vueltas = 0
+            while !app.descendants(matching: .any)["resumenRonda"].exists && !app.descendants(matching: .any)["pantallaPlan"].exists && vueltas < 40 {
+                guard app.buttons["botonRellenarDebug"].waitForExistence(timeout: 10) else { break }
+                app.buttons["botonRellenarDebug"].tap()
+                if app.buttons["botonComprobar"].exists && app.buttons["botonComprobar"].isEnabled { app.buttons["botonComprobar"].tap() }
+                if app.buttons["botonContinuar"].waitForExistence(timeout: 5) { app.buttons["botonContinuar"].tap() }
+                vueltas += 1
+            }
+        }
+    }
+
+    /// Tribunal: abrir la pestaña y la sala de un examen oficial.
+    @MainActor
+    func testTribunal() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-enMemoria", "-semilla", "42", "-avatar", "0", "-sinAvisoRecordatorio"]
+        app.launch()
+        XCTAssertTrue(app.buttons["botonEmpezarRonda"].waitForExistence(timeout: 60))
+        let o = XCTMeasureOptions()
+        o.iterationCount = 1
+        measure(metrics: [XCTMemoryMetric(application: app), XCTCPUMetric(application: app), XCTClockMetric()], options: o) {
+            app.tabBars.buttons["Tribunal"].firstMatch.tap()
+            XCTAssertTrue(app.descendants(matching: .any)["pantallaTribunal"].waitForExistence(timeout: 15))
+            let tarjeta = app.descendants(matching: .any)["tarjetaPrincipal"]
+            if tarjeta.waitForExistence(timeout: 10) { tarjeta.tap() }
+            RunLoop.current.run(until: Date().addingTimeInterval(3))
+        }
+    }
+
+    /// En reposo (Inicio a la vista, sin tocar nada) la app no gasta CPU de forma sostenida.
+    @MainActor
+    func testReposo() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-enMemoria", "-semilla", "42", "-avatar", "0", "-sinAvisoRecordatorio"]
+        app.launch()
+        XCTAssertTrue(app.buttons["botonEmpezarRonda"].waitForExistence(timeout: 60))
+        RunLoop.current.run(until: Date().addingTimeInterval(5))
+        let o = XCTMeasureOptions()
+        o.iterationCount = 3
+        measure(metrics: [XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: o) {
+            RunLoop.current.run(until: Date().addingTimeInterval(10))
+        }
+    }
 }

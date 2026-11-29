@@ -21,6 +21,7 @@ struct MecanicaSegmentar: View {
     /// Palabra que se está pulsando (vista previa del tramo antes del segundo toque).
     @State private var previa: Int?
     @State private var arbolPlegado = false
+    @Environment(\.accessibilityReduceMotion) private var reducirMovimiento
     @ScaledMetric(relativeTo: .caption2) private var altoBarra: CGFloat = 6
     /// Título de la lista de tramos («Esquema del análisis» en el final de Rayos X, 05I).
     var tituloLista = "Tu análisis"
@@ -182,7 +183,7 @@ struct MecanicaSegmentar: View {
     private var arbol: some View {
         VStack(alignment: .leading, spacing: Espacio.s) {
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) { arbolPlegado.toggle() }
+                withAnimation(reducirMovimiento ? nil : .easeInOut(duration: 0.2)) { arbolPlegado.toggle() }
             } label: {
                 HStack {
                     Text("\(tituloLista) (\(segmentos.count))").font(.footnote.weight(.semibold)).foregroundStyle(Paleta.textoSecundario)

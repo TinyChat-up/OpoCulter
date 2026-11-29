@@ -10,69 +10,6 @@ final class AccesibilidadUITests: CasoUI {
         continueAfterFailure = true
     }
 
-    /// Lanza una escena fija (`-captura`) y espera a que aparezca el elemento.
-    @MainActor
-    func escena(_ escena: String, espera id: String) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-enMemoria", "-semilla", "42", "-avatar", "0", "-sinAvisoRecordatorio", "-captura", escena]
-        app.launch()
-        XCTAssertTrue(app.descendants(matching: .any)[id].waitForExistence(timeout: 60), "\(escena): falta \(id)")
-        return app
-    }
-
-    /// Borde superior de lo que tapa el contenido por abajo: la barra de pestañas flotante o la barra
-    /// de acciones de la ronda (Pista, Comprobar).
-    @MainActor
-    func bordeInferior(_ app: XCUIApplication) -> CGFloat {
-        var y = app.frame.maxY
-        if app.tabBars.firstMatch.exists { y = min(y, app.tabBars.firstMatch.frame.minY) }
-        for id in ["botonComprobar", "botonContinuar"] where app.buttons[id].exists { y = min(y, app.buttons[id].frame.minY - 16) }
-        return y
-    }
-
-    /// Audita la pantalla arriba del todo y, si se desplaza, otra vez abajo: lo que en una pasada queda
-    /// bajo la barra inferior (material translúcido, D-141) se audita en la otra.
-    @MainActor
-    func auditar(_ app: XCUIApplication, _ pantalla: String) throws {
-        try auditarVista(app, pantalla)
-        let scroll = app.scrollViews.firstMatch
-        if scroll.exists {
-            scroll.swipeUp(velocity: .slow)
-            // Que termine la inercia del desplazamiento antes de auditar (si no, mide texto en movimiento).
-            RunLoop.current.run(until: Date().addingTimeInterval(2.5))
-            try auditarVista(app, pantalla + " (desplazada)", desplazada: true)
-        }
-    }
-
-    @MainActor
-    func auditarVista(_ app: XCUIApplication, _ pantalla: String, desplazada: Bool = false) throws {
-        let borde = bordeInferior(app)
-        // Desplazada, lo de arriba queda bajo la barra de estado y su difuminado (unos 110 pt): se
-        // auditó entero en la primera pasada. En la ronda, la barra superior (Salir, progreso y
-        // marcadores) es más alta: su borde inferior y el difuminado del borde del desplazamiento
-        // (unos 44 pt, 05L) mandan.
-        let salir = app.buttons["botonSalir"]
-        let techo: CGFloat = desplazada ? max(110, salir.exists ? salir.frame.maxY + 44 : 0) : 0
-        try app.performAccessibilityAudit { problema in
-            // Los avisos sobre elementos del sistema sin identificador propio (barra de estado) no son de la app.
-            if let e = problema.element, e.elementType == .statusBar || e.identifier.hasPrefix("StatusBar") { return true }
-            // Contraste de un texto tapado a medias por la barra inferior: se mide contra el material, no
-            // contra el fondo; ese texto se audita entero en la otra pasada.
-            if problema.auditType == .contrast, let e = problema.element, e.frame.maxY > borde || e.frame.minY < techo { return true }
-            // Desplazada, el auditor no identifica algunos nodos de arriba (los 7 días de la semana de Inicio).
-            if problema.auditType == .contrast, desplazada, problema.element == nil { return true }
-            // Fase 06: los botones de los planes (nombre y subtítulo con el precio) los dibuja
-            // `SubscriptionStoreView` (StoreKit) con su propia tipografía y su tamaño; la app no puede cambiarlos.
-            if [.dynamicType, .textClipped].contains(problema.auditType), let e = problema.element,
-               ["Premium mensual", "Premium anual"].contains(e.label) || e.label.range(of: #"^\d+\s\w+ gratis y luego .+ al (mes|año)$"#, options: .regularExpression) != nil {
-                return true
-            }
-            let e = problema.element
-            XCTContext.runActivity(named: "PROBLEMA \(pantalla): \(problema.compactDescription) · tipo \(e?.elementType.rawValue ?? 0) · id «\(e?.identifier ?? "")» · etiqueta «\(e?.label ?? "")» · \(e?.frame ?? .zero)") { _ in }
-            return false
-        }
-    }
-
     @MainActor
     func testInicioCaminoYTribunal() throws {
         let app = lanzar()
@@ -144,5 +81,71 @@ final class AccesibilidadUITests: CasoUI {
         // Que termine de cargar la tienda (o su aviso) antes de auditar.
         RunLoop.current.run(until: Date().addingTimeInterval(4))
         try auditarVista(app, "Pantalla Premium")
+    }
+}
+
+/// Ayudas de la auditoría de accesibilidad (compartidas con `AccesibilidadCompletaUITests`).
+extension CasoUI {
+    /// Lanza una escena fija (`-captura`) y espera a que aparezca el elemento.
+    @MainActor
+    func escena(_ escena: String, espera id: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-enMemoria", "-semilla", "42", "-avatar", "0", "-sinAvisoRecordatorio", "-captura", escena]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)[id].waitForExistence(timeout: 60), "\(escena): falta \(id)")
+        return app
+    }
+
+    /// Borde superior de lo que tapa el contenido por abajo: la barra de pestañas flotante o la barra
+    /// de acciones de la ronda (Pista, Comprobar).
+    @MainActor
+    func bordeInferior(_ app: XCUIApplication) -> CGFloat {
+        var y = app.frame.maxY
+        if app.tabBars.firstMatch.exists { y = min(y, app.tabBars.firstMatch.frame.minY) }
+        for id in ["botonComprobar", "botonContinuar"] where app.buttons[id].exists { y = min(y, app.buttons[id].frame.minY - 16) }
+        return y
+    }
+
+    /// Audita la pantalla arriba del todo y, si se desplaza, otra vez abajo: lo que en una pasada queda
+    /// bajo la barra inferior (material translúcido, D-141) se audita en la otra.
+    @MainActor
+    func auditar(_ app: XCUIApplication, _ pantalla: String) throws {
+        try auditarVista(app, pantalla)
+        let scroll = app.scrollViews.firstMatch
+        if scroll.exists {
+            scroll.swipeUp(velocity: .slow)
+            // Que termine la inercia del desplazamiento antes de auditar (si no, mide texto en movimiento).
+            RunLoop.current.run(until: Date().addingTimeInterval(2.5))
+            try auditarVista(app, pantalla + " (desplazada)", desplazada: true)
+        }
+    }
+
+    @MainActor
+    func auditarVista(_ app: XCUIApplication, _ pantalla: String, desplazada: Bool = false) throws {
+        let borde = bordeInferior(app)
+        // Desplazada, lo de arriba queda bajo la barra de estado y su difuminado (unos 110 pt): se
+        // auditó entero en la primera pasada. En la ronda, la barra superior (Salir, progreso y
+        // marcadores) es más alta: su borde inferior y el difuminado del borde del desplazamiento
+        // (unos 44 pt, 05L) mandan.
+        let salir = app.buttons["botonSalir"]
+        let techo: CGFloat = desplazada ? max(110, salir.exists ? salir.frame.maxY + 44 : 0) : 0
+        try app.performAccessibilityAudit { problema in
+            // Los avisos sobre elementos del sistema sin identificador propio (barra de estado) no son de la app.
+            if let e = problema.element, e.elementType == .statusBar || e.identifier.hasPrefix("StatusBar") { return true }
+            // Contraste de un texto tapado a medias por la barra inferior: se mide contra el material, no
+            // contra el fondo; ese texto se audita entero en la otra pasada.
+            if problema.auditType == .contrast, let e = problema.element, e.frame.maxY > borde || e.frame.minY < techo { return true }
+            // Desplazada, el auditor no identifica algunos nodos de arriba (los 7 días de la semana de Inicio).
+            if problema.auditType == .contrast, desplazada, problema.element == nil { return true }
+            // Fase 06: los botones de los planes (nombre y subtítulo con el precio) los dibuja
+            // `SubscriptionStoreView` (StoreKit) con su propia tipografía y su tamaño; la app no puede cambiarlos.
+            if [.dynamicType, .textClipped].contains(problema.auditType), let e = problema.element,
+               ["Premium mensual", "Premium anual"].contains(e.label) || e.label.range(of: #"^\d+\s\w+ gratis y luego .+ al (mes|año)$"#, options: .regularExpression) != nil {
+                return true
+            }
+            let e = problema.element
+            XCTContext.runActivity(named: "PROBLEMA \(pantalla): \(problema.compactDescription) · tipo \(e?.elementType.rawValue ?? 0) · id «\(e?.identifier ?? "")» · etiqueta «\(e?.label ?? "")» · \(e?.frame ?? .zero)") { _ in }
+            return false
+        }
     }
 }

@@ -308,3 +308,91 @@ struct Fase07WebTests {
         }
     }
 }
+
+// MARK: - §3 Rendimiento: operaciones del hilo principal (< 250 ms)
+
+@Suite("Fase 07 · Tiempos del hilo principal", .serialized)
+@MainActor
+struct Fase07TiemposTests {
+    /// Mediana de 5 medidas, en milisegundos.
+    static func medir(_ bloque: () throws -> Void) rethrows -> Double {
+        var t: [Double] = []
+        for _ in 0..<5 {
+            let inicio = ContinuousClock.now
+            try bloque()
+            let d = ContinuousClock.now - inicio
+            t.append(Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15)
+        }
+        return t.sorted()[2]
+    }
+
+    /// Lo que la app hace en el hilo principal al tocar (simulador en Debug, con el contenido de
+    /// Release y progreso jugado). Los tiempos se guardan para el informe (build/tiempos_07.txt).
+    @Test("Hoy, sesión diaria, ronda de un área, Camino, Tribunal y registrar una respuesta: menos de 250 ms cada una")
+    func operaciones() throws {
+        let cargar = try Self.medir { _ = try CargadorContenido.desdeBundle().cargar(politica: .soloAprobados, semillaBase: 5) }
+        let banco = try CargadorContenido.desdeBundle().cargar(politica: .soloAprobados, semillaBase: 5)
+        let s = ServicioSesion(banco: banco, repositorio: RepositorioEnMemoria(), rng: GeneradorConSemilla(semilla: 3))
+        #if DEBUG
+        ProgresoDemo.jugar(s)
+        #endif
+        var tiempos: [(String, Double)] = [("cargar el contenido (arranque)", cargar)]
+        tiempos.append(("estado de Hoy", try Self.medir { _ = try s.estadoHoy() }))
+        tiempos.append(("preparar la sesión diaria (10 min)", try Self.medir { _ = try s.prepararSesion(duracion: .diez, foco: .mixto) }))
+        tiempos.append(("preparar una ronda de Lengua", try Self.medir { _ = try s.prepararRonda(.area("LEN")) }))
+        tiempos.append(("Camino de Matemáticas", try Self.medir { _ = try s.camino(area: "MAT") }))
+        tiempos.append(("empezar un examen del Tribunal (2026 O)", try Self.medir { _ = try s.empezarExamen(.oficial("OF.2026.O")) }))
+        tiempos.append(("empezar un simulacro generado", try Self.medir { _ = try s.empezarExamen(.simulacro(semilla: 7)) }))
+        let ronda = try s.prepararRonda(.area("MAT"))
+        let item = try #require(ronda.items.first.flatMap { banco.item(id: $0.itemId) })
+        tiempos.append(("registrar una respuesta", try Self.medir {
+            _ = try s.registrar(item: item, resultado: Evaluador.evaluar(RespuestaEjemplo.correcta(item.payload), para: item), usoPista: false, combo: 0, motivo: .enCurso)
+        }))
+        let texto = tiempos.map { "\($0.0): \(String(format: "%.0f", $0.1)) ms" }.joined(separator: "\n")
+        if let raiz = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] {
+            try? texto.write(to: URL(fileURLWithPath: raiz).appendingPathComponent("Desktop/OpoCulter/build/tiempos_07.txt"), atomically: true, encoding: .utf8)
+        }
+        for (nombre, ms) in tiempos.dropFirst() { #expect(ms < 250, "\(nombre): \(ms) ms") }
+    }
+}
+
+// MARK: - §2 VoiceOver: las figuras se describen sin dar la solución
+
+@Suite("Fase 07 · Descripción de figuras y gráficos para VoiceOver")
+struct Fase07DescripcionesTests {
+    /// Campo de texto de un valor por su nombre (Mirror): «descripcion», «total», «resultado», «unidad».
+    static func campo(_ v: Any, _ nombre: String) -> String? {
+        Mirror(reflecting: v).children.first { $0.label == nombre }?.value as? String
+    }
+
+    @Test("Área, volumen y frecuencias: descripción no vacía, sin la operación y sin el resultado con su unidad (200 semillas × 6 niveles)")
+    func sinSolucion() throws {
+        let plantillas = banco07.plantillas.filter { $0.validacion.estado == .aprobado && [.figuraArea, .figuraVolumen, .frecuencias].contains($0.mecanica) }
+        #expect(plantillas.count >= 18)
+        var fallos: [String] = []
+        for base in plantillas {
+            for d in 1...6 {
+                let p = MotorGeneradores.ajustada(base, dificultad: d)
+                for semilla in UInt64(0)..<200 {
+                    guard let item = try? MotorGeneradores.generar(p, semilla: semilla, recursos: banco07.recursos) else { continue }
+                    let figura: Any
+                    switch item.payload {
+                    case .figuraArea(let f): figura = f
+                    case .figuraVolumen(let f): figura = f
+                    case .frecuencias(let f): figura = f
+                    default: continue
+                    }
+                    let descripcion = Self.campo(figura, "descripcion") ?? ""
+                    if descripcion.isEmpty { fallos.append("\(item.id): sin descripción"); continue }
+                    if descripcion.contains("=") { fallos.append("\(item.id): la descripción lleva «=»") }
+                    if let solucion = Self.campo(figura, "total") ?? Self.campo(figura, "resultado"), let unidad = Self.campo(figura, "unidad"),
+                       descripcion.contains("\(solucion) \(unidad)") {
+                        fallos.append("\(item.id): la descripción dice la solución «\(solucion) \(unidad)»")
+                    }
+                    if fallos.count > 5 { break }
+                }
+            }
+        }
+        #expect(fallos.isEmpty, "\(fallos.prefix(6))")
+    }
+}
