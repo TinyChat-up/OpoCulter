@@ -34,10 +34,13 @@ final class Fase07UITests: CasoUI {
         XCTAssertTrue(premium.waitForExistence(timeout: 10))
         premium.tap()
         XCTAssertTrue(app.descendants(matching: .any)["pantallaPremium"].waitForExistence(timeout: 15))
-        let aviso = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No se han podido cargar los precios")).firstMatch
-        XCTAssertTrue(aviso.waitForExistence(timeout: 20), "Sin conexión, la pantalla Premium avisa de que no se han cargado los precios")
+        // Sin productos, la tienda de StoreKit mostraría un error técnico: la pantalla pone su propio aviso.
+        XCTAssertTrue(app.descendants(matching: .any)["avisoSinTienda"].waitForExistence(timeout: 20), "Sin conexión, la pantalla Premium avisa con claridad")
+        XCTAssertTrue(app.staticTexts["Ahora no se puede conectar con el App Store"].exists)
+        XCTAssertTrue(app.buttons["botonReintentarTienda"].exists)
+        XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "SKInternalErrorDomain")).firstMatch.exists, "Sin códigos de error técnicos")
         XCTAssertTrue(app.staticTexts["Educulter Premium"].exists)
-        XCTAssertTrue(app.buttons["botonRestaurarCompras"].exists && app.buttons["enlacePrivacidad"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["botonRestaurarCompras"].exists && app.descendants(matching: .any)["enlacePrivacidad"].exists)
         try await Task.sleep(for: .seconds(2))
         capturar(app, "premium-sin-conexion")
     }

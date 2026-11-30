@@ -48,14 +48,14 @@ final class AccesibilidadCompletaUITests: CasoUI {
     @MainActor
     func testNuevePatronesDeJuego() throws {
         for (patron, escena) in Self.patrones {
-            try auditar(self.escena(escena), patron)
+            try auditarPantalla(self.escena(escena), patron)
         }
     }
 
     @MainActor
     func testPantallasSecundarias() throws {
         for escena in ["progreso", "ajustes", "perfil", "rescate", "supervivencia", "teoria:LEN.ORT.AGU.T01", "resumen", "finPartida", "bienvenida"] {
-            try auditar(self.escena(escena), escena)
+            try auditarPantalla(self.escena(escena), escena)
         }
         // Ajustes > Privacidad y anuncios.
         let app = self.escena("ajustes")
@@ -65,14 +65,20 @@ final class AccesibilidadCompletaUITests: CasoUI {
         privacidad.tap()
         XCTAssertTrue(app.staticTexts["Privacidad y anuncios"].waitForExistence(timeout: 10))
         RunLoop.current.run(until: Date().addingTimeInterval(1.5))
-        try auditar(app, "Privacidad y anuncios")
+        try auditarPantalla(app, "Privacidad y anuncios")
     }
 
     @MainActor
     func testTribunalYSimulacros() throws {
-        for escena in ["tribunal", "sala", "resultadoExamen", "informeExamen", "escrito", "correccionEscrito", "informeEscrito", "pdf"] {
-            try auditar(self.escena(escena), escena)
+        for escena in ["tribunal", "sala", "resultadoExamen", "informeExamen", "escrito", "correccionEscrito", "informeEscrito"] {
+            try auditarPantalla(self.escena(escena), escena)
         }
+    }
+
+    /// La vista previa del PDF, aparte: PDFKit expone muchos elementos y el auditor tarda más.
+    @MainActor
+    func testVistaPreviaPDF() throws {
+        try auditarPantalla(escena("pdf"), "pdf")
     }
 
     /// Texto AX5: los flujos principales sin texto recortado ni solapado.
@@ -80,15 +86,15 @@ final class AccesibilidadCompletaUITests: CasoUI {
     func testTextoAX5() throws {
         let ax5 = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         let app = lanzar(ax5)
-        try auditar(app, "AX5 · Inicio")
+        try auditarPantalla(app, "AX5 · Inicio")
         for (pestana, id) in [("Camino", "pantallaCamino"), ("Tribunal", "pantallaTribunal"), ("Progreso", "pantallaProgreso")] {
             app.tabBars.buttons[pestana].firstMatch.tap()
             XCTAssertTrue(app.descendants(matching: .any)[id].waitForExistence(timeout: 15))
-            try auditar(app, "AX5 · \(pestana)")
+            try auditarPantalla(app, "AX5 · \(pestana)")
         }
         for escena in ["item:LEN.LEX.SIN.0003:antes", "item:MAT.POR.CALC.G01#1:antes", "item:LEN.LEX.SIN.0004:antes", "item:MAT.EST.FREC.G01#1:antes",
                        "item:LEN.LEX.SIN.0003:fallo", "teoria:LEN.ORT.AGU.T01", "ajustes"] {
-            try auditar(self.escena(escena, extra: ax5), "AX5 · \(escena)")
+            try auditarPantalla(self.escena(escena, extra: ax5), "AX5 · \(escena)")
         }
     }
 
@@ -96,15 +102,15 @@ final class AccesibilidadCompletaUITests: CasoUI {
     @MainActor
     func testModoOscuro() throws {
         let app = lanzar(["-modoOscuro"])
-        try auditar(app, "Oscuro · Inicio")
+        try auditarPantalla(app, "Oscuro · Inicio")
         for (pestana, id) in [("Camino", "pantallaCamino"), ("Tribunal", "pantallaTribunal"), ("Progreso", "pantallaProgreso")] {
             app.tabBars.buttons[pestana].firstMatch.tap()
             XCTAssertTrue(app.descendants(matching: .any)[id].waitForExistence(timeout: 15))
-            try auditar(app, "Oscuro · \(pestana)")
+            try auditarPantalla(app, "Oscuro · \(pestana)")
         }
         for escena in ["item:LEN.LEX.SIN.0003:antes", "item:MAT.NUM.FRAREP.0001:antes", "item:MAT.GEO.AREA.G01#1:antes", "item:LEN.SIN.SUJPRED.G01#1:antes",
                        "item:MAT.EST.FREC.G01#1:mitad", "item:LEN.LEX.SIN.0003:fallo", "item:MAT.POR.CALC.G01#1:correcto", "ajustes", "teoria:LEN.ORT.AGU.T01", "informeExamen"] {
-            try auditar(self.escena(escena, extra: ["-modoOscuro"]), "Oscuro · \(escena)")
+            try auditarPantalla(self.escena(escena, extra: ["-modoOscuro"]), "Oscuro · \(escena)")
         }
     }
 }

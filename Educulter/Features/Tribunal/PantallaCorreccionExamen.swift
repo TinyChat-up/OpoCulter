@@ -144,9 +144,9 @@ struct PantallaCorreccionExamen: View {
                 Text("\(a == "LEN" ? "Lengua" : "Matemáticas"): \(formato(r.notasArea[a] ?? 0))").font(.body)
             }
             Text("Sin penalización: \(formato(r.nota)) · Penalización ortográfica \(r.etiquetaPenalizacion): −\(formato(r.penalizacion))")
-                .font(.footnote).foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)
+                .font(.footnote).foregroundStyle(Paleta.textoPrincipal).fixedSize(horizontal: false, vertical: true)
             if !r.ponderacionDocumentada {
-                Text(CorrectorExamen.sinPonderacion).font(.footnote).foregroundStyle(Paleta.textoSecundario).accessibilityIdentifier("sinPonderacion")
+                Text(CorrectorExamen.sinPonderacion).font(.footnote).foregroundStyle(Paleta.textoPrincipal).accessibilityIdentifier("sinPonderacion")
             }
             if !modelo.sesion.noIncluye.isEmpty {
                 Text("Este simulacro no incluye: \(modelo.sesion.noIncluye.map(nombre).joined(separator: ", ")).").font(.footnote).foregroundStyle(Paleta.textoSecundario)

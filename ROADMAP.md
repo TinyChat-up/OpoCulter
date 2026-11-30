@@ -24,8 +24,9 @@
 | 05L | Datos vivos | Terminada (fusionada en `main`, 29/11/2026) | «Datos vivos» (frecuencias con fichas, tabla y gráfico de barras o sectores; el nivel 4 reproduce 2026 O 15 y O 19) y medidas centrales (media desde tabla, moda con «las dos», mediana con N par); 11 plantillas aprobadas; cobertura: sí 44,6 %, sí + parcial 85,6 %; bundle ID definitivo `com.educulter.app` |
 | Post-MVP | Editor de personalización del avatar | Pendiente | Hoy hay 12 avatares cerrados; el editor completo queda para después del MVP (D-054) |
 | 06 | Monetización | Terminada (fusionada en `main`, 28/11/2026) | Premium con StoreKit 2 (mensual 9,99 € y anual 49,99 €, 7 días gratis), tabla de acceso (del Tribunal solo es gratis la muestra; Supervivencia 1 al día), pantalla Premium y hoja de bloqueo; intersticiales de AdMob con UMP y ATT en la versión gratuita (desde el día 3, 1 cada 2 rondas, máx. 4 al día); IDs que fallan en seguro; recuento precalculado; pronombres en LEN.CLA.VAR |
-| 07 | Calidad y TestFlight | Pendiente (siguiente) | Tests, accesibilidad, rendimiento, iOS 17; beta en TestFlight (compras en sandbox; antes, `scripts/comprobar_archive.sh`) |
-| 08 | TestFlight | Pendiente | Beta con usuarios reales |
+| 07 | Calidad y TestFlight | Terminada (fusionada en `main`, 30/11/2026) | Mediana y rango desde una tabla (2022 O 17: sí; cobertura sí 45,3 %, sí + parcial 85,6 %); esquema versionado con migración y apertura segura del almacén; cierres revisados; auditoría completa de accesibilidad (9 patrones, AX5 y modo oscuro); tiempos del hilo principal < 250 ms; revisión de textos; registro de derechos; web de privacidad y soporte lista; versión 1.0 preparada. **Sin subir a TestFlight: falta la membresía de Apple Developer** |
+| Beta | Beta con opositores | Pendiente (siguiente) | Cuando el propietario active la membresía y cree la app: subir a TestFlight (pruebas internas), grupo externo de 5–20 opositores con `docs/beta/GUIA_PROBADORES.md` |
+| 08 | Ficha de la App Store | Pendiente | Ficha, capturas, cuestionarios de privacidad y edad, app-ads.txt |
 | 09 | App Store | Pendiente | Bundle ID definitivo, ficha, privacidad y revisión |
 | 10 | Lanzamiento y cobros | Pendiente | Publicación y acuerdos de pago |
 | 11 | Optimización | Pendiente | Mejoras con datos de uso y opiniones |

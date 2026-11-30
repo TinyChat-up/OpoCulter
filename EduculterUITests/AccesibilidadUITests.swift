@@ -13,13 +13,13 @@ final class AccesibilidadUITests: CasoUI {
     @MainActor
     func testInicioCaminoYTribunal() throws {
         let app = lanzar()
-        try auditar(app, "Inicio")
+        try auditarPantalla(app, "Inicio")
         app.tabBars.buttons["Camino"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["pantallaCamino"].waitForExistence(timeout: 15))
-        try auditar(app, "Camino")
+        try auditarPantalla(app, "Camino")
         app.tabBars.buttons["Tribunal"].firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["tarjetaPrincipal"].waitForExistence(timeout: 15))
-        try auditar(app, "Tribunal")
+        try auditarPantalla(app, "Tribunal")
     }
 
     @MainActor
@@ -28,12 +28,12 @@ final class AccesibilidadUITests: CasoUI {
         app.buttons["botonEmpezarRonda"].tap()
         if app.buttons["botonEmpezarTrasTeoria"].waitForExistence(timeout: 5) { app.buttons["botonEmpezarTrasTeoria"].tap() }
         XCTAssertTrue(app.buttons["botonRellenarDebug"].waitForExistence(timeout: 15))
-        try auditar(app, "Sesión diaria")
+        try auditarPantalla(app, "Sesión diaria")
     }
 
     @MainActor
     func testRonda() throws {
-        try auditar(escena("item:LEN.ORT.AGU.0010:antes", espera: "mecanica_colocarTilde"), "Ronda")
+        try auditarPantalla(escena("item:LEN.ORT.AGU.0010:antes", espera: "mecanica_colocarTilde"), "Ronda")
     }
 
     @MainActor
@@ -42,7 +42,7 @@ final class AccesibilidadUITests: CasoUI {
                              ("item:MAT.PRO.SUCESOS.G01@d4#1:antes", "mecanica_marcarTexto"),
                              ("item:LEN.CLA.VAR.G01#1:antes", "mecanica_clasificar"),
                              ("item:LEN.LEX.DICC.G01@d5#2:antes", "mecanica_ordenar")] {
-            try auditar(self.escena(escena, espera: id), escena)
+            try auditarPantalla(self.escena(escena, espera: id), escena)
         }
     }
 
@@ -53,7 +53,7 @@ final class AccesibilidadUITests: CasoUI {
         for (escena, id) in [("item:MAT.EST.FREC.G01#1:antes", "graficoFrecuencias"), ("item:MAT.EST.FREC.G03#2:relleno", "tablaFrecuencias"),
                              ("item:MAT.EST.FREC.G06#4:antes", "graficoFrecuencias"),
                              ("item:MAT.EST.CENTRAL.G05#1:antes", "mecanica_numerico"), ("item:MAT.EST.CENTRAL.G03#2:antes", "mecanica_eleccion")] {
-            try auditar(self.escena(escena, espera: id), escena)
+            try auditarPantalla(self.escena(escena, espera: id), escena)
         }
     }
 
@@ -75,12 +75,12 @@ final class AccesibilidadUITests: CasoUI {
         simulacro.tap()
         XCTAssertTrue(app.descendants(matching: .any)["hojaBloqueoPremium"].waitForExistence(timeout: 10))
         RunLoop.current.run(until: Date().addingTimeInterval(1.5))
-        try auditarVista(app, "Hoja de bloqueo")
+        try auditarVistaCompleta(app, "Hoja de bloqueo")
         app.buttons["botonVerPremium"].tap()
         XCTAssertTrue(app.buttons["botonRestaurarCompras"].waitForExistence(timeout: 15))
         // Que termine de cargar la tienda (o su aviso) antes de auditar.
         RunLoop.current.run(until: Date().addingTimeInterval(4))
-        try auditarVista(app, "Pantalla Premium")
+        try auditarVistaCompleta(app, "Pantalla Premium")
     }
 }
 
@@ -115,19 +115,19 @@ extension CasoUI {
     /// Audita la pantalla arriba del todo y, si se desplaza, otra vez abajo: lo que en una pasada queda
     /// bajo la barra inferior (material translúcido, D-141) se audita en la otra.
     @MainActor
-    func auditar(_ app: XCUIApplication, _ pantalla: String) throws {
-        try auditarVista(app, pantalla)
+    func auditarPantalla(_ app: XCUIApplication, _ pantalla: String) throws {
+        try auditarVistaCompleta(app, pantalla)
         let scroll = app.scrollViews.firstMatch
         if scroll.exists {
             scroll.swipeUp(velocity: .slow)
             // Que termine la inercia del desplazamiento antes de auditar (si no, mide texto en movimiento).
             RunLoop.current.run(until: Date().addingTimeInterval(4))
-            try auditarVista(app, pantalla + " (desplazada)", desplazada: true)
+            try auditarVistaCompleta(app, pantalla + " (desplazada)", desplazada: true)
         }
     }
 
     @MainActor
-    func auditarVista(_ app: XCUIApplication, _ pantalla: String, desplazada: Bool = false) throws {
+    func auditarVistaCompleta(_ app: XCUIApplication, _ pantalla: String, desplazada: Bool = false) throws {
         let borde = bordeInferior(app)
         // Desplazada, lo de arriba queda bajo la barra de estado y su difuminado (unos 110 pt): se
         // auditó entero en la primera pasada. En la ronda, la barra superior (Salir, progreso y
@@ -142,7 +142,8 @@ extension CasoUI {
         let techo: CGFloat = desplazada
             ? max(110, salir.exists ? salir.frame.maxY + 44 : 0, marcoBarra.maxY + 44)
             : marcoBarra.maxY
-        try app.performAccessibilityAudit { problema in
+        // Si el auditor se queda sin tiempo (error -56 de XCTest, no un hallazgo), se repite una vez.
+        let filtro: (XCUIAccessibilityAuditIssue) throws -> Bool = { problema in
             // Los avisos sobre elementos del sistema sin identificador propio (barra de estado) no son de la app.
             if let e = problema.element, e.elementType == .statusBar || e.identifier.hasPrefix("StatusBar") { return true }
             // Contraste de un texto tapado a medias por la barra inferior: se mide contra el material, no
@@ -171,6 +172,12 @@ extension CasoUI {
             let e = problema.element
             XCTContext.runActivity(named: "PROBLEMA \(pantalla): \(problema.compactDescription) · tipo \(e?.elementType.rawValue ?? 0) · id «\(e?.identifier ?? "")» · etiqueta «\(e?.label ?? "")» · \(e?.frame ?? .zero)") { _ in }
             return false
+        }
+        do {
+            try app.performAccessibilityAudit(for: .all, filtro)
+        } catch let e as NSError where e.code == -56 {
+            RunLoop.current.run(until: Date().addingTimeInterval(2))
+            try app.performAccessibilityAudit(for: .all, filtro)
         }
     }
 }

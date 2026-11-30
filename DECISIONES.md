@@ -1014,3 +1014,41 @@ La tabla es un tipo puro, `TablaAcceso`, con `FuncionApp`. En la versión gratui
 - **Causa:** los tests corren dentro de la app. Cuando `instantanea` es lo primero que pinta y llega mientras la app aún arranca en el hilo principal (esperó unos 7 s al actor principal), `ImageRenderer` devuelve una imagen vacía. Todos sus píxeles son transparentes y no tiene ni el fondo. La diferencia 0,8649156921101774 es exactamente la de la referencia de Tilde contra una imagen de ceros. En otra pasada salió un PNG sin datos.
 - **No es el primer render en sí:** aislado, el primero sale idéntico byte a byte a la referencia.
 - **Arreglo:** el render de los tests espera a que la escena de la app esté activa. Si el render sale vacío (no se ha hecho), lo repite. La comparación con la referencia no cambia.
+
+### D-179 · 2026-11-30 · Fase 07 · Vigente
+**Auditoría completa de accesibilidad.**
+- **Cobertura:** `AccesibilidadCompletaUITests` pasa `performAccessibilityAudit()`, arriba y desplazada, por:
+  - los 9 patrones de juego, con sus 16 mecánicas y la corrección de un acierto y de un fallo;
+  - las pantallas secundarias: Progreso, Ajustes, Privacidad y anuncios, Perfil, Rescate, Supervivencia, teoría, resumen, fin de partida y bienvenida;
+  - el Tribunal: sala, resultado, informe, simulacro escrito, su corrección e informe, y el PDF;
+  - los flujos principales con texto AX5;
+  - el modo oscuro.
+- **Primera pasada: 74 problemas.** Corregidos en la app:
+  - el mapa del examen y del simulacro, en flujo y con casillas que crecen; se abre a toda altura;
+  - las barras de botones de la sala («Marcar» y «Borrador» solo con el icono en los tamaños de accesibilidad) y la hoja del PDF (botones en columna y «Corregir…» con 44 pt);
+  - los rótulos de la figura de área, sobre fondo opaco;
+  - las estrategias, en columna con el texto grande;
+  - las etiquetas sin la puntuación pegada (editor y construir);
+  - la cabecera y los puntos de la corrección del escrito;
+  - el botón principal, que ya admite dos líneas;
+  - el árbol de «segmentar», que respeta Reducir movimiento.
+- **Reglas del test, documentadas en el código.** Se miden contra su cristal, no contra su fondo, y no se cuentan como problemas de la app:
+  - los controles de la barra de navegación del sistema («Cerrar»): UIKit les limita el tamaño a propósito y ofrece el visor de contenido grande;
+  - lo que queda bajo la barra y bajo el difuminado de los bordes del desplazamiento;
+  - lo que tapa la hoja de corrección.
+  - Los avisos sin elemento al que atribuirlos (texto que el auditor ve en la imagen sin un elemento de la app detrás: la hora del sistema, lo que queda detrás de una hoja) se anotan aparte («SIN ELEMENTO») y no fallan.
+- **Colores:** la paleta cumple el contraste AA en los dos temas (el mínimo es 5,44:1, texto secundario sobre superficie en oscuro). Las mediciones de contraste que cambian de una pasada a otra con la misma pantalla son del auditor.
+- **Test interno de los tests:** al compartir las ayudas, `auditar(_:_:)` tapaba el `auditar` propio de `CasoUI` (con `bordesDelScroll`). Las de la auditoría se llaman ahora `auditarPantalla` y `auditarVistaCompleta`.
+
+### D-180 · 2026-11-30 · Fase 07 · Vigente
+**Rendimiento y sin conexión.**
+- **Arranque en frío en el iPhone 16 del propietario (Release):** 0,43 s de media en 5 medidas (0,42–0,45 s); el objetivo era menos de 2 s. En el simulador, en Debug y con el Mac ocupado, 5,97 s: no es representativo.
+- **Hilo principal (simulador):** ninguna operación al tocar pasa de 250 ms (`Fase07TiemposTests`). La más lenta es el estado de Hoy, con 205 ms medidos con otra prueba en marcha. Le siguen la sesión diaria (181 ms), el Camino (160 ms), un simulacro generado (45 ms) y la carga del contenido (102 ms).
+- **Memoria y CPU (XCTest, simulador):**
+  - en reposo, 41,8 MB y 0,00 s de CPU en 10 s;
+  - en una ronda, 66,6 MB de pico y 1,46 s de CPU;
+  - en el Tribunal, 57,2 MB y 0,55 s.
+- **Temporizadores:** todos los bucles (reloj de la sala y del escrito, parpadeo de los personajes, ayuda de la racha) cuelgan de `.task` y terminan con su pantalla.
+- **Sin conexión:**
+  - El aprendizaje no usa la red: no hay `URLSession` y todo el contenido va en la app.
+  - Si el App Store no da los productos, `SubscriptionStoreView` enseñaba un error técnico («SKInternalErrorDomain 12») y ocultaba la cabecera. Ahora la pantalla Premium muestra su propio aviso, «Ahora no se puede conectar con el App Store», con «Reintentar», Restaurar y los enlaces. `Fase07UITests/testPremiumSinConexion` simula el error de red con `SKTestSession`.

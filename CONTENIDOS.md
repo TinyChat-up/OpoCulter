@@ -480,3 +480,12 @@ Validación técnica: el lote pasa el validador sin cambios; en Release se carga
 - **Errores de la 05K revisados por la dirección:** ERR.MAT.GEO.VOL.8 y .9 y ERR.LEN.CLA.VAR.1 y .2 llevan su texto literal. También cambia el truco de LEN.CLA.VAR.T01 (D-165).
 - **Cobertura del examen real** (`equivalencias.json`, D-168): «sí» pasa de 42,4 % a **44,6 %** y «sí + parcial», de 83,5 % a **85,6 %**.
 - **Recuento:** `Content/recuento.json` regenerado, con 328 182 preguntas distintas («al menos»).
+
+### Fase 07 · Mediana y rango desde una tabla (29/11/2026)
+
+- **MAT.EST.CENTRAL.G07** (peldaño 4): mediana desde una tabla de frecuencias. N impar en los niveles 1–2 y par o impar desde el 3; los pasos acumulan las frecuencias y buscan el puesto central. Errores: .6 (N par), .10 (el centro sin contar las frecuencias) y .11 (la posición en vez del dato).
+- **MAT.EST.CENTRAL.G08** (peldaño 3): rango desde una tabla. Desde el nivel 4, un valor de un extremo puede tener frecuencia 0 y no cuenta. Errores: .1 (rango mal: el mayor solo, la suma, las frecuencias o un valor que no aparece).
+- Las dos, aprobadas por la dirección (29/11/2026), con oráculo independiente y 200 semillas × 6 niveles (`Fase07TablasTests`). 2022 O 17 pasa a «sí».
+- **Revisión de textos** de las 147 plantillas aprobadas (200 semillas × 6 niveles) y de los ítems escritos a mano: 0 fallos mecánicos (D-174).
+- **Derechos:** se quitaron dos citas breves de Salinas de las soluciones de 2019 O (D-175).
+
