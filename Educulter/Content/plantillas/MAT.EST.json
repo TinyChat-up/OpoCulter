@@ -296,5 +296,57 @@
       "fecha": "2026-11-28"
     },
     "version": 1
+  },
+  {
+    "id": "MAT.EST.CENTRAL.G07",
+    "competencia": "MAT.EST.CENTRAL",
+    "peldano": 4,
+    "dificultad": 4,
+    "mecanica": "numerico",
+    "tipo": "medidasCentrales",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Mediana desde una tabla de frecuencias (N par e impar, con las frecuencias acumuladas)",
+    "parametros": {
+      "pregunta": "medianaTabla"
+    },
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 07: especificación de la dirección (PROMPT 07 §0.2, 2022 O 17); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase07Tests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-29"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.EST.CENTRAL.G08",
+    "competencia": "MAT.EST.CENTRAL",
+    "peldano": 3,
+    "dificultad": 3,
+    "mecanica": "numerico",
+    "tipo": "medidasCentrales",
+    "enunciados": [
+      "{{pregunta}}"
+    ],
+    "objetivo": "Rango desde una tabla de frecuencias (sin contar los valores con frecuencia 0)",
+    "parametros": {
+      "pregunta": "rangoTabla"
+    },
+    "procedencia": {
+      "tipo": "original",
+      "licencia": "propia",
+      "notas": "Fase 07: especificación de la dirección (PROMPT 07 §0.2, 2022 O 17); casos y redacciones en el generador. Aprobada al superar sus tests de propiedades con oráculo independiente (Fase07Tests)."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "direccion",
+      "fecha": "2026-11-29"
+    },
+    "version": 1
   }
 ]

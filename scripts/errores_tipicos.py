@@ -515,6 +515,13 @@ error("MAT.EST.CENTRAL", "No ves que dos datos empatan y hay dos modas.", "MAT.E
 error("MAT.EST.CENTRAL", "Das cuántas veces se repite el dato en vez del dato.", "MAT.EST.CENTRAL.G03",
       "La moda es el dato que más se repite; su frecuencia solo dice cuántas veces sale.",
       (M, r"^Das cuántas veces se repite"))
+# Fase 07 §0.2: mediana desde una tabla (MAT.EST.CENTRAL.G07). El rango desde una tabla usa el .1.
+error("MAT.EST.CENTRAL", "Buscas el centro de la tabla sin contar las frecuencias.", "MAT.EST.CENTRAL.G07",
+      "Cada valor cuenta tantas veces como sale: acumula las frecuencias y busca el puesto central.",
+      (M, r"^Has buscado el centro de la tabla"))
+error("MAT.EST.CENTRAL", "Das la posición del centro en vez del dato que la ocupa.", "MAT.EST.CENTRAL.G07",
+      "El puesto central dice dónde mirar; la mediana es el valor que ocupa ese puesto.",
+      (M, r"^Das la posición del dato central"))
 
 # Fase 05L §2: «Datos vivos» (MAT.EST.FREC). Los 6 de la dirección.
 FR = "frecuencias"

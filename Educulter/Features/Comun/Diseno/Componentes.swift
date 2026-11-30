@@ -22,6 +22,19 @@ struct EstiloBotonPrincipal: ButtonStyle {
     }
 }
 
+/// Con los tamaños de texto de accesibilidad, una etiqueta con icono se queda solo con el icono (el
+/// nombre lo sigue leyendo VoiceOver). Para las barras de botones que no caben (fase 07).
+private struct SoloIconoConTextoGrande: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var tamano
+    func body(content: Content) -> some View {
+        if tamano.isAccessibilitySize { content.labelStyle(.iconOnly) } else { content }
+    }
+}
+
+extension View {
+    func soloIconoConTextoGrande() -> some View { modifier(SoloIconoConTextoGrande()) }
+}
+
 struct BotonPrincipal: View {
     let titulo: String
     var icono: String?
@@ -32,7 +45,7 @@ struct BotonPrincipal: View {
         Button(action: accion) {
             HStack(spacing: Espacio.s) {
                 if let icono { Image(systemName: icono).accessibilityHidden(true) }
-                Text(titulo)
+                Text(titulo).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
         }
         .buttonStyle(EstiloBotonPrincipal(acento: acento))

@@ -179,7 +179,7 @@ struct ConstructorSesion: Sendable {
                 guard !agotadas.contains(c) else { continue }
                 let prueba = Unidad([ItemRonda(itemId: "", motivo: .repaso)], competencia: c, tipo: .repaso)
                 guard relajar || Self.cabe(prueba, tras: secuencia, mixto: foco == .mixto) else { continue }
-                let e = estados[c]!
+                guard let e = estados[c] else { agotadas.insert(c); continue }
                 guard let i = tomar(rondas.candidatos(competencia: c, peldano: e.escalera.peldano), 1).first else {
                     agotadas.insert(c)
                     continue

@@ -22,8 +22,8 @@ struct ContenidoEmpaquetadoTests {
         // + 05H: 24 de Editor, Fábrica, recursos y glosario.
         // + 05I: 3 de redactar con el patrón recuerdo (simulacros). + 05J: LEN.ORT.CTX.G01 (lote 06).
         // + 05K: 6 de volúmenes, 4 de sucesos, 2 de palabras variables y 2 del diccionario.
-        // + 05L: 6 de «Datos vivos» y 5 de medidas centrales.
-        #expect(banco.plantillas.count == 150)
+        // + 05L: 6 de «Datos vivos» y 5 de medidas centrales. + 07: mediana y rango desde una tabla.
+        #expect(banco.plantillas.count == 152)
         #expect(banco.items.count > 133)
         #expect(banco.teoria.count == 66, "17 + las 9 del ANEXO B (05E parte 2) + las 36 del lote 06 + 3 de la 05K + 1 de la 05L")
         #expect(banco.textos.count == 7 && banco.literatura?.autores.count == 142)
@@ -52,7 +52,7 @@ struct ContenidoEmpaquetadoTests {
         #expect(!todos.items.isEmpty, "El bundle debe tener borradores para que el test tenga sentido")
         let release = try cargador.cargar(politica: .soloAprobados)
         #expect(release.items.allSatisfy { $0.validacion.estado == .aprobado })
-        #expect(release.plantillas.allSatisfy { $0.validacion.estado == .aprobado } && release.plantillas.count == 145)
+        #expect(release.plantillas.allSatisfy { $0.validacion.estado == .aprobado } && release.plantillas.count == 147)
         #expect(release.teoria.allSatisfy { $0.validacion.estado == .aprobado })
         #expect(release.simulacros.allSatisfy { $0.validacion.estado == .aprobado })
         // Aprobado: LEN.ORT (50 ítems y 5 tarjetas), MAT.NUM (9 y 2), LEN.LEX (30 y 4) y LEN.COM (19 y 4,

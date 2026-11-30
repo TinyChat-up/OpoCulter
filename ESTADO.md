@@ -1,8 +1,34 @@
 # Estado del proyecto
 
-**Fase actual:** 05L «Datos vivos» · **Terminada y fusionada en `main`**.
-**Siguiente:** fase 07 (calidad y TestFlight).
-**Última actualización:** 2026-11-29
+**Fase actual:** 07 (calidad y TestFlight) · **Terminada y fusionada en `main`**. Sin subir a TestFlight: falta la membresía de Apple Developer.
+**Siguiente:** beta con opositores (en cuanto haya membresía y app en App Store Connect) y después la fase 08 (ficha de la App Store).
+**Última actualización:** 2026-11-30
+
+## Fase 07 — Resultado
+
+| Verificación | Resultado | Evidencia |
+|---|---|---|
+| §0 Decisiones de la 05L | ✅ CENTRAL.8/.9 aprobados; mediana y rango desde una tabla (G07, G08; errores propios .10 y .11); 2022 O 17 → sí; cobertura **sí 45,3 %**, sí + parcial 85,6 %; agrupación de FREC.4/.5 registrada; reinstalada en el iPhone | D-171, `Fase07TablasTests` |
+| §1.1 Test intermitente | ✅ Causa: `ImageRenderer` devuelve una imagen vacía si el render llega mientras la app arranca (0,8649 = referencia contra ceros). **10 de 10** pasadas seguidas en verde | D-178 |
+| §1.2 Migración | ✅ `EsquemaProgresoV1` + `PlanMigracionProgreso`; almacén anterior y V1 sin pérdidas; archivo dañado → copia en `Copias/`, anotación y almacén limpio; regla para cambios futuros | D-172, `MigracionProgresoTests` |
+| §1.3 Cierres | ✅ 0 `try!`, `as!` y `fatalError`; desempaquetados fuera de los generadores 19 → 3 (comentados); en los generadores, 128 invariantes cubiertos por 200 × 6 | D-173 |
+| §1.4 Sin conexión | ✅ El aprendizaje no usa la red. Premium sin productos: aviso propio con «Reintentar» (antes, error técnico de StoreKit) | D-180, `testPremiumSinConexion` |
+| §2 Accesibilidad | ✅ Auditoría completa (9 patrones, secundarias, Tribunal, AX5 y modo oscuro): 74 → 0 problemas de la app; paleta AA en los dos temas (mín. 5,44:1) | D-179 |
+| §3 Rendimiento | ✅ Arranque en frío en el iPhone (Release) **0,43 s**; hilo principal < 250 ms (máx. 205 ms); reposo 0 s de CPU; ronda 66,6 MB | D-180 |
+| §4 Textos | ✅ 147 plantillas × 1.200 casos y estáticos: 0 fallos mecánicos; interfaz sin faltas (corrector de macOS) | D-174 |
+| §5 Derechos | ✅ `scripts/comprobar_derechos.py` en verde; dos citas de Salinas retiradas; SHA-256 completos; registro al día | D-175, `REGISTRO_DERECHOS.md` |
+| §6 Web | ⚠️ Lista en `docs/web/` y enlazada en la app; **sin publicar** (no hay `gh`): 3 pasos para el propietario | D-176 |
+| §7 TestFlight | ⚠️ Versión 1.0 (1), `ITSAppUsesNonExemptEncryption = NO`, `--testflight`, guía y textos. **No subido**: el equipo no tiene membresía del programa ni cuenta de App Store Connect | D-177 |
+| Tests unitarios | ✅ **1.057 en verde**, 0 fallos y 1 omitido (`ESTIMAR`) | `xcodebuild test -only-testing:EduculterTests` |
+| Tests de interfaz | ⚠️ **40 de 41 en verde.** Batería completa: 34 en verde y 6 fallos. Corregidos y repetidos en verde: 4 por mi cambio de las ayudas de auditoría (D-179) y Premium sin conexión, que llevó al arreglo de la pantalla. Además, el PDF pasa en su propio test. **Sigue en rojo `AccesibilidadCompletaUITests/testTribunalYSimulacros`**: sin hallazgos de la app en la última pasada; falla por el tiempo agotado del auditor de XCTest en la pantalla del Tribunal (que pasa en `testInicioCaminoYTribunal`) y por un contraste bajo el difuminado de la barra en el informe, ya abierto desplazado (texto a 13:1). No se ha relajado el test | `-only-testing:EduculterUITests` |
+| Archive Release | ✅ 0 avisos; `comprobar_archive.sh --testflight` sin bloqueos (avisa por los IDs de AdMob); en modo App Store bloquea solo por AdMob; sin `pendiente/` ni IDs de prueba | `build/Educulter.xcarchive` |
+| iPhone físico | ✅ Versión 1.0 (1) instalada y abierta; arranque en frío medido en él | `devicectl` |
+| Capturas | 4: inicio-ax5, premium-sin-conexion, mediana-desde-tabla, informe-tribunal. Sin «juego con VoiceOver» (el cursor de VoiceOver no sale en las capturas del simulador) ni «web publicada» (aún sin publicar) | [docs/capturas/07/](docs/capturas/07/) |
+
+## Pendiente (07)
+1. Propietario: membresía de Apple Developer, acuerdo de pago, app y productos en App Store Connect, grupos de TestFlight (PENDIENTES_PROPIETARIO.md §1–§4 bis).
+2. Propietario: publicar la web (§8) y dar el correo de contacto (§9).
+3. Dirección: aprobar ERR.MAT.EST.CENTRAL.10 y .11.
 
 ## Fase 05L — Resultado
 

@@ -164,7 +164,7 @@ enum ModoDescanso {
 
     /// Desactiva el modo: el periodo abierto termina ayer (hoy ya no es descanso).
     static func desactivar(_ periodos: inout [PeriodoDescanso], hoy: DiaCivil) {
-        guard let i = periodos.indices.last, periodos[i].fin == nil || periodos[i].fin! >= hoy else { return }
+        guard let i = periodos.indices.last, (periodos[i].fin.map { $0 >= hoy } ?? true) else { return }
         let ayer = hoy.sumando(dias: -1)
         if periodos[i].inicio > ayer { periodos.remove(at: i) } else { periodos[i].fin = ayer }
     }
@@ -174,7 +174,7 @@ enum ModoDescanso {
         guard let i = periodos.indices.last, periodos[i].fin == nil, !activo(periodos, hoy: hoy) else { return }
         let dias = dias(periodos, hasta: hoy)
         periodos[i].fin = dias.filter { $0 >= periodos[i].inicio }.max() ?? periodos[i].inicio.sumando(dias: -1)
-        if periodos[i].fin! < periodos[i].inicio { periodos.remove(at: i) }
+        if let fin = periodos[i].fin, fin < periodos[i].inicio { periodos.remove(at: i) }
     }
 }
 

@@ -141,7 +141,7 @@ final class RondaViewModel: Identifiable {
     }
 
     /// Pasos que se enseñan en el ejemplo: todos menos el último, que completa el usuario.
-    var pasosEjemplo: [PasoResuelto] { esEjemplo ? Array(itemActual!.pasos.dropLast()) : [] }
+    var pasosEjemplo: [PasoResuelto] { esEjemplo ? (itemActual.map { Array($0.pasos.dropLast()) } ?? []) : [] }
 
     /// Ya se han visto todos los pasos del ejemplo: toca completar el último.
     var ejemploListo: Bool { !esEjemplo || pasosVisibles >= pasosEjemplo.count }

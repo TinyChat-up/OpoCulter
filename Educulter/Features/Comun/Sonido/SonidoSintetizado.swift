@@ -25,15 +25,17 @@ final class SonidoSintetizado: ServicioSonido {
 
     private let motor = AVAudioEngine()
     private let reproductor = AVAudioPlayerNode()
-    private let formato: AVAudioFormat
+    /// Sin formato (no debería pasar con estos valores estándar), no suena nada: el sonido es accesorio.
+    private let formato: AVAudioFormat?
     private var preparado = false
 
     init() {
-        formato = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+        formato = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)
     }
 
     private func preparar() -> Bool {
         if preparado { return true }
+        guard let formato else { return false }
         do {
             try AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
             motor.attach(reproductor)
@@ -66,10 +68,10 @@ final class SonidoSintetizado: ServicioSonido {
     private func tocar(_ clave: String) {
         guard let notas = Self.recetas[clave], preparar() else { return }
         let datos = Self.muestras(notas)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: formato, frameCapacity: AVAudioFrameCount(datos.count)) else { return }
+        guard let formato, let buffer = AVAudioPCMBuffer(pcmFormat: formato, frameCapacity: AVAudioFrameCount(datos.count)) else { return }
         buffer.frameLength = AVAudioFrameCount(datos.count)
         datos.withUnsafeBufferPointer { origen in
-            buffer.floatChannelData?[0].update(from: origen.baseAddress!, count: datos.count)
+            if let base = origen.baseAddress { buffer.floatChannelData?[0].update(from: base, count: datos.count) }
         }
         reproductor.scheduleBuffer(buffer, completionHandler: nil)
     }

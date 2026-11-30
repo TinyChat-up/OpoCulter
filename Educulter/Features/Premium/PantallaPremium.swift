@@ -17,7 +17,10 @@ struct PantallaPremium: View {
         // El pie va debajo de la tienda, no encima (un pie superpuesto tapaba los planes) ni dentro de
         // la cabecera (sin conexión, la tienda no la muestra y desaparecían Restaurar y los enlaces).
         VStack(spacing: 0) {
-            tienda
+            // Sin conexión (o si el App Store no da los productos), la tienda de StoreKit muestra un
+            // error técnico («SKInternalErrorDomain 12») y oculta la cabecera: en su lugar, un aviso
+            // claro con «Reintentar» (fase 07 §1.4).
+            if let ofertas, ofertas.isEmpty { sinTienda } else { tienda }
             pie
                 .padding(.horizontal, Espacio.l)
                 .padding(.bottom, Espacio.s)
@@ -26,9 +29,36 @@ struct PantallaPremium: View {
         .tint(Paleta.matematicas)
         .navigationTitle("Premium")
         .navigationBarTitleDisplayMode(.inline)
-        .task { ofertas = await entorno.acceso.ofertas() }
+        .task { await cargarOfertas() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pantallaPremium")
+    }
+
+    private func cargarOfertas() async { ofertas = await entorno.acceso.ofertas() }
+
+    /// Sin productos del App Store: qué incluye Premium, el aviso y «Reintentar».
+    private var sinTienda: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Espacio.l) {
+                cabecera
+                VStack(alignment: .leading, spacing: Espacio.m) {
+                    Label("Ahora no se puede conectar con el App Store", systemImage: "wifi.exclamationmark")
+                        .font(.headline).foregroundStyle(Paleta.textoPrincipal)
+                    Text("Revisa la conexión a internet y vuelve a intentarlo. Todo el aprendizaje diario funciona sin conexión.")
+                        .font(.subheadline).foregroundStyle(Paleta.textoPrincipal).fixedSize(horizontal: false, vertical: true)
+                    BotonPrincipal(titulo: "Reintentar", icono: "arrow.clockwise", acento: Paleta.matematicas) {
+                        ofertas = nil
+                        Task { await cargarOfertas() }
+                    }
+                    .accessibilityIdentifier("botonReintentarTienda")
+                }
+                .padding(Espacio.l)
+                .background(Paleta.superficie, in: RoundedRectangle(cornerRadius: Radio.tarjeta, style: .continuous))
+                .padding(.horizontal, Espacio.l)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("avisoSinTienda")
+            }
+        }
     }
 
     private var tienda: some View {
@@ -76,9 +106,6 @@ struct PantallaPremium: View {
                     }
                     Text(TextosPremium.renovacion).font(.footnote).foregroundStyle(Paleta.textoSecundario)
                         .fixedSize(horizontal: false, vertical: true)
-                } else if ofertas != nil {
-                    Text("No se han podido cargar los precios del App Store. Revisa la conexión e inténtalo más tarde.")
-                        .font(.footnote).foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)
                 }
                 Text(TextosPremium.gratis).font(.footnote).foregroundStyle(Paleta.textoSecundario)
                     .fixedSize(horizontal: false, vertical: true)

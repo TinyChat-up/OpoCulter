@@ -239,7 +239,7 @@ struct Lote06Tests {
     @MainActor
     func remedioEstatico() throws {
         let errores = release.recursos.errores
-        #expect(errores.errores.count == 155, "112 + 8 estáticos del lote 06 + ERR.LEN.ORT.CTX.1 + 23 de la 05K + 11 de la 05L")
+        #expect(errores.errores.count == 157, "112 + 8 estáticos del lote 06 + ERR.LEN.ORT.CTX.1 + 23 de la 05K + 11 de la 05L + 2 de la 07")
         let estaticos = errores.errores.filter(\.remedio.esEstatico)
         #expect(estaticos.map(\.id) == ["ERR.LEN.COM.INFER.1", "ERR.LEN.COM.INFER.2", "ERR.LEN.COM.INFER.3", "ERR.LEN.LEX.SIN.1",
                                         "ERR.LEN.LEX.SIN.2", "ERR.LEN.LEX.SIN.3", "ERR.LEN.LEX.DICC.1", "ERR.MAT.NUM.FRAEQ.1"])

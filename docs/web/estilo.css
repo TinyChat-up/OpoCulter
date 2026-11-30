@@ -1,0 +1,47 @@
+:root {
+  --fondo: #F4F8F0;
+  --superficie: #FFFFFF;
+  --tinta: #16241F;
+  --tinta-suave: #3D4F47;
+  --salvia: #A9BD9F;
+  --borde: #D5E0CD;
+  --enlace: #24513F;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #121A17;
+    --superficie: #1B2622;
+    --tinta: #EAF1E5;
+    --tinta-suave: #C3D0BC;
+    --salvia: #7E9874;
+    --borde: #2E3D37;
+    --enlace: #B9D6AA;
+  }
+}
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+.contenedor { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+header.cabecera { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+header.cabecera img { width: 3rem; height: 3rem; border-radius: 0.75rem; }
+header.cabecera a { color: var(--tinta); text-decoration: none; font-weight: 700; font-size: 1.25rem; }
+h1 { font-family: "New York", "Iowan Old Style", Georgia, serif; font-size: 2rem; line-height: 1.2; margin: 0 0 0.5rem; }
+h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; }
+p, li { color: var(--tinta); }
+.fecha { color: var(--tinta-suave); font-size: 0.9375rem; }
+a { color: var(--enlace); text-underline-offset: 0.15em; }
+a:focus-visible { outline: 3px solid var(--salvia); outline-offset: 2px; border-radius: 2px; }
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 1rem; padding: 1rem 1.25rem; margin: 1rem 0; }
+nav.enlaces { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+nav.enlaces a { display: block; min-height: 44px; padding: 0.875rem 1.25rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 1rem; text-decoration: none; font-weight: 600; }
+dt { font-weight: 700; margin-top: 1rem; }
+dd { margin: 0.25rem 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem; border-bottom: 1px solid var(--borde); }
+footer { margin-top: 3rem; color: var(--tinta-suave); font-size: 0.875rem; }

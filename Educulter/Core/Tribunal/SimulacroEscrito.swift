@@ -223,7 +223,7 @@ enum CorrectorEscrito {
             if perdidas[c] == nil { orden.append(c) }
             perdidas[c, default: 0] += p.maximo - v
         }
-        return orden.enumerated().sorted { (perdidas[$0.element]!, -$0.offset) > (perdidas[$1.element]!, -$1.offset) }.prefix(2).map(\.element)
+        return orden.enumerated().sorted { (perdidas[$0.element, default: 0], -$0.offset) > (perdidas[$1.element, default: 0], -$1.offset) }.prefix(2).map(\.element)
     }
 }
 

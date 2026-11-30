@@ -184,11 +184,14 @@ enum TextosPremium {
     static let gratis = "El aprendizaje diario (Camino, sesión diaria, Rescate, juegos, teoría y Glosario) sigue siendo gratis."
 }
 
-/// Enlaces legales de la pantalla Premium.
+/// Enlaces legales de la pantalla Premium. Los `!` son invariantes: URL literales válidas (un test
+/// las comprueba), no dependen de datos.
 enum EnlacesLegales {
     /// Términos de uso: el EULA estándar de Apple.
     static let terminos = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    /// Política de privacidad. PROVISIONAL: la URL definitiva se fija en la fase 08 (ver
-    /// docs/legal/PENDIENTES_PROPIETARIO.md). `example.com` es un dominio reservado, sin dueño.
-    static let privacidad = URL(string: "https://example.com/educulter/privacidad")!
+    /// Política de privacidad (fase 07 §6): GitHub Pages del repositorio público `educulter-web`
+    /// (las páginas están en `docs/web/`).
+    static let privacidad = URL(string: "https://tinychat-up.github.io/educulter-web/privacidad.html")!
+    /// Soporte (para la ficha de App Store Connect y la guía de los probadores).
+    static let soporte = URL(string: "https://tinychat-up.github.io/educulter-web/soporte.html")!
 }

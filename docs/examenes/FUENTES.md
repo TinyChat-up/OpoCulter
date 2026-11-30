@@ -6,16 +6,18 @@ Descargados por Claude Code el **23/11/2026** desde la web oficial de la Comunid
 
 | Archivo (`oficiales/`) | Convocatoria | URL de origen | SHA-256 |
 |---|---|---|---|
-| `2017_comun.pdf` | 2017 ordinaria (Resolución de 26/04/2017) | https://www.comunidad.madrid/docs/assets/2019/11/14/edu_rrhh_0371_2017_examen_comun.pdf | `037589e8…ca82e` |
-| `2019_comun_ordinaria.pdf` | 2019 ordinaria | https://www.comunidad.madrid/docs/assets/2019/11/15/edu_rrhh_0371_2019_examen_prueba_comun.pdf | `8167fcd6…6309a` |
-| `2019_comun_aplazada.pdf` | 2019 aplazada | https://www.comunidad.madrid/docs/assets/2019/11/15/edu_rrhh_0371_2019_examen_prueba_comun_aplazada.pdf | `582de714…c55540` |
-| `2022_comun_ordinaria.pdf` | 2022 ordinaria | https://www.comunidad.madrid/docs/assets/2022/06/18/rh02_2122_prueba_comun.pdf | `91e3460d…93af85` |
-| `2024_comun_ordinaria.pdf` | 2024 ordinaria | https://www.comunidad.madrid/docs/assets/2024/06/22/rh02_2324_prueba_comun.pdf | `5957853d…a87a15` |
-| `2026_comun_ordinaria.pdf` | 2026 ordinaria | https://sede.comunidad.madrid/medias/examenes20261zip/download (ZIP "Exámenes 2026", archivo `Prueba Común (Parte A1)/Prueba_Comun_Maestros_2026.pdf`) | `2f6ad50f…997ad6` |
-| `2026_comun_aplazada.pdf` | 2026 aplazada | https://www.comunidad.madrid/docs/2026-06/rh02_opo_prueba_comun_aplazada.pdf | `baedc582…c7c315` |
-| `2026_plantillas_ordinaria.pdf` | Plantilla de corrección 2026 ordinaria | https://www.comunidad.madrid/docs/2026-08/rh02_plantillas_prueba_comun_ordinaria_26.pdf | `c68787ec…ad4f` |
-| `2026_plantillas_aplazada.pdf` | Plantilla de corrección 2026 aplazada | https://www.comunidad.madrid/docs/2026-08/rh02_plantillas-prueba_comun_aplazada_26.pdf | `c38512f2…4edb481` |
-| `2026_convocatoria_BOCM-20260212-7.pdf` | Convocatoria 2026: Resolución de 2 de febrero de 2026 de la Dirección General de Recursos Humanos (BOCM núm. 36, 12/02/2026, págs. 34–115) | https://www.bocm.es/boletin/CM_Orden_BOCM/2026/02/12/BOCM-20260212-7.PDF (descargado el 24/11/2026) | `d70b17f1…8e53886` |
+| `2017_comun.pdf` | 2017 ordinaria (Resolución de 26/04/2017) | https://www.comunidad.madrid/docs/assets/2019/11/14/edu_rrhh_0371_2017_examen_comun.pdf | `037589e8b6bb663653c6d6873019e9c1519c1825d9e3323297f7181175dca82e` |
+| `2019_comun_ordinaria.pdf` | 2019 ordinaria | https://www.comunidad.madrid/docs/assets/2019/11/15/edu_rrhh_0371_2019_examen_prueba_comun.pdf | `8167fcd6227062f68649af24b5cabd5feecd17bfd1564c2e8e1ef953fc6b309a` |
+| `2019_comun_aplazada.pdf` | 2019 aplazada | https://www.comunidad.madrid/docs/assets/2019/11/15/edu_rrhh_0371_2019_examen_prueba_comun_aplazada.pdf | `582de7140d63de5b3a822a18c6768e7a5953908ef5a2b07293ff95e336c55540` |
+| `2022_comun_ordinaria.pdf` | 2022 ordinaria | https://www.comunidad.madrid/docs/assets/2022/06/18/rh02_2122_prueba_comun.pdf | `91e3460d1b913c747086c1ddece867c1095aea17bbc93673e8ef10e47993af85` |
+| `2024_comun_ordinaria.pdf` | 2024 ordinaria | https://www.comunidad.madrid/docs/assets/2024/06/22/rh02_2324_prueba_comun.pdf | `5957853d9db8f288d8b72f4522a36e747c570960a6306a16fca9701e2dc87a15` |
+| `2026_comun_ordinaria.pdf` | 2026 ordinaria | https://sede.comunidad.madrid/medias/examenes20261zip/download (ZIP "Exámenes 2026", archivo `Prueba Común (Parte A1)/Prueba_Comun_Maestros_2026.pdf`) | `2f6ad50fe6f1ad84fac0024129ddeb565ad39fa376266ed039ff689134997ad6` |
+| `2026_comun_aplazada.pdf` | 2026 aplazada | https://www.comunidad.madrid/docs/2026-06/rh02_opo_prueba_comun_aplazada.pdf | `baedc5821873ca4ae7b45881e2c48e46230e7c5b5511fae19305238acad7c315` |
+| `2026_plantillas_ordinaria.pdf` | Plantilla de corrección 2026 ordinaria | https://www.comunidad.madrid/docs/2026-08/rh02_plantillas_prueba_comun_ordinaria_26.pdf | `c68787ec44095dafe8485654690825cef11c3080d1756348f902a77e7d99ad4f` |
+| `2026_plantillas_aplazada.pdf` | Plantilla de corrección 2026 aplazada | https://www.comunidad.madrid/docs/2026-08/rh02_plantillas-prueba_comun_aplazada_26.pdf | `c38512f28b8f917fd30c2b7e2c4a817a656234079f90b1d988c10bb5f4edb481` |
+| `2026_convocatoria_BOCM-20260212-7.pdf` | Convocatoria 2026: Resolución de 2 de febrero de 2026 de la Dirección General de Recursos Humanos (BOCM núm. 36, 12/02/2026, págs. 34–115) | https://www.bocm.es/boletin/CM_Orden_BOCM/2026/02/12/BOCM-20260212-7.PDF (descargado el 24/11/2026) | `d70b17f1d72eefc17b307e7e734963364689b1f0bd4ae65a37440fb4b8e53886` |
+
+SHA-256 completos desde la fase 07 (antes, abreviados; en tres se copió mal el final: 2019 O, 2024 O y 2026 A). Los PDF no han cambiado desde que se añadieron (un solo commit, 1ecca07).
 
 Páginas índice consultadas: `comunidad.madrid/servicios/educacion/documentacion-procesos-selectivos-oposiciones-{2019,2022,2024}-maestros`, `comunidad.madrid/educacion/documentacion-procesos-selectivos-oposiciones-2026-maestros`, `comunidad.madrid/educacion/procesos-selectivos-oposiciones-2017-maestros` y `sede.comunidad.madrid/oferta-empleo/oposiciones-maestros-2026`.
 

@@ -58,7 +58,7 @@ struct PantallaCorreccionExamen: View {
                 Button {
                     modelo.autoevaluar(i, .init(nivel: n, palabras: actual?.palabras ?? 0, tildes: actual?.tildes ?? 0))
                 } label: {
-                    Ficha(texto: "\(n.letra) · \(FormatoNumero.numero(Racional(numerador: Int(n.valor * 10), denominador: 10)!))",
+                    Ficha(texto: "\(n.letra) · \(FormatoNumero.numero(Racional.redondeado(n.valor, escala: 10)))",
                           estado: actual?.nivel == n ? .seleccionada : .normal, acento: Paleta.primario, anchoCompleto: true)
                 }
                 .buttonStyle(.pulsable)
@@ -141,12 +141,12 @@ struct PantallaCorreccionExamen: View {
                 if r.apto { SelloApto() }
             }
             ForEach(r.notasArea.keys.sorted(), id: \.self) { a in
-                Text("\(a == "LEN" ? "Lengua" : "Matemáticas"): \(formato(r.notasArea[a]!))").font(.body)
+                Text("\(a == "LEN" ? "Lengua" : "Matemáticas"): \(formato(r.notasArea[a] ?? 0))").font(.body)
             }
             Text("Sin penalización: \(formato(r.nota)) · Penalización ortográfica \(r.etiquetaPenalizacion): −\(formato(r.penalizacion))")
-                .font(.footnote).foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)
+                .font(.footnote).foregroundStyle(Paleta.textoPrincipal).fixedSize(horizontal: false, vertical: true)
             if !r.ponderacionDocumentada {
-                Text(CorrectorExamen.sinPonderacion).font(.footnote).foregroundStyle(Paleta.textoSecundario).accessibilityIdentifier("sinPonderacion")
+                Text(CorrectorExamen.sinPonderacion).font(.footnote).foregroundStyle(Paleta.textoPrincipal).accessibilityIdentifier("sinPonderacion")
             }
             if !modelo.sesion.noIncluye.isEmpty {
                 Text("Este simulacro no incluye: \(modelo.sesion.noIncluye.map(nombre).joined(separator: ", ")).").font(.footnote).foregroundStyle(Paleta.textoSecundario)
@@ -209,7 +209,7 @@ struct PantallaCorreccionExamen: View {
 
     private func nombre(_ c: String) -> String { modelo.banco.catalogo.todasLasCompetencias.first { $0.id == c }?.nombre ?? c }
 
-    private func formato(_ v: Double) -> String { FormatoNumero.numero(Racional(numerador: Int((v * 100).rounded()), denominador: 100)!) }
+    private func formato(_ v: Double) -> String { FormatoNumero.numero(Racional.redondeado(v, escala: 100)) }
 }
 
 /// Sello «Apto» (animación breve; sin ella con Reducir movimiento).
@@ -254,7 +254,7 @@ struct PantallaRevisionExamen: View {
                             if !item.pasos.isEmpty { Text(item.pasos.map { "\($0.frase): \($0.resultado)" }.joined(separator: " · ")).font(.caption) }
                         }
                         if let p = modelo.sesion.resultado?.preguntas.first(where: { $0.indice == i }), let v = p.puntuacion {
-                            Text("Puntuación: \(FormatoNumero.numero(Racional(numerador: Int(v * 10), denominador: 10)!)) · \(p.automatica ? "corregida por la app" : "autoevaluada")")
+                            Text("Puntuación: \(FormatoNumero.numero(Racional.redondeado(v, escala: 10))) · \(p.automatica ? "corregida por la app" : "autoevaluada")")
                                 .font(.caption).foregroundStyle(Paleta.textoSecundario)
                         }
                     }

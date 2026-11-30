@@ -915,3 +915,140 @@ La tabla es un tipo puro, `TablaAcceso`, con `FuncionApp`. En la versión gratui
 **StoreKitTest más robusto.**
 - **Causa del bloqueo de la batería completa:** en un simulador recién clonado o borrado, `storekitd` puede atender a la app como Sandbox en vez de con la configuración de la prueba. Sin productos, «Restaurar compras» (`AppStore.sync`) se quedaba esperando sin fin. No era del bundle ID: con el antiguo pasaba igual.
 - **Cambios:** la suite lleva `.timeLimit(.minutes(3))`, así que un test atascado ya no bloquea la batería. La espera de `actualizarHasta` sube de 10 a 30 s: la caducidad de una suscripción en su periodo de prueba tarda unos 15 s en llegar (en la 06 pasaba justo en el límite). Las comprobaciones no cambian.
+
+## Fase 07 — Calidad completa y TestFlight
+
+### D-171 · 2026-11-29 · Fase 07 · Vigente
+**Decisiones sobre el informe de la 05L.**
+- **MAT.EST.CENTRAL** sigue con su id y su numeración de errores. ERR.MAT.EST.CENTRAL.8 y .9 quedan aprobados con su texto.
+- **Mediana y rango desde una tabla** (2022 O 17): dos plantillas aprobadas sobre `medidasCentrales`, MAT.EST.CENTRAL.G07 (mediana, peldaño 4) y G08 (rango, peldaño 3). Llevan oráculo independiente y 200 semillas × 6 niveles.
+  - **Mediana:** N impar en los niveles 1–2; desde el 3, par o impar al azar. Los pasos acumulan las frecuencias y buscan el puesto central.
+  - **Rango:** desde el nivel 4, un valor de un extremo puede tener frecuencia 0. No es un dato y no entra en el rango.
+  - **Errores propios** (pendientes de aprobar, ver el informe): ERR.MAT.EST.CENTRAL.10 (el centro de la tabla sin contar las frecuencias) y .11 (dar la posición en vez del dato). El rango desde la tabla usa el .1.
+  - **Cobertura:** 2022 O 17 pasa a «sí». «Sí» queda en **45,3 %** y «sí + parcial», en **85,6 %**.
+- **2024 O 20** sigue «parcial»: no hay listas de 30 datos sueltos.
+- **Errores de frecuencias agrupados (aceptado):** hallar la absoluta desde un porcentaje sin dividir entre 100 cuenta como ERR.MAT.EST.FREC.4. Usar una sola fila en vez de los totales cuenta como ERR.MAT.EST.FREC.5.
+
+### D-172 · 2026-11-29 · Fase 07 · Vigente
+**El progreso no se pierde nunca: esquema versionado y apertura segura.**
+- **V1 y plan:** los 12 modelos de SwiftData forman `EsquemaProgresoV1` (1.0.0). `PlanMigracionProgreso` tiene solo la V1 y ninguna etapa. El contenedor se abre siempre con el plan.
+- **Archivo:** sigue siendo `Application Support/Progreso.store`, la ruta por defecto de `ModelConfiguration("Progreso")`. Un test comprueba que no cambia.
+- **Si el almacén no se abre:** `AperturaAlmacen` copia sus archivos (`.store`, `-shm` y `-wal`) a `Application Support/Copias/Progreso-<fecha>/`. Solo con la copia hecha quita el original. Después lo anota en `Copias/recuperaciones.json` y abre uno limpio. La app no se cierra.
+- **REGLA para el futuro:** todo cambio de los modelos (añadir, quitar o renombrar un modelo o una propiedad, o cambiar su tipo) exige:
+  1. una versión nueva del esquema, con la V1 congelada;
+  2. su etapa en el plan;
+  3. un test que cree un almacén de la versión anterior con progreso, racha, errores y ajustes, lo abra con el plan y compruebe que sigue todo.
+- **Tests (`MigracionProgresoTests`):**
+  - almacén anterior al versionado y almacén de la V1, ambos abiertos con el plan sin pérdidas;
+  - archivo dañado: se copia intacto, se anota y la app sigue;
+  - la caché local del Premium (en `UserDefaults`) no depende del almacén.
+
+### D-173 · 2026-11-29 · Fase 07 · Vigente
+**Cierres de la app (`!`, `try!`, `as!` y `fatalError`).**
+- **Antes de la fase:** 0 `try!`, 0 `as!` y 0 `fatalError` en la app, y 148 desempaquetados forzados: 19 fuera de los generadores y 129 dentro.
+- **Fuera de los generadores quedan 3**, comentados: las dos URL escritas en el código de `EnlacesLegales` y `Racional.cero`. Los demás pasan a `guard`, `?? valor` o `default:`. Entre ellos:
+  - la racha;
+  - el constructor de la sesión;
+  - el Camino;
+  - el plano del examen;
+  - las prioridades del simulacro escrito;
+  - la corrección del Tribunal (`Racional.redondeado`);
+  - el sonido, que si falla no suena;
+  - el personaje de fin de partida.
+- **En los generadores quedan 128**, invariantes de programación: tablas del propio generador o datos empaquetados ya filtrados. Se quitaron los que leían datos sin filtrar de «Fábrica de palabras».
+  - El contenido viaja dentro de la app y solo cambia con una versión nueva. Antes de cada build, todas las plantillas aprobadas pasan 200 semillas × 6 niveles (`Fase07TextosTests`).
+  - Comentario de la regla en `MotorGeneradores`.
+- **Las respuestas del usuario no se operan:** el evaluador solo compara valores (el teclado limita a 12 caracteres). No hay desbordamiento posible con lo que se teclea.
+
+### D-174 · 2026-11-29 · Fase 07 · Vigente
+**Calidad de los textos del contenido.**
+- **Revisión:** `RevisorTextos` (test) recorre 200 semillas × 6 niveles de las 147 plantillas aprobadas y los ítems escritos a mano aprobados.
+- **Qué mira:** el enunciado, la explicación, las pistas, el feedback, los pasos y los textos del payload. Busca:
+  - marcadores sin rellenar;
+  - doble espacio;
+  - espacio antes de un signo;
+  - «..»;
+  - punto decimal;
+  - palabras en inglés;
+  - unidades mal escritas;
+  - «¿» y «¡» que faltan.
+- **Resultado:** **0 fallos reales**. Lo que salió al principio era notación correcta. Las reglas la admiten ahora con un test que lo comprueba:
+  - «:» con espacios, que es el signo de dividir;
+  - los conjuntos ({1, 2, 3}, {azul});
+  - los huecos que dibuja la pantalla ({h1} y los de «construir»);
+  - las palabras sueltas que se tocan («día!», cuya frase lleva «¡»).
+- **Interfaz:** sus cadenas pasaron por el corrector de español de macOS: 0 faltas.
+- **Contenido (05L):** se corrigió el contexto de las temperaturas, que decía «una semana» con más de 7 días.
+
+### D-175 · 2026-11-29 · Fase 07 · Vigente
+**Derechos (guideline 5.2).**
+- **Script:** `scripts/comprobar_derechos.py` falla si:
+  - un texto literario que se muestra es de un autor fallecido en 1946 o después, o no tiene el año anotado;
+  - un autor con `fragmentosPermitidos` no cumple lo mismo;
+  - un PDF oficial no coincide con su SHA-256;
+  - aparece una frase de los textos de Salinas o Laforet en el contenido o en el `.app`.
+- **`comprobar_archive.sh`** lo ejecuta sobre el archive.
+- **Correcciones:**
+  - se quitaron dos citas breves del poema de Salinas («si me llamaras») de las soluciones modelo de 2019 O;
+  - FUENTES.md lleva los SHA-256 completos (tres abreviados tenían mal el final; los PDF no han cambiado desde su único commit);
+  - CORRECCIONES_OCR.md §7 registra las 6 diferencias de maquetación que faltaban.
+- **Registro:** `docs/legal/REGISTRO_DERECHOS.md`. No hay adaptaciones de obras ajenas.
+
+### D-176 · 2026-11-29 · Fase 07 · Vigente
+**Web de privacidad y soporte.**
+- **Páginas:** `docs/web/`, con portada, privacidad y soporte. Están en español, son accesibles (con modo oscuro y áreas de 44 pt) y no usan recursos externos.
+- **Contenido:** la privacidad sale de ETIQUETAS_PRIVACIDAD.md y de lo que hace la app.
+- **Repositorio público:** `TinyChat-up/educulter-web`, con GitHub Pages. No se pudo crear porque en el Mac no está `gh`. El propietario lo publica en 3 pasos (PENDIENTES_PROPIETARIO.md §8).
+- **La app ya enlaza** `https://tinychat-up.github.io/educulter-web/privacidad.html`. `comprobar_archive.sh` bloquea si vuelve la URL provisional.
+- **Correo de contacto:** queda como `[CORREO DE CONTACTO]` hasta que lo dé el propietario.
+
+### D-177 · 2026-11-29 · Fase 07 · Vigente
+**Preparación de TestFlight.**
+- **Versión** 1.0 (build 1); nombre visible «Educulter»; `ITSAppUsesNonExemptEncryption = NO`, porque solo se usa el cifrado estándar del sistema.
+- **`comprobar_archive.sh --testflight`:** el marcador de ceros de AdMob solo avisa, porque la beta va sin anuncios. Todo lo demás bloquea (versión, nombre, cifrado, icono, pantalla de arranque y derechos). Sin la opción, para la App Store, los ceros bloquean.
+- **Documentos:** guía de probadores, textos de TestFlight y propuesta de clasificación por edad (`docs/beta/` y `docs/legal/CLASIFICACION_EDAD.md`).
+- **Subida:** no se ha hecho. La exportación para App Store Connect falla porque el equipo no tiene una membresía válida del programa y no hay cuenta de App Store Connect asociada. No se ha intentado por otros medios. Los pasos están en PENDIENTES_PROPIETARIO.md (§1, §2, §4 y §4 bis).
+
+### D-178 · 2026-11-29 · Fase 07 · Vigente
+**Test intermitente de los personajes (`instantanea(tilde)`).**
+- **Causa:** los tests corren dentro de la app. Cuando `instantanea` es lo primero que pinta y llega mientras la app aún arranca en el hilo principal (esperó unos 7 s al actor principal), `ImageRenderer` devuelve una imagen vacía. Todos sus píxeles son transparentes y no tiene ni el fondo. La diferencia 0,8649156921101774 es exactamente la de la referencia de Tilde contra una imagen de ceros. En otra pasada salió un PNG sin datos.
+- **No es el primer render en sí:** aislado, el primero sale idéntico byte a byte a la referencia.
+- **Arreglo:** el render de los tests espera a que la escena de la app esté activa. Si el render sale vacío (no se ha hecho), lo repite. La comparación con la referencia no cambia.
+
+### D-179 · 2026-11-30 · Fase 07 · Vigente
+**Auditoría completa de accesibilidad.**
+- **Cobertura:** `AccesibilidadCompletaUITests` pasa `performAccessibilityAudit()`, arriba y desplazada, por:
+  - los 9 patrones de juego, con sus 16 mecánicas y la corrección de un acierto y de un fallo;
+  - las pantallas secundarias: Progreso, Ajustes, Privacidad y anuncios, Perfil, Rescate, Supervivencia, teoría, resumen, fin de partida y bienvenida;
+  - el Tribunal: sala, resultado, informe, simulacro escrito, su corrección e informe, y el PDF;
+  - los flujos principales con texto AX5;
+  - el modo oscuro.
+- **Primera pasada: 74 problemas.** Corregidos en la app:
+  - el mapa del examen y del simulacro, en flujo y con casillas que crecen; se abre a toda altura;
+  - las barras de botones de la sala («Marcar» y «Borrador» solo con el icono en los tamaños de accesibilidad) y la hoja del PDF (botones en columna y «Corregir…» con 44 pt);
+  - los rótulos de la figura de área, sobre fondo opaco;
+  - las estrategias, en columna con el texto grande;
+  - las etiquetas sin la puntuación pegada (editor y construir);
+  - la cabecera y los puntos de la corrección del escrito;
+  - el botón principal, que ya admite dos líneas;
+  - el árbol de «segmentar», que respeta Reducir movimiento.
+- **Reglas del test, documentadas en el código.** Se miden contra su cristal, no contra su fondo, y no se cuentan como problemas de la app:
+  - los controles de la barra de navegación del sistema («Cerrar»): UIKit les limita el tamaño a propósito y ofrece el visor de contenido grande;
+  - lo que queda bajo la barra y bajo el difuminado de los bordes del desplazamiento;
+  - lo que tapa la hoja de corrección.
+  - Los avisos sin elemento al que atribuirlos (texto que el auditor ve en la imagen sin un elemento de la app detrás: la hora del sistema, lo que queda detrás de una hoja) se anotan aparte («SIN ELEMENTO») y no fallan.
+- **Colores:** la paleta cumple el contraste AA en los dos temas (el mínimo es 5,44:1, texto secundario sobre superficie en oscuro). Las mediciones de contraste que cambian de una pasada a otra con la misma pantalla son del auditor.
+- **Test interno de los tests:** al compartir las ayudas, `auditar(_:_:)` tapaba el `auditar` propio de `CasoUI` (con `bordesDelScroll`). Las de la auditoría se llaman ahora `auditarPantalla` y `auditarVistaCompleta`.
+
+### D-180 · 2026-11-30 · Fase 07 · Vigente
+**Rendimiento y sin conexión.**
+- **Arranque en frío en el iPhone 16 del propietario (Release):** 0,43 s de media en 5 medidas (0,42–0,45 s); el objetivo era menos de 2 s. En el simulador, en Debug y con el Mac ocupado, 5,97 s: no es representativo.
+- **Hilo principal (simulador):** ninguna operación al tocar pasa de 250 ms (`Fase07TiemposTests`). La más lenta es el estado de Hoy, con 205 ms medidos con otra prueba en marcha. Le siguen la sesión diaria (181 ms), el Camino (160 ms), un simulacro generado (45 ms) y la carga del contenido (102 ms).
+- **Memoria y CPU (XCTest, simulador):**
+  - en reposo, 41,8 MB y 0,00 s de CPU en 10 s;
+  - en una ronda, 66,6 MB de pico y 1,46 s de CPU;
+  - en el Tribunal, 57,2 MB y 0,55 s.
+- **Temporizadores:** todos los bucles (reloj de la sala y del escrito, parpadeo de los personajes, ayuda de la racha) cuelgan de `.task` y terminan con su pantalla.
+- **Sin conexión:**
+  - El aprendizaje no usa la red: no hay `URLSession` y todo el contenido va en la app.
+  - Si el App Store no da los productos, `SubscriptionStoreView` enseñaba un error técnico («SKInternalErrorDomain 12») y ocultaba la cabecera. Ahora la pantalla Premium muestra su propio aviso, «Ahora no se puede conectar con el App Store», con «Reintentar», Restaurar y los enlaces. `Fase07UITests/testPremiumSinConexion` simula el error de red con `SKTestSession`.

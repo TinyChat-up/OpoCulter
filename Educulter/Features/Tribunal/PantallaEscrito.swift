@@ -7,6 +7,9 @@ import UIKit
 /// Lengua, borrador y marca para revisar. En papel: solo la cuenta atrás y las marcas. Sin pistas,
 /// XP, anuncios ni soluciones hasta entregar.
 struct PantallaEscrito: View {
+    @Environment(\.dynamicTypeSize) private var tamano
+    /// Ancho de una casilla del mapa: cinco por fila con el texto normal; crece con el texto.
+    @ScaledMetric(relativeTo: .subheadline) private var anchoCasilla: CGFloat = 58
     @Bindable var modelo: ModeloEscrito
     let cerrar: () -> Void
     /// Hoja abierta al entrar (capturas): «mapa».
@@ -88,7 +91,7 @@ struct PantallaEscrito: View {
                 Spacer()
                 if !modelo.enPapel {
                     Button { verMapa = true } label: {
-                        Label("Mapa", systemImage: "square.grid.3x3")
+                        Label("Mapa", systemImage: "square.grid.3x3").soloIconoConTextoGrande()
                             .frame(minWidth: Medidas.tactilMinimo, minHeight: Medidas.tactilMinimo)
                             .contentShape(Rectangle())
                     }
@@ -96,7 +99,7 @@ struct PantallaEscrito: View {
                 }
             }
             Text("\(modelo.simulacro.etiqueta) · «\(modelo.simulacro.entrada.titulo)»\(modelo.enPapel ? " · en papel" : "")")
-                .font(.caption2).foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)
+                .font(.caption).foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Espacio.l)
         .padding(.vertical, Espacio.s)
@@ -178,10 +181,10 @@ struct PantallaEscrito: View {
                     Button { modelo.mover(-1) } label: { Image(systemName: "chevron.left") }
                         .buttonStyle(EstiloBotonSecundario()).disabled(modelo.indice == 0).accessibilityLabel("Anterior")
                     Button { modelo.alternarMarca() } label: {
-                        Label(modelo.intento.marcas.contains(modelo.actual) ? "Desmarcar" : "Marcar", systemImage: "flag")
+                        Label(modelo.intento.marcas.contains(modelo.actual) ? "Desmarcar" : "Marcar", systemImage: "flag").soloIconoConTextoGrande()
                     }
                     .buttonStyle(EstiloBotonSecundario()).accessibilityIdentifier("botonMarcar")
-                    Button { verBorrador = true } label: { Label("Borrador", systemImage: "pencil.and.scribble") }
+                    Button { verBorrador = true } label: { Label("Borrador", systemImage: "pencil.and.scribble").soloIconoConTextoGrande() }
                         .buttonStyle(EstiloBotonSecundario()).accessibilityIdentifier("botonBorrador")
                     Button { modelo.mover(1) } label: { Image(systemName: "chevron.right") }
                         .buttonStyle(EstiloBotonSecundario()).disabled(modelo.indice + 1 >= modelo.preguntas.count).accessibilityLabel("Siguiente")
@@ -198,14 +201,15 @@ struct PantallaEscrito: View {
 
     private func rejilla(_ accion: @escaping (String) -> Void) -> some View {
         VStack(alignment: .leading, spacing: Espacio.m) {
-            HStack(spacing: Espacio.l) {
+            // En flujo (fase 07): la leyenda y las casillas se reparten de nuevo con el texto grande.
+            DisposicionFlujo(espacioH: Espacio.l, espacioV: Espacio.xs) {
                 if !modelo.enPapel {
                     leyenda("Sin responder", "circle")
                     leyenda("Respondida", "checkmark")
                 }
                 leyenda("Marcada", "flag.fill")
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Espacio.s), count: 5), spacing: Espacio.s) {
+            DisposicionFlujo(espacioH: Espacio.s, espacioV: Espacio.s) {
                 ForEach(modelo.preguntas) { p in
                     let estado = modelo.intento.estado(p.id)
                     Button { accion(p.id) } label: {
@@ -213,7 +217,7 @@ struct PantallaEscrito: View {
                             Text(p.id).font(.subheadline.weight(.semibold))
                             Image(systemName: icono(estado)).font(.caption2)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .frame(minWidth: min(anchoCasilla, 320), minHeight: 56)
                         .background(estado == .respondida ? Paleta.primario.opacity(0.2) : Paleta.superficie, in: RoundedRectangle(cornerRadius: Radio.celda))
                         .overlay(RoundedRectangle(cornerRadius: Radio.celda)
                             .strokeBorder(p.id == modelo.actual && !modelo.enPapel ? Paleta.contorno : Paleta.borde, lineWidth: p.id == modelo.actual && !modelo.enPapel ? 2 : 1))
@@ -247,7 +251,8 @@ struct PantallaEscrito: View {
             .navigationTitle("Mapa de preguntas")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.medium, .large])
+        // A toda altura (fase 07): a media altura la hoja se escala y la leyenda se medía recortada.
+        .presentationDetents([.large])
     }
 
     private var textoBase: some View {

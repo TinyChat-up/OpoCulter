@@ -81,7 +81,7 @@ struct PantallaCorreccionEscrito: View {
                     Toggle(isOn: Binding(get: { criterios?[n] ?? false }, set: { modelo.marcarCriterio(p.id, n, $0) })) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(c.criterio).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                            Text("\(CorrectorEscrito.texto(c.puntos)) puntos").font(.caption).foregroundStyle(Paleta.textoSecundario)
+                            Text("\(CorrectorEscrito.texto(c.puntos)) puntos").font(.caption.weight(.semibold)).foregroundStyle(Paleta.textoPrincipal)
                         }
                     }
                     .toggleStyle(CasillaCriterio())

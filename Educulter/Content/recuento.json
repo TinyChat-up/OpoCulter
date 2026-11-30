@@ -1,11 +1,11 @@
 {
   "estaticos" : 109,
   "exacto" : false,
-  "generados" : 328073,
+  "generados" : 334073,
   "porArea" : {
     "LEN" : 114061,
-    "MAT" : 214121
+    "MAT" : 220121
   },
-  "total" : 328182,
+  "total" : 334182,
   "version" : 3
 }

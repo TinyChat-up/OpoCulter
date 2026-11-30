@@ -58,3 +58,17 @@ En 2019 O (Salinas) y 2019 A (Laforet), los enunciados que citan versos o frases
 ## 6. Pregunta anulada
 
 2022 O L7 se copia con la nota oficial «ANULADA. Advertido error en el enunciado de la pregunta se procede a anularla, no siendo tenida en cuenta a efectos de puntuación.» y vale 0 puntos (`"anulada": true`).
+
+## 7. Cotejo automático de la fase 07 (`scripts/comprobar_derechos.py`)
+
+El script busca cada enunciado del JSON, sin espacios ni saltos de línea, en el `.txt` extraído. Resultado: **94 de 139 literales**. Las 45 restantes son las diferencias ya registradas en los apartados 1–5 o estas de maquetación, revisadas a mano el 29/11/2026; ninguna cambia la redacción.
+
+| Examen y pregunta | Diferencia con el `.txt` | Motivo |
+|---|---|---|
+| 2022 O L5 | «Acepción en el texto / Otra acepción» | Son las dos columnas de la tabla de respuesta, unidas con «/» |
+| 2022 O M3 | Letras «a)» y «b)» | La capa de texto da «a» y «b» sin paréntesis |
+| 2024 O L8 | Sin la cabecera «Definición · Indicación · Palabra» | Cabecera de la tabla de respuesta; las filas se copian en orden |
+| 2024 O L9 | «Árbol, Agua, Pan, Moneda» | Columna de la tabla en una línea, con comas; sin la cabecera «Palabra · Derivadas» |
+| 2024 O M8 | Sin la cabecera «Punto · Cuadrante» | Cabecera de la tabla de respuesta |
+| 2024 O M9 | «a)» y «b)» delante de cada apartado | La capa de texto pone «a) b)» juntas delante del primer apartado (las letras van en una columna aparte) |
+| 2026 O L6 | «pronombre», «número» | Errores del OCR corregidos (apartado 1) |

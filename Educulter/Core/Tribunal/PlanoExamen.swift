@@ -42,8 +42,9 @@ struct PlanoExamen: Codable, Sendable, Equatable {
         for area in pesos.keys.sorted() {
             let n = Int((Double(porArea[area] ?? 0) / examenes).rounded())
             preguntasPorArea[area] = n
-            let total = pesos[area]!.values.reduce(0, +)
-            let ordenadas = pesos[area]!.sorted { ($0.value, $1.key) > ($1.value, $0.key) }
+            let pesosArea = pesos[area] ?? [:]
+            let total = max(pesosArea.values.reduce(0, +), .leastNonzeroMagnitude)
+            let ordenadas = pesosArea.sorted { ($0.value, $1.key) > ($1.value, $0.key) }
             // Reparto de mayores restos con tope de 2 por competencia.
             let cuotas = ordenadas.map { (c: $0.key, cuota: $0.value / total * Double(n)) }
             var asignadas = cuotas.map { min(maximoPorCompetencia, Int($0.cuota)) }
@@ -96,8 +97,9 @@ struct GeneradorSimulacro: Sendable {
             var elegidas: [Item] = []
             var cache: [String: [Item]] = [:]
             func tomar(_ e: PlanoExamen.Entrada, _ n: Int) -> Int {
-                if cache[e.competencia] == nil { cache[e.competencia] = candidatos(e.competencia) }
-                var lista = cache[e.competencia]!.sorted { $0.id < $1.id }
+                let cacheados = cache[e.competencia] ?? candidatos(e.competencia)
+                cache[e.competencia] = cacheados
+                var lista = cacheados.sorted { $0.id < $1.id }
                 lista = rng.barajar(lista)
                 // Las que piden redactar usan el patrón recuerdo, si hay; las demás, formato cerrado.
                 lista.sort { a, b in

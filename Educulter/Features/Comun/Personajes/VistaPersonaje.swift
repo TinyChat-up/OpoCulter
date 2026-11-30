@@ -98,7 +98,7 @@ struct FiguraV3: View {
         switch companero {
         case .tilde:
             var g = DibujosV3.tilde
-            if estado == .alegre { g.append(DibujosV3.cuarto.first { $0.id == "chispas" }!) }
+            if estado == .alegre, let chispas = DibujosV3.cuarto.first(where: { $0.id == "chispas" }) { g.append(chispas) }
             return g
         case .cuarto:
             return DibujosV3.cuarto.compactMap { g in
