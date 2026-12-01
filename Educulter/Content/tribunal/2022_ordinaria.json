@@ -388,7 +388,7 @@
       "numero": 17,
       "numeroEnArea": 7,
       "area": "MAT",
-      "enunciado": "Una estación meteorológica registra la temperatura ambiente todos los días a la misma hora. Observe los datos y calcule la temperatura media y la moda, mediana y rango de las temperaturas registradas en abril.\nTEMPERATURAS REGISTRADAS EN ABRIL (temperatura en °C: frecuencia): 16: 3; 17: 3; 18: 5; 19: 6; 20,5: 4; 21: 4; 22: 3; 23,5: 2.",
+      "enunciado": "Una estación meteorológica registra la temperatura ambiente todos los días a la misma hora. Observe los datos y calcule la temperatura media y la moda, mediana y rango de las temperaturas registradas en abril.\nTEMPERATURAS REGISTRADAS EN ABRIL (TEMPERATURA (º C) / FRECUENCIA): 16: 3; 17: 3; 18: 5; 19: 6; 20,5: 4; 21: 4; 22: 3; 23,5: 2.",
       "competencias": [
         "MAT.EST.CENTRAL"
       ],

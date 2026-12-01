@@ -2,7 +2,21 @@
 
 **Fase actual:** 07 (calidad y TestFlight) · **Terminada y fusionada en `main`**. Sin subir a TestFlight: falta la membresía de Apple Developer.
 **Siguiente:** beta con opositores (en cuanto haya membresía y app en App Store Connect) y después la fase 08 (ficha de la App Store).
-**Última actualización:** 2026-11-30
+**Última actualización:** 2026-12-01
+
+## Encargo SINMAC (revisor de preguntas y enunciados oficiales) — rama `contenido/revisor-sinmac`, **pendiente de compilar y fusionar desde el Mac**
+
+Hecho en la nube, sin Mac ni Xcode. No se ha fusionado en `main`.
+
+| Parte | Resultado | Evidencia |
+|---|---|---|
+| Volcado | ✅ El motor compila en **Linux** (Swift 6.0.3): 182.200 ítems (200 semillas × 6 niveles × 152 plantillas), 135 estáticos y 108 sesiones diarias simuladas con `ConstructorSesion` | `tools/revisor/exportar.sh`, D-181 |
+| Revisor | 147 aprobadas: **17 verde, 28 ámbar, 102 rojo** (65 de ellas solo por la diversidad de esqueletos, B2). 0 ítems con dos correctas y 0 enunciados rotos. `comprobar.py` **falla** hasta que decida la dirección | `docs/revision/REVISOR_INFORME.md`, `revisor.json`, `MUESTRA_HUMANA.md` |
+| Tests del revisor | ✅ 23 en verde (Python) | `python3 -m unittest discover -s tools/revisor/tests` |
+| Enunciados oficiales | ✅ 46 diferencias admitidas en 44 preguntas; 7 corregidas en los datos para que sean literales; 0 por verificar en el Mac | `docs/legal/DIFERENCIAS_OFICIALES.md`, `tools/legal/comprobar_oficiales.py`, D-184 |
+| Documentación | ✅ AdMob G (D-183); ERR.MAT.EST.CENTRAL.10 y .11 aprobados (D-182) | CLASIFICACION_EDAD.md, PENDIENTES_PROPIETARIO.md §5 |
+
+**En el Mac, antes de fusionar:** `xcodebuild test` (cambian 7 enunciados de `Content/tribunal/` y no se ha tocado Swift de la app), archive Release, `python3 scripts/comprobar_derechos.py`, `python3 tools/legal/comprobar_oficiales.py` y `python3 tools/revisor/revisar.py --exportar` (con el `swiftc` de Xcode). La línea del comprobador del revisor (`&& python3 tools/revisor/comprobar.py`) se añade al flujo cuando la dirección decida sobre el informe.
 
 ## Fase 07 — Resultado
 
@@ -28,7 +42,7 @@
 ## Pendiente (07)
 1. Propietario: membresía de Apple Developer, acuerdo de pago, app y productos en App Store Connect, grupos de TestFlight (PENDIENTES_PROPIETARIO.md §1–§4 bis).
 2. Propietario: publicar la web (§8) y dar el correo de contacto (§9).
-3. Dirección: aprobar ERR.MAT.EST.CENTRAL.10 y .11.
+3. ~~Dirección: aprobar ERR.MAT.EST.CENTRAL.10 y .11.~~ Aprobados (D-182).
 
 ## Fase 05L — Resultado
 

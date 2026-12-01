@@ -204,7 +204,7 @@
       "numero": 9,
       "numeroEnArea": 9,
       "area": "LEN",
-      "enunciado": "Una el término con la definición que le corresponda.\nPor ejemplo: 8 G, ya que la definición que corresponde al término \"sustantivo\" es la G.\nA. Palabra que expresa una cualidad o característica del sustantivo.\nB. Persona, animal o cosa que realiza la acción del verbo en una oración.\nC. Parte variable de la oración que puede expresar tiempo, modo, número y persona.\nD. Palabra que sustituye al nombre para evitar su repetición.\nE. Recurso literario que exagera de forma intencionada la realidad.\nF. Persona que cuenta lo que ocurre en una narración.\nG. Palabra que nombra seres, objetos, lugares, ideas o sentimientos.\nH. Conjunto formado por sujeto y predicado.\nTérminos: 1. Adjetivo · 2. Sujeto · 3. Verbo · 4. Hipérbole · 5. Narrador · 6. Oración · 7. Pronombre · 8. Sustantivo (G)",
+      "enunciado": "Una el término con la definición que le corresponda.\nPor ejemplo: 8 G, ya que la definición que corresponde al término \"sustantivo\" es la G.\nA. Palabra que expresa una cualidad o característica del sustantivo.\nB. Persona, animal o cosa que realiza la acción del verbo en una oración.\nC. Parte variable de la oración que puede expresar tiempo, modo, número y persona.\nD. Palabra que sustituye al nombre para evitar su repetición.\nE. Recurso literario que exagera de forma intencionada la realidad.\nF. Persona que cuenta lo que ocurre en una narración.\nG. Palabra que nombra seres, objetos, lugares, ideas o sentimientos.\nH. Conjunto formado por sujeto y predicado.\nTérmino / Definición: 1. Adjetivo · 2. Sujeto · 3. Verbo · 4. Hipérbole · 5. Narrador · 6. Oración · 7. Pronombre · 8. Sustantivo (G)",
       "competencias": [
         "LEN.CLA.SUSTADJ"
       ],
@@ -319,7 +319,7 @@
       "numero": 14,
       "numeroEnArea": 4,
       "area": "MAT",
-      "enunciado": "Complete la siguiente tabla según el ejemplo.\nEn cada fila, convierta a metros las cantidades que aparecen en las distintas columnas y escriba en la última columna el resultado total.\nRecuerde: cada número vale según la unidad de la columna en la que está escrito. Después hay que pasarlo a metros y sumar.\nEjemplo: 3 km + 2 hm = 3200 m.\n(Tabla con columnas km | hm | dam | m | dm | cm | Resultado. Filas: 3 km, 2 hm → 3200 m; 5 dam, 4 m; 7 hm, 6 cm; 8 m, 5 dm; 6 km.)",
+      "enunciado": "Complete la siguiente tabla según el ejemplo.\nEn cada fila, convierta a metros las cantidades que aparecen en las distintas columnas y escriba en la última columna el resultado total.\nRecuerde: cada número vale según la unidad de la columna en la que está escrito. Después hay que pasarlo a metros y sumar.\nEjemplo: 3 km + 2 hm = 3200 m.\n(km | hm | dam | m | dm | cm | Resultado: 3 km, 2 hm → 3200 m; 5 dam, 4 m; 7 hm, 6 cm; 8 m, 5 dm; 6 km.)",
       "competencias": [
         "MAT.UNI.LONG"
       ],
@@ -342,7 +342,7 @@
       "numero": 15,
       "numeroEnArea": 5,
       "area": "MAT",
-      "enunciado": "La siguiente tabla representa los tiros libres encestados por un jugador de baloncesto en cinco partidos. Calcule la probabilidad estimada de que, en su próximo lanzamiento, enceste un tiro libre. No es necesario hallar el porcentaje, puede responder con una fracción.\n(Partidos 1.º a 5.º. Tiros libres lanzados: 12, 10, 8, 14, 16. Tiros libres encestados: 9, 7, 5, 10, 12.)",
+      "enunciado": "La siguiente tabla representa los tiros libres encestados por un jugador de baloncesto en cinco partidos. Calcule la probabilidad estimada de que, en su próximo lanzamiento, enceste un tiro libre. No es necesario hallar el porcentaje, puede responder con una fracción.\n(Partidos: 1.º, 2.º, 3.º, 4.º, 5.º. Tiros libres lanzados: 12, 10, 8, 14, 16. Tiros libres encestados: 9, 7, 5, 10, 12.)",
       "competencias": [
         "MAT.PRO.LAPLACE"
       ],
@@ -412,7 +412,7 @@
       "numero": 18,
       "numeroEnArea": 8,
       "area": "MAT",
-      "enunciado": "Escriba SÍ/NO en las celdas correspondientes según los divisores de cada número.\n(Divisible entre 2 | 3 | 5 | 9 | 10. Números: 246, 315, 540, 913, 720.)",
+      "enunciado": "Escriba SÍ/NO en las celdas correspondientes según los divisores de cada número.\n(Divisible entre: 2 | 3 | 5 | 9 | 10; 246, 315, 540, 913, 720.)",
       "competencias": [
         "MAT.DIV.CRITERIOS"
       ],

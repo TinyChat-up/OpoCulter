@@ -47,3 +47,9 @@ ExportOptions.plist
 .idea/
 *.swp
 *~
+
+# --- Revisor de preguntas: volcados regenerables (tools/revisor/exportar.sh) ---
+docs/revision/items.jsonl
+docs/revision/sesiones.jsonl
+docs/revision/espacios.json
+__pycache__/

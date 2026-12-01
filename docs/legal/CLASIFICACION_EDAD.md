@@ -28,4 +28,4 @@
 
 ## Resultado esperado
 
-La clasificación más baja que Apple asigne con estas respuestas (previsiblemente **4+**). Como hay anuncios, en AdMob hay que limitar la **clasificación máxima del contenido de los anuncios** a la de la app. Propuesta: **G (todos los públicos)** o **PG**, en AdMob > Configuración de la app > Bloqueo de contenido. Lo decide la dirección.
+La clasificación más baja que Apple asigne con estas respuestas (previsiblemente **4+**). Como hay anuncios, en AdMob hay que limitar la **clasificación máxima del contenido de los anuncios** a la de la app. Decisión de la dirección (01/12/2026, D-183): **G (todos los públicos)**, no PG, para que encaje con la clasificación 4+. Se configura en AdMob > Bloqueo de contenido > Clasificación máxima del contenido de los anuncios (pasos en PENDIENTES_PROPIETARIO.md §5).

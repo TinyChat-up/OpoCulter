@@ -1,0 +1,1540 @@
+{
+ "nota": "Tabla de diferencias admitidas entre los enunciados oficiales (PDF) y los de la app. La genera y la comprueba tools/legal/comprobar_oficiales.py; «ops» son las operaciones exactas (por palabras y signos) que el comprobador acepta para cada pregunta.",
+ "correcciones_referencia": [
+  {
+   "examen": "2026_ordinaria",
+   "texto_extraido": "pronomore",
+   "pdf": "pronombre",
+   "verificado": "imagen de la pág. 6 del PDF (01/12/2026); ya en CORRECCIONES_OCR.md §1"
+  },
+  {
+   "examen": "2026_ordinaria",
+   "texto_extraido": "el numero, el",
+   "pdf": "el número, el",
+   "verificado": "imagen de la pág. 6 del PDF (01/12/2026); ya en CORRECCIONES_OCR.md §1"
+  },
+  {
+   "examen": "2026_ordinaria",
+   "texto_extraido": "Tómese T = 3,14",
+   "pdf": "Tómese π = 3,14",
+   "verificado": "imagen de la pág. 14 del PDF (01/12/2026); ya en CORRECCIONES_OCR.md §1"
+  },
+  {
+   "examen": "2026_ordinaria",
+   "texto_extraido": "Escriba SI/NO",
+   "pdf": "Escriba SÍ/NO",
+   "verificado": "imagen de la pág. 15 del PDF (01/12/2026): el PDF lleva tilde; el OCR la perdió"
+  }
+ ],
+ "corregidas": [
+  {
+   "examen": "2019_ordinaria",
+   "pregunta": "M7",
+   "antes": "(Tabla: Candidatos | Frecuencia absoluta | Frecuencia relativa | %)",
+   "ahora": "(Candidatos | Frecuencia absoluta | Frecuencia relativa | %)",
+   "motivo": "Palabra añadida «Tabla:»"
+  },
+  {
+   "examen": "2022_ordinaria",
+   "pregunta": "M7",
+   "antes": "TEMPERATURAS REGISTRADAS EN ABRIL (temperatura en °C: frecuencia):",
+   "ahora": "TEMPERATURAS REGISTRADAS EN ABRIL (TEMPERATURA (º C) / FRECUENCIA):",
+   "motivo": "Cabecera de la tabla reescrita («temperatura en °C: frecuencia»): se copia la del PDF"
+  },
+  {
+   "examen": "2026_aplazada",
+   "pregunta": "L8",
+   "antes": "Términos: 1. Sustantivo común (I)",
+   "ahora": "Término / Definición: 1. Sustantivo común (I)",
+   "motivo": "«Términos» por la cabecera «Término / Definición» del PDF"
+  },
+  {
+   "examen": "2026_ordinaria",
+   "pregunta": "L9",
+   "antes": "Términos: 1. Adjetivo",
+   "ahora": "Término / Definición: 1. Adjetivo",
+   "motivo": "«Términos» por la cabecera «Término / Definición» del PDF"
+  },
+  {
+   "examen": "2026_ordinaria",
+   "pregunta": "M4",
+   "antes": "(Tabla con columnas km | hm | dam | m | dm | cm | Resultado. Filas: 3 km, 2 hm → 3200 m;",
+   "ahora": "(km | hm | dam | m | dm | cm | Resultado: 3 km, 2 hm → 3200 m;",
+   "motivo": "Palabras añadidas «Tabla con columnas» y «Filas»"
+  },
+  {
+   "examen": "2026_ordinaria",
+   "pregunta": "M5",
+   "antes": "(Partidos 1.º a 5.º. Tiros",
+   "ahora": "(Partidos: 1.º, 2.º, 3.º, 4.º, 5.º. Tiros",
+   "motivo": "Resumen «1.º a 5.º»: se copian las cinco columnas"
+  },
+  {
+   "examen": "2026_ordinaria",
+   "pregunta": "M8",
+   "antes": "(Divisible entre 2 | 3 | 5 | 9 | 10. Números: 246, 315, 540, 913, 720.)",
+   "ahora": "(Divisible entre: 2 | 3 | 5 | 9 | 10; 246, 315, 540, 913, 720.)",
+   "motivo": "Palabra añadida «Números:»"
+  }
+ ],
+ "solo_consulta": [],
+ "verificar_en_mac": [],
+ "diferencias": [
+  {
+   "id": "DIF-001",
+   "examen": "2019_aplazada",
+   "pregunta": "L2",
+   "tipo": "texto protegido",
+   "oficial": "—",
+   "app": "[Cita del texto base protegido: consúltese en el PDF oficial]",
+   "nota": "Cita sustituida por la remisión al cuadernillo oficial",
+   "ops": [
+    [
+     "texto protegido",
+     "[Cita del texto base protegido: consúltese en el PDF oficial]",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-002",
+   "examen": "2019_aplazada",
+   "pregunta": "L5",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "/",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "/",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-003",
+   "examen": "2019_aplazada",
+   "pregunta": "L7",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "/ ⟨…⟩ /",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-004",
+   "examen": "2019_aplazada",
+   "pregunta": "M6",
+   "tipo": "forma",
+   "oficial": "3 / 10 ⟨…⟩ 10 / 10 ⟨…⟩ 5 / 10",
+   "app": "· ⟨…⟩ · ⟨…⟩ · ⟨…⟩ 3 / 10 · 10 / 10 · 5 / 10 ·",
+   "nota": "Columnas de «relacione con flechas» copiadas como dos listas separadas por «·»",
+   "ops": [
+    [
+     "replace",
+     "·",
+     "3 / 10"
+    ],
+    [
+     "replace",
+     "·",
+     "10 / 10"
+    ],
+    [
+     "replace",
+     "·",
+     "5 / 10"
+    ],
+    [
+     "delete",
+     "3 / 10 · 10 / 10 · 5 / 10 ·",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-005",
+   "examen": "2019_aplazada",
+   "pregunta": "M8",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": ": ⟨…⟩ : ⟨…⟩ ; ⟨…⟩ : ⟨…⟩ ; ⟨…⟩ : ⟨…⟩ ; ⟨…⟩ : ⟨…⟩ ; ⟨…⟩ : ⟨…⟩ .",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "delete",
+     ";",
+     ""
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "delete",
+     ";",
+     ""
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "delete",
+     ";",
+     ""
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "delete",
+     ";",
+     ""
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "delete",
+     ".",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-006",
+   "examen": "2019_ordinaria",
+   "pregunta": "L3",
+   "tipo": "texto protegido",
+   "oficial": "los precios , los catálogos , el azul del océano en los",
+   "app": "[Cita del texto base protegido: consúltese en el PDF oficial] ⟨…⟩ [Cita del texto base protegido: consúltese en el PDF oficial] ⟨…⟩ Enumeración . Meto…",
+   "nota": "Los versos citados se sustituyen por la remisión; las opciones, literales y en su orden",
+   "ops": [
+    [
+     "texto protegido",
+     "[Cita del texto base protegido: consúltese en el PDF oficial]",
+     ""
+    ],
+    [
+     "texto protegido",
+     "[Cita del texto base protegido: consúltese en el PDF oficial]",
+     ""
+    ],
+    [
+     "replace",
+     "Enumeración . Metonimia . Hipérbaton . Sinécdoque . Anáfora . Comparación .",
+     "los precios , los catálogos , el azul del océano en los"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-007",
+   "examen": "2019_ordinaria",
+   "pregunta": "L5",
+   "tipo": "texto protegido",
+   "oficial": "—",
+   "app": "[Cita del texto base protegido: consúltese en el PDF oficial]",
+   "nota": "Cita sustituida por la remisión al cuadernillo oficial",
+   "ops": [
+    [
+     "texto protegido",
+     "[Cita del texto base protegido: consúltese en el PDF oficial]",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-008",
+   "examen": "2019_ordinaria",
+   "pregunta": "L7",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "/ ⟨…⟩ /",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-009",
+   "examen": "2019_ordinaria",
+   "pregunta": "M1",
+   "tipo": "figura",
+   "oficial": "b c d ⟨…⟩ . Exprese las siguientes cantidades en lo que se indica : a 10h ⟨…⟩ ' ⟨…⟩ segundos ⟨…⟩ 170 ' 600 ' ' = horas c 110 ' 300 ' ' = minutos ⟨…⟩ .…",
+   "app": ") 4 / 5 + ⟨…⟩ / ⟨…⟩ + 2 / 15 − 2 / 5 ⟨…⟩ ) ⟨…⟩ / 4 + 2 / 6 − 3 / 12 ⟨…⟩ c ) 4 / 9 + 2 / 6 − 2 / 5 ⟨…⟩ d ) 2 / 6 + 6 / 12 + 7 / 6 − 2 / 3 =",
+   "nota": "Operaciones con fracciones en imagen, transcritas (imagen de la pág. 7)",
+   "ops": [
+    [
+     "replace",
+     ") 4 / 5 +",
+     "b c d"
+    ],
+    [
+     "replace",
+     "/",
+     ". Exprese las siguientes cantidades en lo que se indica : a 10h"
+    ],
+    [
+     "replace",
+     "+ 2 / 15 − 2 / 5",
+     "'"
+    ],
+    [
+     "insert",
+     "",
+     "segundos"
+    ],
+    [
+     "replace",
+     ")",
+     "170 ' 600 ' ' = horas c 110 ' 300 ' ' = minutos"
+    ],
+    [
+     "replace",
+     "/ 4 + 2 / 6 − 3 / 12",
+     ". Calcule el valor de a y b para que se cumplan estas igualdades : 44 x a"
+    ],
+    [
+     "replace",
+     "c ) 4 / 9 + 2 / 6 − 2 / 5",
+     "1012 2425 : b"
+    ],
+    [
+     "replace",
+     "d ) 2 / 6 + 6 / 12 + 7 / 6 − 2 / 3 =",
+     "485"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-010",
+   "examen": "2019_ordinaria",
+   "pregunta": "M2",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": ") ⟨…⟩ ) ⟨…⟩ )",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     ")",
+     ""
+    ],
+    [
+     "delete",
+     ")",
+     ""
+    ],
+    [
+     "delete",
+     ")",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-011",
+   "examen": "2019_ordinaria",
+   "pregunta": "M6",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "Resultados : Grupo 1 : 6 ; Grupo 2 : 4 ; Grupo 3 : 7 ; Grupo 4 : 9 ; Grupo 5 : 9 .",
+   "nota": "Tabla «Resultados» en línea; cabecera de la tabla de respuesta omitida",
+   "ops": [
+    [
+     "delete",
+     "Resultados : Grupo 1 : 6 ; Grupo 2 : 4 ; Grupo 3 : 7 ; Grupo 4 : 9 ; Grupo 5 : 9 .",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-012",
+   "examen": "2019_ordinaria",
+   "pregunta": "M7",
+   "tipo": "forma",
+   "oficial": "Juan María Luisa Roberto 8",
+   "app": "( ⟨…⟩ | ⟨…⟩ | ⟨…⟩ | ⟨…⟩ )",
+   "nota": "Tabla de respuesta en línea; sus filas (los nombres) ya están en el enunciado",
+   "ops": [
+    [
+     "delete",
+     "(",
+     ""
+    ],
+    [
+     "delete",
+     "|",
+     ""
+    ],
+    [
+     "delete",
+     "|",
+     ""
+    ],
+    [
+     "delete",
+     "|",
+     ""
+    ],
+    [
+     "replace",
+     ")",
+     "Juan María Luisa Roberto 8"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-013",
+   "examen": "2022_ordinaria",
+   "pregunta": "L5",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "/",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "/",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-014",
+   "examen": "2022_ordinaria",
+   "pregunta": "L9",
+   "tipo": "forma",
+   "oficial": ". a ) c ) a . 2 ) Ojalá se de cuenta ⟨…⟩ b . 1 ) ¿ Confías en mí ? ⟨…⟩ b ) d ) b . 2 ) ¿ Confías en mi ?",
+   "app": "a . 2 ) Ojalá se de cuenta . b . 1 ) ¿ Confías en mí ? b . 2 ) ¿ Confías en mi ? ⟨…⟩ ) Sé paciente y espera tu turno .",
+   "nota": "Opciones maquetadas a dos columnas, copiadas en orden",
+   "ops": [
+    [
+     "delete",
+     "a . 2 ) Ojalá se de cuenta . b . 1 ) ¿ Confías en mí ? b . 2 ) ¿ Confías en mi ?",
+     ""
+    ],
+    [
+     "insert",
+     "",
+     ". a ) c ) a . 2 ) Ojalá se de cuenta"
+    ],
+    [
+     "insert",
+     "",
+     "b . 1 ) ¿ Confías en mí ?"
+    ],
+    [
+     "insert",
+     "",
+     "b ) d ) b . 2 ) ¿ Confías en mi ?"
+    ],
+    [
+     "delete",
+     ") Sé paciente y espera tu turno .",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-015",
+   "examen": "2022_ordinaria",
+   "pregunta": "M3",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": ") ⟨…⟩ )",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     ")",
+     ""
+    ],
+    [
+     "delete",
+     ")",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-016",
+   "examen": "2022_ordinaria",
+   "pregunta": "M4",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": ") ⟨…⟩ ) ⟨…⟩ )",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     ")",
+     ""
+    ],
+    [
+     "delete",
+     ")",
+     ""
+    ],
+    [
+     "delete",
+     ")",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-017",
+   "examen": "2022_ordinaria",
+   "pregunta": "M5",
+   "tipo": "figura",
+   "oficial": "—",
+   "app": "[Figura: fachada formada por un rectángulo de 12 m de base y 8,5 m de altura; encima, un rectángulo de 4 m de ancho y 3 m de alto rematado por un triá…",
+   "nota": "Figura descrita entre corchetes",
+   "ops": [
+    [
+     "figura",
+     "[Figura: fachada formada por un rectángulo de 12 m de base y 8,5 m de altura; encima, un rectángulo de 4 m de ancho y 3 m de alto rematado por un triángulo de 4 m de base y 2,5 m de altura.]",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-018",
+   "examen": "2022_ordinaria",
+   "pregunta": "M7",
+   "tipo": "forma",
+   "oficial": "TEMPERATURA ( º C ⟨…⟩ FRECUENCIA ⟨…⟩ 17 3 ⟨…⟩ 18 5 ⟨…⟩ 19 6 ⟨…⟩ 2 Media Moda Mediana Rango 8 . Complete las siguientes igualdades ⟨…⟩ a ) 7",
+   "app": "( ⟨…⟩ / ⟨…⟩ : ⟨…⟩ : ⟨…⟩ ; 17 : 3 ; 18 : 5 ; 19 : 6 ; ⟨…⟩ : ⟨…⟩ ; ⟨…⟩ : ⟨…⟩ ; ⟨…⟩ : ⟨…⟩ ; ⟨…⟩ 2 .",
+   "nota": "Tabla de dos bloques en línea; cabecera de la tabla de respuesta omitida",
+   "ops": [
+    [
+     "delete",
+     "(",
+     ""
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "insert",
+     "",
+     "TEMPERATURA ( º C"
+    ],
+    [
+     "replace",
+     ":",
+     "FRECUENCIA"
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "delete",
+     "; 17 : 3 ; 18 : 5 ; 19 : 6 ;",
+     ""
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "replace",
+     ";",
+     "17 3"
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "replace",
+     ";",
+     "18 5"
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "replace",
+     ";",
+     "19 6"
+    ],
+    [
+     "insert",
+     "",
+     "2 Media Moda Mediana Rango 8 . Complete las siguientes igualdades"
+    ],
+    [
+     "replace",
+     "2 .",
+     "a ) 7"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-019",
+   "examen": "2022_ordinaria",
+   "pregunta": "M8",
+   "tipo": "tipografía equivalente",
+   "oficial": "103 ⟨…⟩ 106 ⟨…⟩ 107 ⟨…⟩ 105",
+   "app": "10³ ⟨…⟩ 10⁶ ⟨…⟩ 10⁷ ⟨…⟩ 10⁵",
+   "nota": "Superíndices que la capa de texto pierde (10³, 2², cm³)",
+   "ops": [
+    [
+     "replace",
+     "10³",
+     "103"
+    ],
+    [
+     "replace",
+     "10⁶",
+     "106"
+    ],
+    [
+     "replace",
+     "10⁷",
+     "107"
+    ],
+    [
+     "replace",
+     "10⁵",
+     "105"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-020",
+   "examen": "2022_ordinaria",
+   "pregunta": "M9",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": ") ⟨…⟩ )",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     ")",
+     ""
+    ],
+    [
+     "delete",
+     ")",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-021",
+   "examen": "2022_ordinaria",
+   "pregunta": "M10",
+   "tipo": "figura",
+   "oficial": "—",
+   "app": "[Figura: tres ortoedros apilados. Superior: c = 0,1 dm, b = 2 cm, a = 80 mm. Central: d = 0,3 dm, e = 2,5 cm, f = 0,09 m. Inferior: g = 0,0012 hm, i =…",
+   "nota": "Figura descrita entre corchetes",
+   "ops": [
+    [
+     "figura",
+     "[Figura: tres ortoedros apilados. Superior: c = 0,1 dm, b = 2 cm, a = 80 mm. Central: d = 0,3 dm, e = 2,5 cm, f = 0,09 m. Inferior: g = 0,0012 hm, i = 11 cm, h = 30 mm.]",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-022",
+   "examen": "2022_ordinaria",
+   "pregunta": "M10",
+   "tipo": "tipografía equivalente",
+   "oficial": "cm3",
+   "app": "cm³",
+   "nota": "Superíndices que la capa de texto pierde (10³, 2², cm³)",
+   "ops": [
+    [
+     "replace",
+     "cm³",
+     "cm3"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-023",
+   "examen": "2024_ordinaria",
+   "pregunta": "L6",
+   "tipo": "forma",
+   "oficial": "Término Sinónimo Antónimo",
+   "app": ", ⟨…⟩ , ⟨…⟩ , ⟨…⟩ , ⟨…⟩ , ⟨…⟩ , ⟨…⟩ , ⟨…⟩ , ⟨…⟩ , ⟨…⟩ ,",
+   "nota": "Cabecera de la tabla de respuesta omitida; la columna, en una línea con comas",
+   "ops": [
+    [
+     "insert",
+     "",
+     "Término Sinónimo Antónimo"
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-024",
+   "examen": "2024_ordinaria",
+   "pregunta": "L8",
+   "tipo": "forma",
+   "oficial": "Definición Indicación Palabra",
+   "app": "—",
+   "nota": "Cabecera de la tabla de respuesta omitida",
+   "ops": [
+    [
+     "insert",
+     "",
+     "Definición Indicación Palabra"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-025",
+   "examen": "2024_ordinaria",
+   "pregunta": "L9",
+   "tipo": "forma",
+   "oficial": "Palabra Derivadas",
+   "app": ", ⟨…⟩ , ⟨…⟩ ,",
+   "nota": "Cabecera de la tabla de respuesta omitida; la columna, en una línea con comas",
+   "ops": [
+    [
+     "insert",
+     "",
+     "Palabra Derivadas"
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ],
+    [
+     "delete",
+     ",",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-026",
+   "examen": "2024_ordinaria",
+   "pregunta": "M1",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "/ ⟨…⟩ /",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-027",
+   "examen": "2024_ordinaria",
+   "pregunta": "M1",
+   "tipo": "tipografía equivalente",
+   "oficial": "22 ⟨…⟩ 42",
+   "app": "2² ⟨…⟩ 4²",
+   "nota": "Superíndices que la capa de texto pierde (10³, 2², cm³)",
+   "ops": [
+    [
+     "replace",
+     "2²",
+     "22"
+    ],
+    [
+     "replace",
+     "4²",
+     "42"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-028",
+   "examen": "2024_ordinaria",
+   "pregunta": "M2",
+   "tipo": "figura",
+   "oficial": "Descomponga de forma polinómica las siguientes cantidades ⟨…⟩ a ⟨…⟩ 90 . 670 . 304",
+   "app": "[ 3 / 5 + 1 / 4 × 2 / 3 ] ⟨…⟩ [ ( 1 + 1 / 5 ⟨…⟩ × 16 / 4 ]",
+   "nota": "Operación combinada en imagen, transcrita (imagen de la pág. 9)",
+   "ops": [
+    [
+     "replace",
+     "[ 3 / 5 + 1 / 4 × 2 / 3 ]",
+     "Descomponga de forma polinómica las siguientes cantidades"
+    ],
+    [
+     "replace",
+     "[ ( 1 + 1 / 5",
+     "a"
+    ],
+    [
+     "replace",
+     "× 16 / 4 ]",
+     "90 . 670 . 304"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-029",
+   "examen": "2024_ordinaria",
+   "pregunta": "M7",
+   "tipo": "forma",
+   "oficial": "b )",
+   "app": "[Figura: recipiente A, prisma de base cuadrada de 130 mm de lado y 22 cm de altura; recipiente B, prisma de base pentagonal de 12,5 cm de lado, 85,7 m…",
+   "nota": "Letras a) y b) en una columna aparte en el PDF",
+   "ops": [
+    [
+     "figura",
+     "[Figura: recipiente A, prisma de base cuadrada de 130 mm de lado y 22 cm de altura; recipiente B, prisma de base pentagonal de 12,5 cm de lado, 85,7 mm de apotema y 120 mm de altura.]",
+     ""
+    ],
+    [
+     "insert",
+     "",
+     "b )"
+    ],
+    [
+     "delete",
+     "b )",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-030",
+   "examen": "2024_ordinaria",
+   "pregunta": "M8",
+   "tipo": "forma",
+   "oficial": "Punto Cuadrante",
+   "app": "—",
+   "nota": "Cabecera de la tabla de respuesta omitida",
+   "ops": [
+    [
+     "insert",
+     "",
+     "Punto Cuadrante"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-031",
+   "examen": "2024_ordinaria",
+   "pregunta": "M9",
+   "tipo": "forma",
+   "oficial": ") b",
+   "app": "b )",
+   "nota": "Letras a) y b) en una columna aparte en el PDF",
+   "ops": [
+    [
+     "insert",
+     "",
+     ") b"
+    ],
+    [
+     "delete",
+     "b )",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-032",
+   "examen": "2026_aplazada",
+   "pregunta": "L4",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "/ ⟨…⟩ / ⟨…⟩ / ⟨…⟩ /",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-033",
+   "examen": "2026_aplazada",
+   "pregunta": "L7",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "/ ⟨…⟩ /",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-034",
+   "examen": "2026_aplazada",
+   "pregunta": "L8",
+   "tipo": "forma",
+   "oficial": "Definición",
+   "app": "/ ⟨…⟩ : ⟨…⟩ ( ⟨…⟩ ) · ⟨…⟩ · ⟨…⟩ · ⟨…⟩ · ⟨…⟩ · ⟨…⟩ · ⟨…⟩ · ⟨…⟩ · ⟨…⟩ ·",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "insert",
+     "",
+     "Definición"
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "delete",
+     "(",
+     ""
+    ],
+    [
+     "delete",
+     ") ·",
+     ""
+    ],
+    [
+     "delete",
+     "·",
+     ""
+    ],
+    [
+     "delete",
+     "·",
+     ""
+    ],
+    [
+     "delete",
+     "·",
+     ""
+    ],
+    [
+     "delete",
+     "·",
+     ""
+    ],
+    [
+     "delete",
+     "·",
+     ""
+    ],
+    [
+     "delete",
+     "·",
+     ""
+    ],
+    [
+     "delete",
+     "·",
+     ""
+    ],
+    [
+     "delete",
+     "·",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-035",
+   "examen": "2026_aplazada",
+   "pregunta": "L9",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "/ ⟨…⟩ /",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-036",
+   "examen": "2026_aplazada",
+   "pregunta": "M6",
+   "tipo": "forma",
+   "oficial": "7 ⟨…⟩ Un depósito con forma de prisma rectangular mide 2 ,",
+   "app": "( ⟨…⟩ | ⟨…⟩ : ⟨…⟩ | ; ⟨…⟩ | ; ⟨…⟩ | ; ⟨…⟩ | ⟨…⟩ )",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "(",
+     ""
+    ],
+    [
+     "delete",
+     "|",
+     ""
+    ],
+    [
+     "delete",
+     ":",
+     ""
+    ],
+    [
+     "delete",
+     "| ;",
+     ""
+    ],
+    [
+     "delete",
+     "| ;",
+     ""
+    ],
+    [
+     "delete",
+     "| ;",
+     ""
+    ],
+    [
+     "replace",
+     "|",
+     "7"
+    ],
+    [
+     "replace",
+     ")",
+     "Un depósito con forma de prisma rectangular mide 2 ,"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-037",
+   "examen": "2026_ordinaria",
+   "pregunta": "L4",
+   "tipo": "forma",
+   "oficial": "Palabra Prefijo",
+   "app": "Palabra / Prefijo /",
+   "nota": "Tabla; el OCR desordena la cabecera (imagen de la pág. 5)",
+   "ops": [
+    [
+     "delete",
+     "Palabra / Prefijo /",
+     ""
+    ],
+    [
+     "insert",
+     "",
+     "Palabra Prefijo"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-038",
+   "examen": "2026_ordinaria",
+   "pregunta": "L7",
+   "tipo": "forma",
+   "oficial": "Explicación",
+   "app": "/ ⟨…⟩ / Explicación",
+   "nota": "Tabla; el OCR desordena la cabecera (imagen de la pág. 7)",
+   "ops": [
+    [
+     "insert",
+     "",
+     "Explicación"
+    ],
+    [
+     "delete",
+     "/",
+     ""
+    ],
+    [
+     "delete",
+     "/ Explicación",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-039",
+   "examen": "2026_ordinaria",
+   "pregunta": "L8",
+   "tipo": "forma",
+   "oficial": "—",
+   "app": "/",
+   "nota": "Separadores de la tabla o de la lista copiada en línea",
+   "ops": [
+    [
+     "delete",
+     "/",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-040",
+   "examen": "2026_ordinaria",
+   "pregunta": "L9",
+   "tipo": "forma",
+   "oficial": "Definición ⟨…⟩ Término ⟨…⟩ 5 . Narrador ⟨…⟩ 6 . Oración ⟨…⟩ 7 . Pronombre ⟨…⟩ 8 . Sustantivo ⟨…⟩ G 10 ⟨…⟩ Analice sintácticamente la siguiente oración…",
+   "app": "/ ⟨…⟩ : ⟨…⟩ · ⟨…⟩ · ⟨…⟩ · ⟨…⟩ · 5 ⟨…⟩ Narrador · 6 . Oración · 7 . Pronombre · 8 . Sustantivo ( G )",
+   "nota": "Tabla a dos bloques; el OCR desordena las celdas (imagen de la pág. 9)",
+   "ops": [
+    [
+     "insert",
+     "",
+     "Definición"
+    ],
+    [
+     "replace",
+     "/",
+     "Término"
+    ],
+    [
+     "replace",
+     ":",
+     "5 . Narrador"
+    ],
+    [
+     "replace",
+     "·",
+     "6 . Oración"
+    ],
+    [
+     "replace",
+     "·",
+     "7 . Pronombre"
+    ],
+    [
+     "replace",
+     "·",
+     "8 . Sustantivo"
+    ],
+    [
+     "replace",
+     "· 5",
+     "G 10"
+    ],
+    [
+     "replace",
+     "Narrador · 6 . Oración · 7 . Pronombre · 8 . Sustantivo ( G )",
+     "Analice sintácticamente la siguiente oración : Los"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-041",
+   "examen": "2026_ordinaria",
+   "pregunta": "M4",
+   "tipo": "forma",
+   "oficial": "Resultado m dm cm hm ⟨…⟩ 3 2 4 ⟨…⟩ 6 7 5 8 6 5 . La siguiente tabla representa los tiros libres encestados por un jugador de baloncesto en cinco parti…",
+   "app": "( ⟨…⟩ | hm | ⟨…⟩ | m | dm | cm | Resultado : 3 km , 2 hm → ⟨…⟩ ; ⟨…⟩ dam ⟨…⟩ 4 m ; 7 hm , 6 cm ; 8 m , 5 dm ; 6 km . )",
+   "nota": "Tabla en línea; el OCR desordena las celdas (imagen de la pág. 12)",
+   "ops": [
+    [
+     "replace",
+     "(",
+     "Resultado m dm cm hm"
+    ],
+    [
+     "delete",
+     "| hm |",
+     ""
+    ],
+    [
+     "delete",
+     "| m | dm | cm | Resultado : 3 km , 2 hm →",
+     ""
+    ],
+    [
+     "replace",
+     ";",
+     "3 2 4"
+    ],
+    [
+     "replace",
+     "dam",
+     "6 7 5 8 6 5 . La siguiente tabla representa los tiros libres encestados por un jugador de baloncesto en cinco partidos . Calcule la probabilidad estimada de que"
+    ],
+    [
+     "replace",
+     "4 m ; 7 hm , 6 cm ; 8 m , 5 dm ; 6 km . )",
+     "en su"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-042",
+   "examen": "2026_ordinaria",
+   "pregunta": "M5",
+   "tipo": "forma",
+   "oficial": "° 3 . ° ⟨…⟩ ° 5 ⟨…⟩ ° ⟨…⟩ ° Partidos ⟨…⟩ 12 10 14 16 8 ⟨…⟩ 5 7 12 10 9 ⟨…⟩ Probabilidad ⟨…⟩ 6 ⟨…⟩ Una asociación vende 240 entradas para una actividad…",
+   "app": "( Partidos : ⟨…⟩ º , ⟨…⟩ º , 3 ⟨…⟩ º , ⟨…⟩ º , 5 . º . ⟨…⟩ : 12 , 10 , 8 , 14 , 16 . ⟨…⟩ 9 , 7 , 5 , 10 , 12 ⟨…⟩ )",
+   "nota": "Tabla en línea; el OCR desordena las celdas (imagen de la pág. 13)",
+   "ops": [
+    [
+     "delete",
+     "( Partidos :",
+     ""
+    ],
+    [
+     "replace",
+     "º ,",
+     "° 3 . °"
+    ],
+    [
+     "replace",
+     "º , 3",
+     "° 5"
+    ],
+    [
+     "replace",
+     "º ,",
+     "°"
+    ],
+    [
+     "replace",
+     "º , 5 . º .",
+     "° Partidos"
+    ],
+    [
+     "insert",
+     "",
+     "12 10 14 16 8"
+    ],
+    [
+     "delete",
+     ": 12 , 10 , 8 , 14 , 16 .",
+     ""
+    ],
+    [
+     "insert",
+     "",
+     "5 7 12 10 9"
+    ],
+    [
+     "insert",
+     "",
+     "Probabilidad"
+    ],
+    [
+     "replace",
+     "9 , 7 , 5 , 10 , 12",
+     "6"
+    ],
+    [
+     "replace",
+     ")",
+     "Una asociación vende 240 entradas para una actividad solidaria . El 35 % de lo recaudado"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-043",
+   "examen": "2026_ordinaria",
+   "pregunta": "M7",
+   "tipo": "figura",
+   "oficial": "—",
+   "app": "[Figura: zona en forma de L de 10 m de ancho total; parte izquierda de 8 m de alto; a la derecha, un rectángulo de 4 m de ancho y 3 m de alto; dentro …",
+   "nota": "Figura descrita entre corchetes",
+   "ops": [
+    [
+     "figura",
+     "[Figura: zona en forma de L de 10 m de ancho total; parte izquierda de 8 m de alto; a la derecha, un rectángulo de 4 m de ancho y 3 m de alto; dentro de la parte izquierda, un círculo sombreado de r = 2 m.]",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "DIF-044",
+   "examen": "2026_ordinaria",
+   "pregunta": "M8",
+   "tipo": "forma",
+   "oficial": "2 5 10 9 ⟨…⟩ 246 315 540 913 720 ⟨…⟩ . En una encuesta sobre actividades extraescolares ⟨…⟩ complete la tabla de frecuencias",
+   "app": "( ⟨…⟩ : 2 | 3 | 5 | ⟨…⟩ | 10 ; 246 ⟨…⟩ 315 , 540 , 913 , 720 . )",
+   "nota": "Tabla en línea; el OCR pierde la columna «3» y desordena (imagen de la pág. 15)",
+   "ops": [
+    [
+     "delete",
+     "(",
+     ""
+    ],
+    [
+     "insert",
+     "",
+     "2 5 10 9"
+    ],
+    [
+     "replace",
+     ": 2 | 3 | 5 |",
+     "246 315 540 913 720"
+    ],
+    [
+     "replace",
+     "| 10 ; 246",
+     ". En una encuesta sobre actividades extraescolares"
+    ],
+    [
+     "replace",
+     "315 , 540 , 913 , 720 . )",
+     "complete la tabla de frecuencias"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-045",
+   "examen": "2026_ordinaria",
+   "pregunta": "M9",
+   "tipo": "forma",
+   "oficial": "Frecuencia relativa ⟨…⟩ Ajedrez 5 ⟨…⟩ Baloncesto ⟨…⟩ 10 ⟨…⟩ Calcule cuánto miden en la realidad las siguientes medidas tomadas en un plano",
+   "app": "( ⟨…⟩ | ⟨…⟩ | Frecuencia relativa : Ajedrez 5 | ⟨…⟩ ; ⟨…⟩ | ; Baloncesto | ⟨…⟩ ; ⟨…⟩ | ; ⟨…⟩ | ⟨…⟩ )",
+   "nota": "Tabla en línea; el OCR desordena las celdas (imagen de la pág. 15)",
+   "ops": [
+    [
+     "delete",
+     "(",
+     ""
+    ],
+    [
+     "replace",
+     "|",
+     "Frecuencia relativa"
+    ],
+    [
+     "delete",
+     "| Frecuencia relativa : Ajedrez 5 |",
+     ""
+    ],
+    [
+     "replace",
+     ";",
+     "Ajedrez 5"
+    ],
+    [
+     "delete",
+     "| ; Baloncesto |",
+     ""
+    ],
+    [
+     "replace",
+     ";",
+     "Baloncesto"
+    ],
+    [
+     "delete",
+     "| ;",
+     ""
+    ],
+    [
+     "delete",
+     "|",
+     ""
+    ],
+    [
+     "insert",
+     "",
+     "10"
+    ],
+    [
+     "replace",
+     ")",
+     "Calcule cuánto miden en la realidad las siguientes medidas tomadas en un plano"
+    ]
+   ]
+  },
+  {
+   "id": "DIF-046",
+   "examen": "2026_ordinaria",
+   "pregunta": "M10",
+   "tipo": "forma",
+   "oficial": "Medida real Escala utilizada ⟨…⟩ 1 ⟨…⟩ 200 ⟨…⟩ 8 ⟨…⟩ 4 , 2 cm",
+   "app": "( ⟨…⟩ | Escala utilizada ⟨…⟩ | 1 : 200 ; 8 cm | ⟨…⟩ ; 4 , 2 ⟨…⟩ | ⟨…⟩ ; ⟨…⟩ | ⟨…⟩ . )",
+   "nota": "Tabla en línea; columna de respuesta omitida (imagen de la pág. 16)",
+   "ops": [
+    [
+     "replace",
+     "(",
+     "Medida real Escala utilizada"
+    ],
+    [
+     "replace",
+     "| Escala utilizada",
+     "1"
+    ],
+    [
+     "insert",
+     "",
+     "200"
+    ],
+    [
+     "delete",
+     "| 1 : 200 ; 8 cm |",
+     ""
+    ],
+    [
+     "replace",
+     "; 4 , 2",
+     "8"
+    ],
+    [
+     "delete",
+     "|",
+     ""
+    ],
+    [
+     "replace",
+     ";",
+     "4 , 2 cm"
+    ],
+    [
+     "delete",
+     "|",
+     ""
+    ],
+    [
+     "delete",
+     ". )",
+     ""
+    ]
+   ]
+  }
+ ]
+}

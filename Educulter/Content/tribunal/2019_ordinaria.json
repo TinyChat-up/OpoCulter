@@ -386,7 +386,7 @@
       "numero": 17,
       "numeroEnArea": 7,
       "area": "MAT",
-      "enunciado": "En las elecciones para delegado de una clase, los candidatos obtienen los siguientes votos:\nJuan: 5 votos • María: 15 votos • Luisa: 3 votos • Roberto: 2 votos\nRellene esta tabla con la frecuencia absoluta, la frecuencia relativa y el porcentaje.\n(Tabla: Candidatos | Frecuencia absoluta | Frecuencia relativa | %)",
+      "enunciado": "En las elecciones para delegado de una clase, los candidatos obtienen los siguientes votos:\nJuan: 5 votos • María: 15 votos • Luisa: 3 votos • Roberto: 2 votos\nRellene esta tabla con la frecuencia absoluta, la frecuencia relativa y el porcentaje.\n(Candidatos | Frecuencia absoluta | Frecuencia relativa | %)",
       "competencias": [
         "MAT.EST.FRECUENCIAS"
       ],

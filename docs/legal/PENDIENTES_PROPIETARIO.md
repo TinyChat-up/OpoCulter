@@ -84,6 +84,7 @@ Con la app creada (paso 4) y el acuerdo de pago activo (paso 2):
    1. **RGPD** (Europa): crea un mensaje para la app, en español, y publícalo.
    2. **Mensaje explicativo de IDFA** (iOS): créalo y publícalo. Sale justo antes del permiso de seguimiento de Apple. El texto del permiso ya está en la app: «Solo lo usamos para que los anuncios de la versión gratuita te resulten más útiles. Si dices que no, la app funciona exactamente igual.»
 7. En **Configuración de la app** > **app-ads.txt**, AdMob te pedirá una web. Apúntalo como pendiente para la fase 08 (va junto con la política de privacidad).
+8. **Clasificación máxima de los anuncios: G (todos los públicos).** En **Bloqueo de contenido** (Blocking controls) > **Clasificación del contenido** (Content rating) > **Clasificación máxima del contenido de los anuncios** (Maximum ad content rating), marca **G** y guarda. No dejes PG ni superior: la app se clasifica 4+ en Apple y los anuncios no pueden pasar de ahí (D-183, CLASIFICACION_EDAD.md).
 
 ## 6. Dónde se pegan los identificadores reales
 

@@ -1052,3 +1052,25 @@ La tabla es un tipo puro, `TablaAcceso`, con `FuncionApp`. En la versión gratui
 - **Sin conexión:**
   - El aprendizaje no usa la red: no hay `URLSession` y todo el contenido va en la app.
   - Si el App Store no da los productos, `SubscriptionStoreView` enseñaba un error técnico («SKInternalErrorDomain 12») y ocultaba la cabecera. Ahora la pantalla Premium muestra su propio aviso, «Ahora no se puede conectar con el App Store», con «Reintentar», Restaurar y los enlaces. `Fase07UITests/testPremiumSinConexion` simula el error de red con `SKTestSession`.
+
+### D-181 · 2026-12-01 · Encargo SINMAC · Vigente
+**Revisor de preguntas y regla de bloqueo.**
+- **Herramienta:** `tools/revisor/` (Python 3, solo biblioteca estándar). Diagnostica; no cambia contenido. Un comando: `python3 tools/revisor/revisar.py --exportar`.
+- **Volcado con el motor real en Linux:** el núcleo de contenido (`Educulter/Core`, los 75 archivos que solo usan Foundation) compila con Swift 6.0.3 para Linux. `tools/revisor/exportar.sh` lo compila con `tools/revisor/swift/main.swift` y escribe 200 semillas × 6 niveles de las 152 plantillas, los 135 ítems estáticos, 108 sesiones diarias simuladas con `ConstructorSesion` y el tamaño de los bancos fijos. Volcado determinista; no se sube (`.gitignore`).
+- **Único ajuste para Linux:** en la copia de compilación (no en la app) se da tipo explícito a un diccionario literal de `GeneradoresGramatica.swift` que el comprobador de tipos de Swift 6.0 en Linux no resuelve a tiempo.
+- **Criterios A–F y umbrales:** `tools/revisor/umbrales.json`. Los de la dirección se aplican tal cual; donde el encargo no da cifra, umbrales técnicos marcados con su origen (rojo de la misma respuesta > 40 %; límite 1,5/k en conjuntos cerrados; posición: máx(40 %, 1/k + 15 %); tolerancia del 3 % y subida mínima del 5 % en la dificultad; tiempo: 200 palabras por minuto + 8 s por paso + 2 s por pieza + 4 s).
+- **Bancos fijos** (`fraseHueco`, `tildeContexto`, `literatura`, `glosario`, `recursos`, `formacion`, `evidenciaResumen`, `editor`, `lema`, `palabrasVariables`, `formasNoPersonales`): variedad por cobertura del banco y dificultad por la complejidad del generador (D-063, D-140).
+- **Regla de bloqueo:** una plantilla en rojo no puede estar aprobada. `tools/revisor/comprobar.py` falla si una aprobada sale en rojo, si falta alguna en el informe o si el informe es de otras plantillas. Línea para el flujo del Mac antes de cada fusión: `python3 tools/revisor/revisar.py --exportar && python3 tools/revisor/comprobar.py`. **No se añade todavía a CLAUDE.md**: hoy falla (ver el informe) y la dirección decide primero qué se corrige.
+- **Tests del revisor:** `tools/revisor/tests/` (duplicado, casi duplicado, dos correctas, pista que regala la respuesta, correcta siempre en la misma posición, dificultad que baja, comprobador).
+
+### D-182 · 2026-12-01 · Encargo SINMAC · Vigente (dirección)
+**ERR.MAT.EST.CENTRAL.10 y .11 aprobados** (centro de la tabla sin contar las frecuencias; posición en vez del dato). Ya estaban en `errores.json` con su detección y su remedio (`MAT.EST.CENTRAL.G07`, D-171); no cambian los datos.
+
+### D-183 · 2026-12-01 · Encargo SINMAC · Vigente (dirección)
+**Clasificación máxima de los anuncios en AdMob: G** (todos los públicos), no PG, para que encaje con la clasificación 4+ de Apple. Pasos para el propietario en PENDIENTES_PROPIETARIO.md §5 (paso 8) y CLASIFICACION_EDAD.md.
+
+### D-184 · 2026-12-01 · Encargo SINMAC · Vigente (dirección)
+**Enunciados oficiales literales.**
+- **Norma:** los enunciados de los exámenes oficiales son literales al PDF. Solo se admiten cuatro tipos de diferencia: forma, tipografía equivalente, figura y texto protegido. Cualquier otra se corrige en los datos; si dejarlo literal rompiera un ítem de juego, la pregunta se marcaría «solo consulta» (ninguna lo necesita: los exámenes solo se usan en el Modo Tribunal).
+- **Comprobador:** `tools/legal/comprobar_oficiales.py` compara por palabras y signos con `docs/examenes/texto/*.txt` (sin tocar) y falla si aparece una diferencia que no está en `tools/legal/diferencias.json` con un tipo admitido. Tabla legible: `docs/legal/DIFERENCIAS_OFICIALES.md`.
+- **Resultado:** 46 diferencias admitidas en 44 preguntas (35 de forma, 5 de figura, 3 de texto protegido y 3 de tipografía). **7 corregidas** en los datos (2019 O M7, 2022 O M7, 2026 A L8 y 2026 O L9, M4, M5 y M8: palabras añadidas «Tabla», «Filas», «Números», «Términos», una cabecera reescrita y un resumen «1.º a 5.º»), también en `scripts/tribunal/construir.py`. 4 erratas del OCR de la referencia (2026 O: «pronomore», «numero», «T» por π y «SI» por «SÍ») se corrigen antes de comparar, verificadas en la imagen de la página del PDF. Ninguna queda por verificar en el Mac.

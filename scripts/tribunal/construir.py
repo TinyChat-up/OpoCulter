@@ -304,7 +304,7 @@ EXAMENES.append({
          r_lista("Calcula", 3)),
         ("En las elecciones para delegado de una clase, los candidatos obtienen los siguientes votos:\nJuan: 5 votos • María: 15 votos • Luisa: 3 votos • "
          "Roberto: 2 votos\nRellene esta tabla con la frecuencia absoluta, la frecuencia relativa y el porcentaje.\n"
-         "(Tabla: Candidatos | Frecuencia absoluta | Frecuencia relativa | %)", rub("Completa correctamente toda la tabla.", "Comete un error en la tabla.",
+         "(Candidatos | Frecuencia absoluta | Frecuencia relativa | %)", rub("Completa correctamente toda la tabla.", "Comete un error en la tabla.",
                                                                                   "Comete más de un error.")),
         ("Un colegio dispone de varios espacios para diseñar su patio. Necesita hacer pistas para dos zonas rectangulares de 3 decámetros por 10 metros y "
          "de 0,5 hectómetros por 30 metros. También dispone de una zona circular de 1000 centímetros de radio, donde se planea colocar una canasta de "
@@ -463,7 +463,7 @@ EXAMENES.append({
         ("En una librería tienen a la venta 1250 libros. El 22% son novelas, el 20% son libros de poesía, el 10% son libros de historia, el 22% son libros "
          "de ciencias y el 26% son enciclopedias. Calcule cuántos libros de cada tipo hay en la librería.", r_lista("Calcula", 5)),
         ("Una estación meteorológica registra la temperatura ambiente todos los días a la misma hora. Observe los datos y calcule la temperatura media y "
-         "la moda, mediana y rango de las temperaturas registradas en abril.\nTEMPERATURAS REGISTRADAS EN ABRIL (temperatura en °C: frecuencia): 16: 3; "
+         "la moda, mediana y rango de las temperaturas registradas en abril.\nTEMPERATURAS REGISTRADAS EN ABRIL (TEMPERATURA (º C) / FRECUENCIA): 16: 3; "
          "17: 3; 18: 5; 19: 6; 20,5: 4; 21: 4; 22: 3; 23,5: 2.", r_lista("Calcula", 4)),
         ("Complete las siguientes igualdades:\na) 7 × 10³ = ___   c) 29 × 10^___ = 290.000   e) ___ × 10⁶ = 53.000.000\n"
          "b) 34 × 10⁷ = ___   d) 3 × 10^___ = 3.000.000   f) ___ × 10⁵ = 57.200.000", r_lista("Completa", 6)),
@@ -634,7 +634,7 @@ EXAMENES.append({
          "C. Parte variable de la oración que puede expresar tiempo, modo, número y persona.\nD. Palabra que sustituye al nombre para evitar su repetición.\n"
          "E. Recurso literario que exagera de forma intencionada la realidad.\nF. Persona que cuenta lo que ocurre en una narración.\n"
          "G. Palabra que nombra seres, objetos, lugares, ideas o sentimientos.\nH. Conjunto formado por sujeto y predicado.\n"
-         "Términos: 1. Adjetivo · 2. Sujeto · 3. Verbo · 4. Hipérbole · 5. Narrador · 6. Oración · 7. Pronombre · 8. Sustantivo (G)",
+         "Término / Definición: 1. Adjetivo · 2. Sujeto · 3. Verbo · 4. Hipérbole · 5. Narrador · 6. Oración · 7. Pronombre · 8. Sustantivo (G)",
          "1 A (adjetivo); 2 B (sujeto); 3 C (verbo); 4 E (hipérbole); 5 F (narrador); 6 H (oración); 7 D (pronombre); 8 G (sustantivo, dado como ejemplo)."),
         ("Analice sintácticamente la siguiente oración: Los viajeros encontraron refugio en la venta.",
          "Oración simple, enunciativa afirmativa, predicativa, transitiva y activa. Sujeto: «Los viajeros» (SN: Det «Los» + N «viajeros»). Predicado verbal: "
@@ -649,17 +649,17 @@ EXAMENES.append({
         "fracción de libros de historia.",
         "Complete la siguiente tabla según el ejemplo.\nEn cada fila, convierta a metros las cantidades que aparecen en las distintas columnas y escriba en "
         "la última columna el resultado total.\nRecuerde: cada número vale según la unidad de la columna en la que está escrito. Después hay que pasarlo a "
-        "metros y sumar.\nEjemplo: 3 km + 2 hm = 3200 m.\n(Tabla con columnas km | hm | dam | m | dm | cm | Resultado. Filas: 3 km, 2 hm → 3200 m; "
+        "metros y sumar.\nEjemplo: 3 km + 2 hm = 3200 m.\n(km | hm | dam | m | dm | cm | Resultado: 3 km, 2 hm → 3200 m; "
         "5 dam, 4 m; 7 hm, 6 cm; 8 m, 5 dm; 6 km.)",
         "La siguiente tabla representa los tiros libres encestados por un jugador de baloncesto en cinco partidos. Calcule la probabilidad estimada de que, "
-        "en su próximo lanzamiento, enceste un tiro libre. No es necesario hallar el porcentaje, puede responder con una fracción.\n(Partidos 1.º a 5.º. "
+        "en su próximo lanzamiento, enceste un tiro libre. No es necesario hallar el porcentaje, puede responder con una fracción.\n(Partidos: 1.º, 2.º, 3.º, 4.º, 5.º. "
         "Tiros libres lanzados: 12, 10, 8, 14, 16. Tiros libres encestados: 9, 7, 5, 10, 12.)",
         "Una asociación vende 240 entradas para una actividad solidaria. El 35 % de lo recaudado se destina a material escolar. Si se han obtenido 1.920 "
         "euros, calcule cuánto dinero se dedica a material escolar.",
         "En esta zona ajardinada se plantarán margaritas en la parte sombreada y césped en el resto. Calcule el área exacta de la superficie destinada al "
         "césped. Tómese π = 3,14.\n[Figura: zona en forma de L de 10 m de ancho total; parte izquierda de 8 m de alto; a la derecha, un rectángulo de 4 m "
         "de ancho y 3 m de alto; dentro de la parte izquierda, un círculo sombreado de r = 2 m.]",
-        "Escriba SÍ/NO en las celdas correspondientes según los divisores de cada número.\n(Divisible entre 2 | 3 | 5 | 9 | 10. Números: 246, 315, 540, "
+        "Escriba SÍ/NO en las celdas correspondientes según los divisores de cada número.\n(Divisible entre: 2 | 3 | 5 | 9 | 10; 246, 315, 540, "
         "913, 720.)",
         "En una encuesta sobre actividades extraescolares, complete la tabla de frecuencias.\n(Actividad | Frecuencia absoluta | Frecuencia relativa: "
         "Ajedrez 5 | 0,25; Teatro 4 | __; Baloncesto __ | 0,30; Música 5 | __; Total 20 | 1.)",
@@ -726,7 +726,7 @@ EXAMENES.append({
          "B. Grupo de palabras que pertenecen a un mismo ámbito de significado.\nC. Palabra que sustituye al nombre.\nD. Figura que atribuye cualidades "
          "humanas a animales, cosas o ideas.\nE. Palabra invariable que modifica al verbo, a un adjetivo o a otro adverbio.\nF. Palabra que sirve de enlace "
          "entre palabras u oraciones.\nG. Exageración expresiva de la realidad.\nH. Conjunto de palabras que comparten el mismo lexema o raíz.\nI. Nombre "
-         "que designa seres u objetos sin individualizarlos.\nJ. Palabra que relaciona unas palabras con otras dentro de la oración.\nTérminos: 1. Sustantivo "
+         "que designa seres u objetos sin individualizarlos.\nJ. Palabra que relaciona unas palabras con otras dentro de la oración.\nTérmino / Definición: 1. Sustantivo "
          "común (I) · 2. Pronombre personal · 3. Adverbio · 4. Preposición · 5. Conjunción · 6. Familia léxica · 7. Campo semántico · 8. Personificación · "
          "9. Anáfora · 10. Hipérbole",
          "1 I (dado como ejemplo); 2 C; 3 E; 4 J; 5 F; 6 H; 7 B; 8 D; 9 A; 10 G."),
