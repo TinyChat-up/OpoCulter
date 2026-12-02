@@ -1,87 +1,98 @@
-import StoreKit
 import SwiftUI
 
-/// Pantalla Premium (fase 06 §1.4): `SubscriptionStoreView` con una cabecera propia en la identidad
-/// v5. Lo que incluye en 3 líneas; precio y periodo de StoreKit (a través del servicio de acceso);
-/// la prueba de 7 días y qué pasa después; Restaurar compras, Términos de uso y Política de
-/// privacidad, en un pie debajo de la tienda, siempre visible. Sin cuentas atrás ni planes preseleccionados (cada plan es su
-/// propio botón). Solo se abre a petición del usuario: Ajustes > Premium o «Ver Premium».
+/// Compra única de Tribunal completo y uso sin anuncios. Solo se abre a petición del usuario.
 struct PantallaPremium: View {
+    var volverAlTribunal: (() -> Void)? = nil
     @Environment(EntornoApp.self) private var entorno
-    @Environment(\.dismiss) private var cerrar
-    @State private var ofertas: [OfertaPremium]?
+    @State private var carga = Carga.cargando
     @State private var restaurando = false
-    @State private var mensaje: String?
+    @State private var esperandoConfirmacion = false
+    @State private var mensajeCompra: String?
+    @State private var mensajeRestaurar: String?
+
+    private enum Carga {
+        case cargando, oferta(OfertaPremium), sinTienda
+    }
 
     var body: some View {
-        // El pie va debajo de la tienda, no encima (un pie superpuesto tapaba los planes) ni dentro de
-        // la cabecera (sin conexión, la tienda no la muestra y desaparecían Restaurar y los enlaces).
-        VStack(spacing: 0) {
-            // Sin conexión (o si el App Store no da los productos), la tienda de StoreKit muestra un
-            // error técnico («SKInternalErrorDomain 12») y oculta la cabecera: en su lugar, un aviso
-            // claro con «Reintentar» (fase 07 §1.4).
-            if let ofertas, ofertas.isEmpty { sinTienda } else { tienda }
-            pie
-                .padding(.horizontal, Espacio.l)
-                .padding(.bottom, Espacio.s)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Espacio.l) {
+                cabecera
+                if !entorno.acceso.premium { compra }
+                if let mensajeCompra {
+                    Text(mensajeCompra)
+                        .font(.subheadline)
+                        .foregroundStyle(Paleta.textoPrincipal)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("mensajeCompraPremium")
+                }
+                if entorno.acceso.premium, let volverAlTribunal {
+                    BotonPrincipal(titulo: "Volver al Tribunal", icono: "arrow.left", acento: Paleta.matematicas,
+                                   accion: volverAlTribunal)
+                        .accessibilityIdentifier("botonVolverAlTribunal")
+                }
+                pie
+            }
+            .padding(Espacio.l)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Paleta.fondo.ignoresSafeArea())
         .tint(Paleta.matematicas)
         .navigationTitle("Premium")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await cargarOfertas() }
+        .task {
+            if !entorno.acceso.premium { await cargarOferta() }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pantallaPremium")
     }
 
-    private func cargarOfertas() async { ofertas = await entorno.acceso.ofertas() }
-
-    /// Sin productos del App Store: qué incluye Premium, el aviso y «Reintentar».
-    private var sinTienda: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Espacio.l) {
-                cabecera
-                VStack(alignment: .leading, spacing: Espacio.m) {
-                    Label("Ahora no se puede conectar con el App Store", systemImage: "wifi.exclamationmark")
-                        .font(.headline).foregroundStyle(Paleta.textoPrincipal)
-                    Text("Revisa la conexión a internet y vuelve a intentarlo. Todo el aprendizaje diario funciona sin conexión.")
-                        .font(.subheadline).foregroundStyle(Paleta.textoPrincipal).fixedSize(horizontal: false, vertical: true)
-                    BotonPrincipal(titulo: "Reintentar", icono: "arrow.clockwise", acento: Paleta.matematicas) {
-                        ofertas = nil
-                        Task { await cargarOfertas() }
-                    }
-                    .accessibilityIdentifier("botonReintentarTienda")
-                }
-                .padding(Espacio.l)
-                .background(Paleta.superficie, in: RoundedRectangle(cornerRadius: Radio.tarjeta, style: .continuous))
-                .padding(.horizontal, Espacio.l)
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("avisoSinTienda")
-            }
-        }
+    private func cargarOferta() async {
+        carga = .cargando
+        let oferta = await entorno.acceso.oferta()
+        guard !Task.isCancelled else { return }
+        carga = oferta.map(Carga.oferta) ?? .sinTienda
     }
 
-    private var tienda: some View {
-        SubscriptionStoreView(productIDs: ProductosPremium.todos) {
-            cabecera
+    @ViewBuilder private var compra: some View {
+        switch carga {
+        case .cargando:
+            ProgressView("Consultando el precio…")
+                .foregroundStyle(Paleta.textoPrincipal)
+        case .oferta(let oferta):
+            let titulo = esperandoConfirmacion ? "Compra pendiente"
+                : (entorno.acceso.comprando ? "Comprando…" : "Desbloquear por \(oferta.precio)")
+            BotonPrincipal(titulo: titulo,
+                           icono: "lock.open", acento: Paleta.matematicas) {
+                Task { await comprar() }
+            }
+            .disabled(entorno.acceso.comprando || restaurando || esperandoConfirmacion)
+            .accessibilityIdentifier("botonComprarPremium")
+        case .sinTienda:
+            VStack(alignment: .leading, spacing: Espacio.m) {
+                Label("Ahora no se puede conectar con el App Store", systemImage: "wifi.exclamationmark")
+                    .font(.headline).foregroundStyle(Paleta.textoPrincipal)
+                Text("Vuelve a intentarlo más tarde. Puedes seguir practicando sin comprar.")
+                    .font(.subheadline).foregroundStyle(Paleta.textoPrincipal).fixedSize(horizontal: false, vertical: true)
+                BotonPrincipal(titulo: "Reintentar", icono: "arrow.clockwise", acento: Paleta.matematicas) {
+                    Task { await cargarOferta() }
+                }
+                .accessibilityIdentifier("botonReintentarTienda")
+            }
+            .padding(Espacio.l)
+            .background(Paleta.superficie, in: RoundedRectangle(cornerRadius: Radio.tarjeta, style: .continuous))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("avisoSinTienda")
         }
-        .subscriptionStoreControlStyle(.buttons)
-        .subscriptionStoreButtonLabel(.multiline)
-        // Restaurar y los enlaces legales van en el pie propio, debajo de la tienda.
-        .storeButton(.hidden, for: .restorePurchases)
-        .storeButton(.hidden, for: .policies)
-        .storeButton(.hidden, for: .cancellation)
-        .onInAppPurchaseCompletion { _, resultado in
-            if case .success(.success(let verificacion)) = resultado { await entorno.acceso.registrar(verificacion) }
-        }
-        .containerBackground(Paleta.fondo, for: .subscriptionStore)
     }
 
     private var cabecera: some View {
         VStack(alignment: .leading, spacing: Espacio.m) {
             HStack(alignment: .center, spacing: Espacio.m) {
                 MarcaView(tamano: 44)
-                Text("Educulter Premium").font(.exhibicion(.title2)).foregroundStyle(Paleta.textoPrincipal)
+                Text("Educulter Premium")
+                    .font(.exhibicion(.title2))
+                    .foregroundStyle(Paleta.textoPrincipal)
                     .accessibilityAddTraits(.isHeader)
             }
             VStack(alignment: .leading, spacing: Espacio.s) {
@@ -89,8 +100,7 @@ struct PantallaPremium: View {
                     Label { Text(linea).fixedSize(horizontal: false, vertical: true) } icon: {
                         Image(systemName: "checkmark").foregroundStyle(Paleta.matematicas)
                     }
-                    .font(.subheadline)
-                    .foregroundStyle(Paleta.textoPrincipal)
+                    .font(.subheadline).foregroundStyle(Paleta.textoPrincipal)
                 }
             }
             if entorno.acceso.premium {
@@ -99,42 +109,34 @@ struct PantallaPremium: View {
                     .accessibilityIdentifier("textoYaPremium")
             }
             VStack(alignment: .leading, spacing: Espacio.xs) {
-                if let ofertas, !ofertas.isEmpty {
-                    ForEach(ofertas) { o in
-                        Text(o.condiciones).font(.footnote.weight(.semibold)).foregroundStyle(Paleta.textoPrincipal)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(TextosPremium.renovacion).font(.footnote).foregroundStyle(Paleta.textoSecundario)
-                        .fixedSize(horizontal: false, vertical: true)
+                if !entorno.acceso.premium {
+                    Text(TextosPremium.pagoUnico).font(.footnote.weight(.semibold))
+                        .foregroundStyle(Paleta.textoPrincipal).fixedSize(horizontal: false, vertical: true)
                 }
-                Text(TextosPremium.gratis).font(.footnote).foregroundStyle(Paleta.textoSecundario)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(TextosPremium.gratis).font(.footnote)
+                    .foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("condicionesPremium")
         }
-        .padding(.horizontal, Espacio.l)
-        .padding(.top, Espacio.l)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var pie: some View {
         VStack(alignment: .leading, spacing: Espacio.xs) {
-            if let mensaje {
-                Text(mensaje).font(.footnote).foregroundStyle(Paleta.textoPrincipal)
+            if let mensajeRestaurar {
+                Text(mensajeRestaurar).font(.footnote).foregroundStyle(Paleta.textoPrincipal)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("mensajeRestaurar")
             }
             DisposicionFlujo(espacioH: Espacio.l, espacioV: Espacio.xs) {
                 Button { Task { await restaurar() } } label: { enlace(restaurando ? "Restaurando…" : "Restaurar compras") }
-                    .disabled(restaurando)
+                    .disabled(restaurando || entorno.acceso.comprando)
                     .accessibilityIdentifier("botonRestaurarCompras")
                 Link(destination: EnlacesLegales.terminos) { enlace("Términos de uso") }
                     .accessibilityIdentifier("enlaceTerminos")
                 Link(destination: EnlacesLegales.privacidad) { enlace("Política de privacidad") }
                     .accessibilityIdentifier("enlacePrivacidad")
             }
-            // Estilo plano: dentro de la tienda, los botones heredarían el relleno de los planes.
             .buttonStyle(.plain)
             .font(.footnote.weight(.semibold))
             .foregroundStyle(Paleta.textoPrincipal)
@@ -142,7 +144,6 @@ struct PantallaPremium: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Texto del pie con una zona táctil de 44 pt de alto.
     private func enlace(_ texto: String) -> some View {
         Text(texto).underline()
             .fixedSize(horizontal: false, vertical: true)
@@ -150,14 +151,37 @@ struct PantallaPremium: View {
             .contentShape(Rectangle())
     }
 
+    private func comprar() async {
+        mensajeCompra = nil
+        mensajeRestaurar = nil
+        do {
+            switch try await entorno.acceso.comprar() {
+            case .comprada:
+                mensajeCompra = "Tribunal completo desbloqueado. Ya puedes usar Educulter sin anuncios."
+            case .pendiente:
+                esperandoConfirmacion = true
+                mensajeCompra = "La compra está pendiente. Premium se activará cuando el App Store la confirme."
+            case .cancelada:
+                break
+            }
+        } catch FalloCompraPremium.noVerificada {
+            mensajeCompra = "No se ha podido verificar la compra. Si figura en el App Store, prueba «Restaurar compras» antes de volver a pagar."
+        } catch {
+            mensajeCompra = "No se ha podido confirmar la compra. Si figura en el App Store, prueba «Restaurar compras»."
+        }
+    }
+
     private func restaurar() async {
+        guard !restaurando else { return }
         restaurando = true
+        mensajeCompra = nil
+        mensajeRestaurar = nil
         defer { restaurando = false }
         do {
             try await entorno.acceso.restaurar()
-            mensaje = entorno.acceso.premium ? "Compras restauradas: tienes Premium." : "No hay ninguna suscripción activa con esta cuenta."
+            mensajeRestaurar = entorno.acceso.premium ? "Compras restauradas: tienes Premium." : "No se encontró una compra de Premium activa con esta cuenta."
         } catch {
-            mensaje = "No se ha podido conectar con el App Store. Inténtalo más tarde."
+            mensajeRestaurar = "No se ha podido conectar con el App Store. Inténtalo más tarde."
         }
     }
 }
@@ -199,7 +223,10 @@ struct HojaBloqueoPremium: View {
                 .padding(Espacio.l)
             }
             .background(Paleta.fondo.ignoresSafeArea())
-            .navigationDestination(isPresented: $verPremium) { PantallaPremium() }
+            .navigationDestination(isPresented: $verPremium) {
+                PantallaPremium(volverAlTribunal: { cerrar() })
+                    .toolbar(.visible, for: .navigationBar)
+            }
             .toolbar(.hidden, for: .navigationBar)
         }
         // A toda altura y con el papel opaco: a media altura el texto quedaba recortado y el material

@@ -37,14 +37,14 @@ struct PantallaRonda: View {
                         .transition(Movimiento.transicion(reducir: reducir))
                 } else if let r = modelo.resultadoPartida {
                     PantallaFinPartida(resultado: r, servicio: modelo.servicio,
-                                       otraPartida: otraPartidaPermitida ? trasResultado { modelo.otraRonda() } : nil,
-                                       terminar: trasResultado(cerrar))
+                                       otraPartida: trasResultado { modelo.otraRonda() },
+                                       terminar: trasResultado(termina: true, cerrar))
                         .transition(Movimiento.transicion(reducir: reducir))
                 } else if let resumen = modelo.resumen {
                     PantallaResumen(resumen: resumen, nombreCompetencia: modelo.nombreCompetencia,
                                     resultadoModo: textoModo, retoTransferencia: retoParaResumen,
                                     abrirTransferencia: abrirRetoTransferencia,
-                                    otraRonda: trasResultado { modelo.otraRonda() }, terminar: trasResultado(cerrar))
+                                    otraRonda: trasResultado { modelo.otraRonda() }, terminar: trasResultado(termina: true, cerrar))
                         .transition(Movimiento.transicion(reducir: reducir))
                 }
             case .vacia:
@@ -420,16 +420,14 @@ struct PantallaRonda: View {
 
     // MARK: Anuncios y acceso (fase 06)
 
-    /// Al dejar el resultado de una ronda terminada («Otra ronda» o «Terminar»): la política de
-    /// anuncios decide si sale un intersticial antes de seguir. En el Tribunal, nunca.
-    private func trasResultado(_ accion: @escaping () -> Void) -> () -> Void {
-        let momento: MomentoAnuncio = enTribunal ? .tribunal : .continuarTrasRonda
+    /// La corrección y el resumen se leen primero. Salir no muestra anuncios; repetir
+    /// puede mostrar uno solo en una pausa natural, y nunca desde el Tribunal.
+    private func trasResultado(termina: Bool = false, _ accion: @escaping () -> Void) -> () -> Void {
+        let momento: MomentoAnuncio
+        if enTribunal { momento = .tribunal }
+        else if modelo.esDiagnostico { momento = .diagnostico }
+        else { momento = termina ? .terminarTrasRonda : .continuarTrasRonda }
         return { entorno.anuncios.continuar(momento) { accion() } }
-    }
-
-    /// Supervivencia gratis: 1 partida al día (la que acaba de terminar ya cuenta).
-    private var otraPartidaPermitida: Bool {
-        entorno.acceso.acceso(.supervivencia, partidasSupervivenciaHoy: (try? modelo.servicio.partidasSupervivenciaHoy()) ?? 0) == .permitido
     }
 
     // MARK: Teoría previa y vacío

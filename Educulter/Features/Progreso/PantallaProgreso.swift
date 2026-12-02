@@ -415,17 +415,22 @@ struct PantallaAjustes: View {
                         .font(.footnote).foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)
                 }
                 grupo("Premium") {
-                    Text(entorno.acceso.premium ? "Tienes Premium: Tribunal completo, sin anuncios y Supervivencia sin límite."
-                         : "Estás en la versión gratuita: todo el aprendizaje, la muestra del Tribunal y una partida de Supervivencia al día.")
+                    Text(entorno.acceso.premium ? "Tienes Premium: Tribunal completo y sin anuncios."
+                         : "El aprendizaje, Supervivencia y la muestra del Tribunal son gratis. Un solo pago desbloquea el Tribunal completo y quita los anuncios.")
                         .font(.footnote).foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("textoEstadoPremium")
                     NavigationLink { PantallaPremium() } label: { Text("Premium") }
                         .buttonStyle(EstiloBotonSecundario())
                         .accessibilityIdentifier("botonPremium")
-                    Button("Gestionar suscripción") { gestionarSuscripcion = true }
-                        .buttonStyle(EstiloBotonSecundario())
-                        .accessibilityHint("Cambia de plan o cancela la suscripción")
-                        .accessibilityIdentifier("botonGestionarSuscripcion")
+                    // Solo para quien ya tiene un derecho histórico. No se venden suscripciones.
+                    if entorno.acceso.premium,
+                       let producto = entorno.acceso.estado.producto,
+                       ProductosPremium.historicos.contains(producto) {
+                        Button("Gestionar suscripción anterior") { gestionarSuscripcion = true }
+                            .buttonStyle(EstiloBotonSecundario())
+                            .accessibilityHint("Consulta o cancela la suscripción anterior")
+                            .accessibilityIdentifier("botonGestionarSuscripcion")
+                    }
                 }
                 grupo("Privacidad y anuncios") {
                     Text("Qué anuncios ves, cuándo y cómo cambiar tus opciones de privacidad.")

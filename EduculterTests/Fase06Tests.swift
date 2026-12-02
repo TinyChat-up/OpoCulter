@@ -65,40 +65,39 @@ struct PoliticaAnunciosTests {
         #expect(d2 == .mostrar)
     }
 
-    @Test("Uno cada 2 rondas desde el último; el 5.º del día se bloquea")
-    func maximoDiario() {
+    @Test("Dos rondas, diez minutos de separación y como máximo dos anuncios al día")
+    func frecuencia() {
         let ahora = fecha(dia: 4, 10)
-        var r = registro
-        for i in 1...4 {
-            let (r1, d1) = rondas(1, r, ahora)
-            #expect(d1 == .no(.faltanRondas), "ronda impar \(i)")
-            let (r2, d2) = rondas(1, r1, ahora)
-            #expect(d2 == .mostrar, "anuncio \(i)")
-            r = politica.anuncioMostrado(r2, ahora: ahora)
-            #expect(r.rondasDesdeUltimo == 0 && politica.anunciosHoy(r, ahora: ahora) == i)
-        }
-        let (_, d5) = rondas(2, r, ahora)
-        #expect(d5 == .no(.maximoDiario))
-        let (_, d6) = rondas(6, r, fecha(dia: 4, 23, 59))
-        #expect(d6 == .no(.maximoDiario))
+        let (r1, d1) = rondas(1, registro, ahora)
+        #expect(d1 == .no(.faltanRondas))
+        let (r2, d2) = rondas(1, r1, ahora)
+        #expect(d2 == .mostrar)
+        let trasPrimero = politica.anuncioMostrado(r2, ahora: ahora)
+        let (pendiente, pronto) = rondas(2, trasPrimero, ahora.addingTimeInterval(599))
+        #expect(pronto == .no(.intervalo))
+        let masTarde = ahora.addingTimeInterval(600)
+        #expect(politica.decidir(.continuarTrasRonda, registro: pendiente, entorno: todoListo, ahora: masTarde) == .mostrar)
+        let trasSegundo = politica.anuncioMostrado(pendiente, ahora: masTarde)
+        #expect(politica.anunciosHoy(trasSegundo, ahora: masTarde) == 2)
+        #expect(rondas(2, trasSegundo, ahora.addingTimeInterval(3600)).1 == .no(.maximoDiario))
     }
 
-    @Test("El contador diario vuelve a cero a medianoche (día natural del dispositivo)")
+    @Test("Medianoche: se reinicia el límite diario, no la pausa entre anuncios")
     func medianoche() {
-        var r = registro
-        let noche = fecha(dia: 5, 23, 50)
-        for _ in 0..<4 {
-            r = rondas(2, r, noche).0
-            r = politica.anuncioMostrado(r, ahora: noche)
-        }
-        #expect(rondas(2, r, noche).1 == .no(.maximoDiario))
-        let madrugada = fecha(dia: 6, 0, 10)
+        let noche = fecha(dia: 5, 23, 58)
+        let r = politica.anuncioMostrado(registro, ahora: noche)
+        let madrugada = fecha(dia: 6, 0, 0)
         #expect(politica.anunciosHoy(r, ahora: madrugada) == 0)
-        #expect(rondas(2, r, madrugada).1 == .mostrar)
-        // En otra zona horaria, la medianoche es otra: es la del dispositivo.
-        var tokio = Calendar(identifier: .gregorian)
-        tokio.timeZone = TimeZone(identifier: "Asia/Tokyo")!
-        #expect(PoliticaAnuncios(calendario: tokio).anunciosHoy(r, ahora: noche) == 0)
+        #expect(rondas(2, r, madrugada).1 == .no(.intervalo))
+        #expect(rondas(2, r, fecha(dia: 6, 0, 8)).1 == .mostrar)
+    }
+
+    @Test("Los registros sin fecha del último anuncio conservan su historial")
+    func migracionRegistro() throws {
+        let datos = Data(#"{"primeraApertura":20270301,"rondasDesdeUltimo":4,"anunciosDia":1,"dia":20270303}"#.utf8)
+        let anterior = try JSONDecoder().decode(RegistroAnuncios.self, from: datos)
+        #expect(anterior.ultimoAnuncio == nil && anterior.anunciosDia == 1)
+        #expect(rondas(1, anterior, fecha(dia: 2)).1 == .mostrar)
     }
 
     @Test("Premium nunca ve anuncios ni le cuentan las rondas")
@@ -114,7 +113,7 @@ struct PoliticaAnunciosTests {
     func momentos() {
         var r = registro
         r.rondasDesdeUltimo = 5
-        for m in [MomentoAnuncio.tribunal, .aperturaApp, .mitadRonda, .bienvenida, .diagnostico] {
+        for m in [MomentoAnuncio.tribunal, .aperturaApp, .mitadRonda, .bienvenida, .diagnostico, .terminarTrasRonda] {
             #expect(politica.decidir(m, registro: r, entorno: todoListo, ahora: fecha(dia: 3)) == .no(.momento), "\(m)")
         }
         #expect(politica.decidir(.continuarTrasRonda, registro: r, entorno: todoListo, ahora: fecha(dia: 3)) == .mostrar)
@@ -150,16 +149,16 @@ final class ProveedorFalso: ProveedorAnuncios {
     /// Al cargar, ¿llega un anuncio?
     var hayInventario = true
     private(set) var llamadas: [String] = []
-    private var cerrarAnuncio: (@MainActor () -> Void)?
+    private var cerrarAnuncio: (@MainActor (Bool) -> Void)?
 
-    func actualizarConsentimiento(eee: Bool) async { llamadas.append("ump") }
+    func actualizarConsentimiento(eee: Bool) async -> Bool { llamadas.append("ump"); return true }
     func pedirPermisoSeguimiento() async { llamadas.append("att") }
     func iniciar() async { llamadas.append("sdk") }
     func cargar(_ bloque: String) async {
         llamadas.append("cargar")
         cargado = hayInventario
     }
-    func presentar(alCerrar: @escaping @MainActor () -> Void) -> Bool {
+    func presentar(alCerrar: @escaping @MainActor (Bool) -> Void) -> Bool {
         guard cargado else { return false }
         cargado = false
         llamadas.append("presentar")
@@ -169,9 +168,10 @@ final class ProveedorFalso: ProveedorAnuncios {
     func abrirOpcionesPrivacidad() async { llamadas.append("privacidad") }
 
     /// El usuario cierra el intersticial.
-    func cerrar() {
-        cerrarAnuncio?()
+    func cerrar(seMostro: Bool = true) {
+        let accion = cerrarAnuncio
         cerrarAnuncio = nil
+        accion?(seMostro)
     }
 }
 
@@ -275,6 +275,36 @@ struct ServicioAnunciosTests {
         #expect(s.registro.rondasDesdeUltimo == 0 && s.registro.anunciosDia == 1)
     }
 
+    @Test("Terminar suma sin anuncios; si falla la presentación, continúa sin consumir el cupo")
+    func salirYFalloDePresentacion() async {
+        let s = servicio()
+        reloj.ahora = fecha(dia: 3)
+        await s.prepararEnInicio()
+        #expect(continuar(s, .terminarTrasRonda))
+        #expect(continuar(s, .terminarTrasRonda))
+        #expect(s.registro.rondasDesdeUltimo == 2 && s.registro.anunciosDia == 0)
+        #expect(!proveedor.llamadas.contains("presentar"))
+        var continuaciones = 0
+        s.continuar(.continuarTrasRonda) { continuaciones += 1 }
+        s.continuar(.continuarTrasRonda) { continuaciones += 1 }
+        #expect(continuaciones == 0)
+        proveedor.cerrar(seMostro: false)
+        #expect(continuaciones == 1)
+        #expect(s.registro.anunciosDia == 0 && s.registro.ultimoAnuncio == nil)
+    }
+
+    @Test("Al comprar con un intersticial precargado, no se presenta")
+    func compraConAnuncioCargado() async {
+        let s = servicio()
+        reloj.ahora = fecha(dia: 3)
+        await s.prepararEnInicio()
+        #expect(proveedor.cargado)
+        #expect(continuar(s))
+        acceso.simulacion = true
+        #expect(continuar(s))
+        #expect(!proveedor.llamadas.contains("presentar"))
+    }
+
     @Test("Sin conexión, ninguno")
     func sinConexion() async {
         let s = servicio()
@@ -337,7 +367,7 @@ struct IdentificadoresTests {
     }
 }
 
-// MARK: - Tabla de acceso (§1.2, con la corrección de la dirección)
+// MARK: - Tabla de acceso y compra única
 
 @Suite("06 · Tabla de acceso")
 struct TablaAccesoTests {
@@ -359,11 +389,12 @@ struct TablaAccesoTests {
         }
     }
 
-    @Test("Supervivencia: 1 partida al día gratis; ilimitada con Premium")
+    @Test("Supervivencia es gratis aunque ya se haya jugado")
     func supervivencia() {
-        #expect(TablaAcceso.acceso(.supervivencia, premium: false, partidasSupervivenciaHoy: 0) == .permitido)
-        #expect(TablaAcceso.acceso(.supervivencia, premium: false, partidasSupervivenciaHoy: 1) == .soloPremium)
-        #expect(TablaAcceso.acceso(.supervivencia, premium: true, partidasSupervivenciaHoy: 50) == .permitido)
+        for partidas in [0, 1, 50] {
+            #expect(TablaAcceso.acceso(.supervivencia, premium: false, partidasSupervivenciaHoy: partidas) == .permitido)
+            #expect(TablaAcceso.acceso(.supervivencia, premium: true, partidasSupervivenciaHoy: partidas) == .permitido)
+        }
     }
 
     @Test("Del Tribunal, lo único gratis es la muestra SIM.DEMO.01")
@@ -387,27 +418,39 @@ struct TablaAccesoTests {
     func estadoGuardado() {
         let almacen = AlmacenEnMemoria()
         let fin = fecha(dia: 30)
-        almacen.guardar(valor: EstadoPremium(producto: "x", caducidad: fin), "acceso.estado")
-        let antes = ServicioAcceso(almacen: almacen, reloj: RelojFijo(ahora: fecha(dia: 29)), productos: ["x"])
+        almacen.guardar(valor: EstadoPremium(producto: ProductosPremium.anual, caducidad: fin), "acceso.estado")
+        let antes = ServicioAcceso(almacen: almacen, reloj: RelojFijo(ahora: fecha(dia: 29)))
         antes.simulacion = nil
         #expect(antes.premium && antes.acceso(.simulacros) == .permitido)
-        let despues = ServicioAcceso(almacen: almacen, reloj: RelojFijo(ahora: fecha(dia: 31)), productos: ["x"])
+        let despues = ServicioAcceso(almacen: almacen, reloj: RelojFijo(ahora: fecha(dia: 31)))
         despues.simulacion = nil
         #expect(!despues.premium && despues.acceso(.simulacros) == .soloPremium && despues.acceso(.camino) == .permitido)
     }
 
-    @Test("Textos de venta: precio y periodo de StoreKit, la prueba y qué pasa después")
+    @Test("Una compra conocida guardada no caduca; una referencia anterior sin fecha o desconocida no concede acceso")
+    @MainActor
+    func estadoPermanente() {
+        let almacen = AlmacenEnMemoria()
+        let futuro = RelojFijo(ahora: fecha(dia: 50_000))
+        almacen.guardar(valor: EstadoPremium(producto: ProductosPremium.permanente), "acceso.estado")
+        let s = ServicioAcceso(almacen: almacen, reloj: futuro)
+        #expect(s.premium && s.permitido(.sinAnuncios) && s.permitido(.simulacros))
+        for id in ["producto.desconocido", ProductosPremium.anual] {
+            almacen.guardar(valor: EstadoPremium(producto: id), "acceso.estado")
+            #expect(!ServicioAcceso(almacen: almacen, reloj: futuro).premium)
+        }
+    }
+
+    @Test("Textos de compra: un solo pago sin renovar y sin prometer ventajas fuera de Tribunal y anuncios")
     func textos() {
-        let mensual = OfertaPremium(id: "m", nombre: "Premium mensual", precio: "9,99 €", periodo: "mes", diasPrueba: 7)
-        #expect(mensual.condiciones == "Premium mensual: 7 días gratis. Después, 9,99 € al mes.")
-        let anual = OfertaPremium(id: "a", nombre: "Premium anual", precio: "49,99 €", periodo: "año", diasPrueba: nil)
-        #expect(anual.condiciones == "Premium anual: 49,99 € al año.")
-        #expect(TextosPremium.renovacion == "Se renueva sola. Puedes cancelar cuando quieras en Ajustes > tu nombre > Suscripciones.")
+        #expect(TextosPremium.pagoUnico == "Un solo pago. Sin suscripción ni renovación.")
         #expect(TextosPremium.incluye.count == 3)
-        // Sin urgencias ni cuentas atrás.
-        let todo = (TextosPremium.incluye + [TextosPremium.renovacion, TextosPremium.gratis]).joined(separator: " ").lowercased()
-        for prohibido in ["solo hoy", "oferta", "últim", "quedan", "ahora o nunca"] { #expect(!todo.contains(prohibido), "\(prohibido)") }
-        #expect(OfertaPremium.dias(.week, 1) == 7 && OfertaPremium.periodo(.year, 1) == "año" && OfertaPremium.periodo(.month, 3) == "3 meses")
+        #expect(TextosPremium.gratis.contains("Supervivencia"))
+        let incluye = TextosPremium.incluye.joined(separator: " ").lowercased()
+        #expect(incluye.contains("tribunal") && incluye.contains("sin anuncios"))
+        for prohibido in ["solo hoy", "últim", "ahora o nunca", "supervivencia"] { #expect(!incluye.contains(prohibido)) }
+        #expect(ProductosPremium.todos == [ProductosPremium.permanente])
+        #expect(ProductosPremium.conDerecho.contains(ProductosPremium.anual))
     }
 }
 
@@ -445,9 +488,7 @@ struct ServicioAccesoStoreKitTests {
         return destino
     }
 
-    /// La caducidad y el reembolso de `SKTestSession` llegan a StoreKit un instante después: se
-    /// recalcula hasta que se cumple la condición (como mucho 30 s: la caducidad de una suscripción
-    /// en su periodo de prueba tarda unos 10 s en llegar, y con 10 s de margen fallaba a veces).
+    /// Los cambios de `SKTestSession` pueden llegar con retraso; vuelve a consultar sin fiarse del caché.
     func actualizarHasta(_ s: ServicioAcceso, _ condicion: () -> Bool) async throws {
         for _ in 0..<300 {
             await s.actualizar()
@@ -462,56 +503,34 @@ struct ServicioAccesoStoreKitTests {
         return s
     }
 
-    @Test("Productos: un grupo con mensual 9,99 € y anual 49,99 €, los dos con 7 días gratis")
+    @Test("Solo se oferta un producto no consumible, con precio devuelto por StoreKit")
     func productos() async throws {
         let productos = try await Product.products(for: ProductosPremium.todos)
-        #expect(Set(productos.map(\.id)) == ["com.educulter.app.premium.mensual", "com.educulter.app.premium.anual"])
-        let grupo = Set(productos.compactMap(\.subscription?.subscriptionGroupID))
-        #expect(grupo.count == 1)
-        let ofertas = await servicio().ofertas()
-        #expect(ofertas.map(\.periodo) == ["mes", "año"])
-        #expect(ofertas.allSatisfy { $0.diasPrueba == 7 })
-        #expect(ofertas.map(\.precio).allSatisfy { $0.contains("9,99") && $0.contains("€") })
+        #expect(productos.count == 1)
+        let producto = try #require(productos.first)
+        #expect(producto.id == "com.educulter.app.premium.permanente")
+        #expect(producto.type == .nonConsumable && producto.subscription == nil)
+        let oferta = try #require(await servicio().oferta())
+        #expect(oferta.id == producto.id && oferta.precio == producto.displayPrice)
+        #expect(try await Product.products(for: ProductosPremium.historicos).isEmpty)
     }
 
-    @Test("Comprar la mensual → Premium")
-    func mensual() async throws {
+    @Test("Comprar una vez quita anuncios y habilita Tribunal, sin fecha de caducidad")
+    func compraUnica() async throws {
         let s = servicio()
         await s.actualizar()
         #expect(!s.premium && s.acceso(.simulacros) == .soloPremium)
-        _ = try await sesion.buyProduct(identifier: ProductosPremium.mensual)
+        #expect(s.permitido(.tribunalMuestra) && !s.permitido(.sinAnuncios) && s.permitido(.supervivencia))
+        _ = try await sesion.buyProduct(identifier: ProductosPremium.permanente)
         try await actualizarHasta(s) { s.premium }
-        #expect(s.premium && s.estado.producto == ProductosPremium.mensual)
-        #expect(s.acceso(.simulacros) == .permitido && s.acceso(.convocatoriasAnteriores) == .permitido && s.permitido(.sinAnuncios))
-    }
-
-    @Test("Anual con la prueba de 7 días → Premium (en prueba)")
-    func anualConPrueba() async throws {
-        let s = servicio()
-        let t = try await sesion.buyProduct(identifier: ProductosPremium.anual)
-        try await actualizarHasta(s) { s.premium }
-        if #available(iOS 17.2, *) { #expect(t.offer?.type == .introductory && t.offer?.paymentMode == .freeTrial) }
-        await s.actualizar()
-        #expect(s.premium && s.estado.enPrueba && s.estado.producto == ProductosPremium.anual)
-        // La prueba es una vez por grupo: ya no se ofrece.
-        #expect(await s.ofertas().allSatisfy { $0.diasPrueba == nil })
-    }
-
-    @Test("Suscripción caducada → gratis")
-    func caducada() async throws {
-        let s = servicio()
-        _ = try await sesion.buyProduct(identifier: ProductosPremium.mensual)
-        try await actualizarHasta(s) { s.premium }
-        #expect(s.premium)
-        try sesion.expireSubscription(productIdentifier: ProductosPremium.mensual)
-        try await actualizarHasta(s) { !s.premium }
-        #expect(!s.premium && s.acceso(.simulacros) == .soloPremium, "Queda el derecho de \(s.estado.producto ?? "-") hasta \(String(describing: s.estado.caducidad))")
+        #expect(s.premium && s.estado.producto == ProductosPremium.permanente && s.estado.caducidad == nil)
+        #expect(s.permitido(.simulacros) && s.permitido(.convocatoriasAnteriores) && s.permitido(.sinAnuncios))
     }
 
     @Test("Reembolso → gratis")
     func reembolso() async throws {
         let s = servicio()
-        let t = try await sesion.buyProduct(identifier: ProductosPremium.mensual)
+        let t = try await sesion.buyProduct(identifier: ProductosPremium.permanente)
         try await actualizarHasta(s) { s.premium }
         #expect(s.premium)
         try sesion.refundTransaction(identifier: UInt(t.id))
@@ -521,7 +540,7 @@ struct ServicioAccesoStoreKitTests {
 
     @Test("Restaurar compras: un servicio sin estado guardado recupera el Premium")
     func restaurar() async throws {
-        _ = try await sesion.buyProduct(identifier: ProductosPremium.anual)
+        _ = try await sesion.buyProduct(identifier: ProductosPremium.permanente)
         let nuevo = servicio()
         #expect(!nuevo.premium)
         try await nuevo.restaurar()
@@ -533,11 +552,12 @@ struct ServicioAccesoStoreKitTests {
         let s = servicio()
         s.empezar()
         defer { s.detener() }
-        _ = try await sesion.buyProduct(identifier: ProductosPremium.mensual)
+        _ = try await sesion.buyProduct(identifier: ProductosPremium.permanente)
         for _ in 0..<50 where !s.premium { try await Task.sleep(for: .milliseconds(100)) }
         #expect(s.premium)
     }
 }
+
 
 // MARK: - Solo Debug (§1.6) y recuento (§0.5)
 

@@ -5,7 +5,7 @@
 
 > **Estado al 29/11/2026 (fase 07): falta la membresía.** Al intentar exportar el archive para App Store Connect, Apple responde que el equipo «Alejandro Payá Varea» no tiene una membresía del programa válida para distribuir y que no hay cuenta de App Store Connect asociada. Sin ella no se puede subir nada a TestFlight. Empieza por el paso 1.
 
-> **Orden para la candidata A1:** primero verifica la app localmente; después, si la cuenta está habilitada, una beta interna centrada en aprendizaje, sin probar cobros ni usar anuncios. Para la primera beta basta el registro de app del paso 4.1; no crees aún productos, no configures AdMob ni tramites los datos de cobro para realizar esa prueba. Las dos suscripciones descritas abajo son la configuración histórica de la fase 06, no una decisión comercial confirmada para el lanzamiento. Antes de registrar productos, decide si Tribunal y quitar anuncios serán compras separadas o parte de una suscripción. Los pasos de Apple e iOS están separados en [PUESTA_EN_MARCHA_XCODE.md](../beta/PUESTA_EN_MARCHA_XCODE.md).
+> **Orden para la candidata A1:** primero verifica la app localmente; después, si la cuenta está habilitada, una beta interna centrada en aprendizaje, sin probar cobros ni usar anuncios. Para la primera beta basta el registro de app del paso 4.1; no crees aún productos, no configures AdMob ni tramites los datos de cobro para realizar esa prueba. La candidata implementa un solo desbloqueo para Tribunal completo y sin anuncios. El precio definitivo queda pendiente; no registres las dos suscripciones históricas. Los pasos de Apple e iOS están separados en [PUESTA_EN_MARCHA_XCODE.md](../beta/PUESTA_EN_MARCHA_XCODE.md).
 
 ## 1. Membresía de Apple Developer
 
@@ -22,7 +22,7 @@
 4. En **Impuestos**, rellena los formularios:
    - **W-8BEN** de Estados Unidos (como residente en España, para no pagar la retención completa).
    - Los datos fiscales de España que pida (NIF y domicilio fiscal).
-5. Espera a que el acuerdo pase a **Activo**. Sin eso, las suscripciones no se pueden probar en TestFlight ni vender.
+5. Espera a que el acuerdo pase a **Activo**. Sin eso, las compras no se pueden probar en TestFlight ni vender.
 
 ## 3. Programa para pequeñas empresas (comisión del 15 %)
 
@@ -32,36 +32,12 @@
 
 ## 4. Registrar la app y, más adelante, configurar los productos aprobados
 
-El identificador definitivo de la app es **`com.educulter.app`** (decidido en la fase 05L). Si al registrarlo Apple dice que está ocupado, usa el alternativo **`com.alejandropaya.educulter`**, avisa a la dirección y cambia también el prefijo de los dos productos (por ejemplo, `com.alejandropaya.educulter.premium.mensual`).
+El identificador del producto debe usar el paquete que esté realmente firmado y registrado. Con `com.educulter.app` es `com.educulter.app.premium.permanente`. Si se usa `com.alejandropaya.educulter`, el producto de ese paquete sería `com.alejandropaya.educulter.premium.permanente`. [Apple no permite editar el ID ni el tipo después de crear el producto](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/view-and-edit-in-app-purchase-information/).
 
-1. **Apps** > **+** > **Nueva app**.
-   - Plataforma: iOS.
-   - Nombre: el comercial que decida la dirección.
-   - Idioma principal: Español (España).
-   - Identificador del paquete: `com.educulter.app` (alternativo: `com.alejandropaya.educulter`). Si no aparece en la lista, créalo antes en <https://developer.apple.com/account/resources/identifiers> > **+** > App IDs > App, con ese mismo identificador.
-   - SKU: `educulter-ios`.
-2. Dentro de la app > **Suscripciones** > **Crear** un grupo de suscripción:
-   - Nombre de referencia: `Premium`.
-   - Nombre visible (es-ES): `Premium`.
-3. En ese grupo, crea **dos** suscripciones autorrenovables con exactamente estos datos:
-
-| Dato | Mensual | Anual |
-|---|---|---|
-| Nombre de referencia | Premium mensual | Premium anual |
-| ID del producto | `com.educulter.app.premium.mensual` | `com.educulter.app.premium.anual` |
-| Duración | 1 mes | 1 año |
-| Precio (España) | 9,99 € | 49,99 € |
-| Nivel en el grupo | 2 | 1 (el más alto) |
-| Nombre visible (es-ES) | Premium mensual | Premium anual |
-| Descripción (es-ES) | Simulacros, exámenes oficiales y sin anuncios. | Simulacros, exámenes oficiales y sin anuncios. |
-
-4. En **cada una**: **Precios de suscripción** > **Ver todos los precios** > **Oferta introductoria**:
-   - Tipo: **Gratis**.
-   - Duración: **1 semana** (7 días).
-   - Países: todos.
-   - Apple solo deja usar la prueba una vez por grupo; no hay que configurar nada más.
-5. Sube la captura de revisión de cada suscripción (la pantalla Premium: `docs/capturas/06/premium.png`).
-6. **No envíes nada a revisión.** Ese paso lo autoriza la dirección (fase 08).
+1. **Apps > + > Nueva app:** iOS, idioma Español (España), identificador del paquete confirmado, SKU `educulter-ios`.
+2. Después de validar la candidata y fijar el precio final: **Monetización > Compras dentro de la app > +**. Tipo: **No consumible**. Referencia: *Tribunal y sin anuncios*. ID: el definitivo del párrafo anterior. No usar Suscripciones.
+3. Texto en español: *Tribunal y sin anuncios*. Descripción: *Desbloquea el Tribunal completo y elimina la publicidad con una sola compra*. El precio de pruebas en el archivo local no se copia automáticamente.
+4. Capturar la pantalla real que presenta esa compra e incluir una nota de revisión con el recorrido para encontrarla. Probar compra, restauración y reembolso en sandbox; no enviar a revisión sin verificar los requisitos de lanzamiento.
 
 ## 4 bis. TestFlight (fase 07): grupos de probadores
 

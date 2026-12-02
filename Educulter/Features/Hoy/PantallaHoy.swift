@@ -83,10 +83,17 @@ struct PantallaHoy: View {
     @State var modelo: HoyViewModel
     /// Abre otra pestaña (la baldosa de Camino).
     var irA: (Pestana) -> Void = { _ in }
+    var seleccionada = true
     @State private var mostrarRevision = false
     @State private var mostrarPerfil = false
     @State private var mostrarOpcionesSesion = false
     @Environment(\.dynamicTypeSize) private var tamano
+
+    private var inicioDisponibleParaAnuncios: Bool {
+        seleccionada && modelo.estado?.avatar != nil && !modelo.mostrarBienvenida && modelo.rondaActiva == nil
+            && modelo.pendiente == nil && !modelo.mostrarRescate && !modelo.mostrarSupervivencia
+            && !mostrarPerfil && !mostrarOpcionesSesion && !mostrarRevision
+    }
 
     var body: some View {
         ScrollView {
@@ -114,8 +121,8 @@ struct PantallaHoy: View {
         }
         // Anuncios (fase 06 §2.3): desde el día 3, con Hoy ya visible y fuera de la bienvenida y de
         // las rondas, se actualiza el consentimiento (UMP), se pide ATT si procede y se prepara el SDK.
-        .task(id: modelo.mostrarBienvenida) {
-            guard !modelo.mostrarBienvenida, modelo.rondaActiva == nil else { return }
+        .task(id: inicioDisponibleParaAnuncios) {
+            guard inicioDisponibleParaAnuncios else { return }
             await entorno.anuncios.prepararEnInicio()
         }
         .fullScreenCover(item: $modelo.rondaActiva) { ronda in

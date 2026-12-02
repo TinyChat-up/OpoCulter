@@ -68,6 +68,15 @@ struct PantallaTribunal: View {
                             .accessibilityIdentifier("convocatoria_\(e.id)")
                         }
                     }
+                    if let fuente = URL(string: "https://www.comunidad.madrid/educacion/documentacion-procesos-selectivos-oposiciones-2026-maestros") {
+                        Link(destination: fuente) {
+                            Label("Documentos públicos de la convocatoria 2026", systemImage: "arrow.up.right.square")
+                                .font(.footnote.weight(.semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(minHeight: Medidas.tactilMinimo)
+                        }
+                        .accessibilityIdentifier("enlaceDocumentosPublicosTribunal")
+                    }
                     seccion("Por bloques") {
                         Text("Práctica de 12–20 minutos con ítems de juego, explicación y pistas. Su puntuación no se compara con la del examen.")
                             .font(.footnote).foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)

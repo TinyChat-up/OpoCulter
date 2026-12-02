@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import hashlib
+import plistlib
 import json
 from pathlib import Path
 import re
@@ -87,6 +88,32 @@ def verificar_papel():
     print(f"Papel: {len(ids)} PDF verificados contra sus fuentes y su manifiesto.", flush=True)
 
 
+def verificar_monetizacion():
+    local = leer(RAIZ / "Educulter.storekit")
+    productos = local["products"]
+    exigir(len(productos) == 1 and productos[0]["type"] == "NonConsumable",
+           "La tienda local debe contener un solo desbloqueo no consumible.")
+    exigir(all(not local.get(grupo) for grupo in ("subscriptionGroups", "nonRenewingSubscriptions",
+                "subscriptionBundleGroups", "subscriptionSuiteGroups")), "Hay otra compra en la tienda local.")
+    proyecto = (RAIZ / "Educulter.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+    bundle = productos[0]["productID"].removesuffix(".premium.permanente")
+    exigir(bool(re.search(rf"PRODUCT_BUNDLE_IDENTIFIER = {re.escape(bundle)};", proyecto))
+           and productos[0]["productID"] == bundle + ".premium.permanente",
+           "El SKU de prueba y el identificador de la app no coinciden.")
+    esquema = RAIZ / "Educulter.xcodeproj/xcshareddata/xcschemes/Educulter.xcscheme"
+    exigir('identifier = "../../Educulter.storekit"' in esquema.read_text(encoding="utf-8"),
+           "El esquema no usa la tienda de prueba.")
+    info = plistlib.loads((RAIZ / "Educulter-Info.plist").read_bytes())
+    exigir(info["GADApplicationIdentifier"] == "$(ADMOB_APP_ID)"
+           and info["EduculterAdMobIntersticial"] == "$(ADMOB_INTERSTICIAL_ID)",
+           "El SDK no recibe identificadores separados por configuración.")
+    debug = (RAIZ / "Config/Anuncios-Debug.xcconfig").read_text(encoding="utf-8")
+    release = (RAIZ / "Config/Anuncios-Release.xcconfig").read_text(encoding="utf-8")
+    exigir("3940256099942544~1458002511" in debug and "3940256099942544/4411468910" in debug
+           and "3940256099942544" not in release, "Los IDs de anuncios de prueba se mezclaron con Release.")
+    print("Monetización: tienda local de compra única, esquema e IDs de anuncios verificados.", flush=True)
+
+
 def ejecutar():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--simulador", metavar="DESTINO", help="En un Mac con Xcode, añade la batería iOS. Pasa un destino de xcodebuild.")
@@ -96,6 +123,7 @@ def ejecutar():
     verificar_banco()
     verificar_transferencia()
     verificar_papel()
+    verificar_monetizacion()
     if not opciones.simulador:
         print("Validación de datos completada. No se ha compilado ni ejecutado la app iOS.", flush=True)
         return
