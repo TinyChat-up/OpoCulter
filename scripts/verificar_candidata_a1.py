@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Verifica EduCulter desde Linux o macOS. No firma, archiva ni distribuye."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+RAIZ = Path(__file__).resolve().parents[1]
+CONTENIDO = RAIZ / "Educulter/Content"
+
+
+def exigir(condicion, mensaje):
+    if not condicion:
+        raise SystemExit(f"ERROR: {mensaje}")
+
+
+def leer(ruta):
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def verificar_banco():
+    items = [item for archivo in sorted((CONTENIDO / "items").glob("*.json")) for item in leer(archivo)]
+    aprobados = [item for item in items if item["validacion"]["estado"] == "aprobado"]
+    por_area = Counter(item["competencia"].split(".")[0] for item in aprobados)
+    recuento = leer(CONTENIDO / "recuento.json")
+    catalogo = leer(CONTENIDO / "catalogo.json")
+    exigir(set(por_area).issubset({area["id"] for area in catalogo["areas"]}),
+           "Se encontró una competencia con área desconocida.")
+    exigir(recuento["version"] == catalogo["version"], "Recuento y catálogo tienen versiones distintas.")
+    exigir(recuento["estaticos"] == len(aprobados), "El recuento no coincide con los ítems estáticos aprobados.")
+    exigir(recuento["total"] == recuento["estaticos"] + recuento["generados"] == sum(recuento["porArea"].values()),
+           "El total no coincide con la suma por área o con fijos + generados.")
+    exigir(set(recuento["porArea"]) == set(por_area)
+           and all(recuento["porArea"][a] >= n for a, n in por_area.items()), "Recuento imposible por área.")
+    print(f"Banco coherente: {len(aprobados)} ejercicios estáticos aprobados; el total generado no se recalcula aquí.", flush=True)
+
+
+def verificar_transferencia():
+    fuente = (RAIZ / "Educulter/Features/Tribunal/RetoTransferenciaA1.swift").read_text(encoding="utf-8")
+    ids = re.findall(r'\.init\(id: "(TR\.[^"]+)"', fuente)
+    competencias = re.findall(r'competencias:\s*\[("[^\]]+)\]', fuente)
+    exigir(len(ids) >= 6 and len(ids) == len(set(ids)) == len(competencias),
+           "El catálogo de retos perdió entradas, tiene IDs repetidos o alguna no declara competencias.")
+
+    def codigos(obj):
+        if isinstance(obj, dict):
+            if isinstance(obj.get("id"), str):
+                yield obj["id"]
+            for valor in obj.values():
+                yield from codigos(valor)
+        if isinstance(obj, list):
+            for valor in obj:
+                yield from codigos(valor)
+
+    catalogo = set(codigos(leer(CONTENIDO / "catalogo.json")))
+    for reto, lista in zip(ids, competencias):
+        area = reto.split(".")[1]
+        enlaces = re.findall(r'"([^"]+)"', lista)
+        exigir(enlaces and all(c.startswith(area + ".") and c in catalogo for c in enlaces),
+               f"{reto} enlaza una competencia inexistente o de otra área.")
+    print(f"Transferencia: {len(ids)} retos con IDs únicos y competencias válidas.", flush=True)
+
+
+def ejecutar():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--simulador", metavar="DESTINO", help="En un Mac con Xcode, añade la batería iOS. Pasa un destino de xcodebuild.")
+    opciones = parser.parse_args()
+    for nombre in ("validar_items.py", "validar_tribunal.py", "comprobar_derechos.py"):
+        subprocess.run([sys.executable, str(RAIZ / "scripts" / nombre)], cwd=RAIZ, check=True)
+    verificar_banco()
+    verificar_transferencia()
+    if not opciones.simulador:
+        print("Validación de datos completada. No se ha compilado ni ejecutado la app iOS.", flush=True)
+        return
+    exigir(shutil.which("xcodebuild"), "Hace falta Xcode para ejecutar la batería iOS.")
+    subprocess.run(
+        ["xcodebuild", "test", "-project", "Educulter.xcodeproj", "-scheme", "Educulter",
+         "-destination", opciones.simulador, "-parallel-testing-enabled", "NO"],
+        cwd=RAIZ, check=True,
+    )
+
+
+if __name__ == "__main__":
+    try:
+        ejecutar()
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(error.returncode) from error

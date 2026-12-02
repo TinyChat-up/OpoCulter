@@ -5,6 +5,8 @@
 
 > **Estado al 29/11/2026 (fase 07): falta la membresía.** Al intentar exportar el archive para App Store Connect, Apple responde que el equipo «Alejandro Payá Varea» no tiene una membresía del programa válida para distribuir y que no hay cuenta de App Store Connect asociada. Sin ella no se puede subir nada a TestFlight. Empieza por el paso 1.
 
+> **Orden para la candidata A1:** primero verifica la app localmente; después, si la cuenta está habilitada, una beta interna centrada en aprendizaje, sin probar cobros ni usar anuncios. Para la primera beta basta el registro de app del paso 4.1; no crees aún productos, no configures AdMob ni tramites los datos de cobro para realizar esa prueba. Las dos suscripciones descritas abajo son la configuración histórica de la fase 06, no una decisión comercial confirmada para el lanzamiento. Antes de registrar productos, decide si Tribunal y quitar anuncios serán compras separadas o parte de una suscripción. Los pasos de Apple e iOS están separados en [PUESTA_EN_MARCHA_XCODE.md](../beta/PUESTA_EN_MARCHA_XCODE.md).
+
 ## 1. Membresía de Apple Developer
 
 1. Entra en <https://developer.apple.com/programs/enroll/> con tu Apple ID.
@@ -28,7 +30,7 @@
 2. Pulsa **Inscribirse** y rellena el formulario (declaras que facturas menos de 1 millón de dólares al año).
 3. Apple te confirma la inscripción por correo. Desde entonces, la comisión es del 15 % en lugar del 30 %.
 
-## 4. Crear la app y los 2 productos en App Store Connect
+## 4. Registrar la app y, más adelante, configurar los productos aprobados
 
 El identificador definitivo de la app es **`com.educulter.app`** (decidido en la fase 05L). Si al registrarlo Apple dice que está ocupado, usa el alternativo **`com.alejandropaya.educulter`**, avisa a la dirección y cambia también el prefijo de los dos productos (por ejemplo, `com.alejandropaya.educulter.premium.mensual`).
 
@@ -63,7 +65,7 @@ El identificador definitivo de la app es **`com.educulter.app`** (decidido en la
 
 ## 4 bis. TestFlight (fase 07): grupos de probadores
 
-Con la app creada (paso 4) y el acuerdo de pago activo (paso 2):
+Con la app creada (solo paso 4.1) y una compilación apta para TestFlight. El acuerdo de pago se comprueba por separado cuando se vaya a probar o activar compras:
 
 1. En la app > **TestFlight** > **Pruebas internas** > **+**: crea el grupo **Equipo** y añádete (y a quien vaya a probar contigo con acceso a App Store Connect).
 2. **Pruebas externas** > **+**: crea el grupo **Opositores** (5–20 personas). Puedes añadirlos por correo o activar un **enlace público** con un límite de 20.
