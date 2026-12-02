@@ -2816,5 +2816,312 @@
       "fecha": "2026-11-23"
     },
     "version": 1
+  },
+  {
+    "id": "LEN.ORT.AGU.0022",
+    "competencia": "LEN.ORT.AGU",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Detectar una tilde sobrante sin marcar las correctas.",
+    "mecanica": "marcarTexto",
+    "enunciado": "Toca solo las palabras a las que les sobra la tilde.",
+    "payload": {
+      "unidad": "palabra",
+      "tokens": [
+        {
+          "id": "t1",
+          "texto": "El"
+        },
+        {
+          "id": "t2",
+          "texto": "informe"
+        },
+        {
+          "id": "t3",
+          "texto": "fué"
+        },
+        {
+          "id": "t4",
+          "texto": "breve:"
+        },
+        {
+          "id": "t5",
+          "texto": "revisamos"
+        },
+        {
+          "id": "t6",
+          "texto": "el"
+        },
+        {
+          "id": "t7",
+          "texto": "menú"
+        },
+        {
+          "id": "t8",
+          "texto": "del"
+        },
+        {
+          "id": "t9",
+          "texto": "mártes."
+        }
+      ],
+      "correctos": [
+        "t3",
+        "t9"
+      ]
+    },
+    "pistas": [],
+    "explicacion": "«Fue» es monosílaba y no lleva tilde. «Martes» es llana acabada en -s y tampoco la lleva. La tilde de «menú» es correcta: es aguda acabada en vocal.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-ORTOGRAFIA",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: reflexión sobre la lengua."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "LEN.ORT.HIA.0007",
+    "competencia": "LEN.ORT.HIA",
+    "peldano": 4,
+    "dificultad": 3,
+    "objetivo": "Justificar un hiato por el acento de una vocal cerrada.",
+    "mecanica": "construir",
+    "enunciado": "Completa la explicación de la tilde en «oír».",
+    "payload": {
+      "plantilla": "En «oír», la «i» es una vocal {h1} y, junto a la «o», forma {h2}.",
+      "huecos": [
+        {
+          "id": "h1",
+          "correcta": "p1"
+        },
+        {
+          "id": "h2",
+          "correcta": "p3"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "p1",
+          "texto": "cerrada tónica"
+        },
+        {
+          "id": "p2",
+          "texto": "abierta tónica"
+        },
+        {
+          "id": "p3",
+          "texto": "un hiato"
+        },
+        {
+          "id": "p4",
+          "texto": "un diptongo"
+        }
+      ]
+    },
+    "pistas": [],
+    "explicacion": "Se pronuncia o-ír. La vocal cerrada tónica «í» junto a una vocal abierta átona forma hiato y lleva tilde.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-ORTOGRAFIA",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: reflexión sobre la lengua."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "LEN.ORT.PUNT.0001",
+    "competencia": "LEN.ORT.PUNT",
+    "peldano": 2,
+    "dificultad": 2,
+    "objetivo": "Aislar con coma el nombre de la persona a la que se habla.",
+    "mecanica": "eleccion",
+    "enunciado": "Estás pidiendo a Marta que cierre la ventana. ¿Cómo puntúas el mensaje?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "Marta, cierra la ventana."
+        },
+        {
+          "id": "o2",
+          "texto": "Marta cierra, la ventana."
+        },
+        {
+          "id": "o3",
+          "texto": "Marta cierra la ventana."
+        }
+      ],
+      "correcta": "o1"
+    },
+    "pistas": [
+      "Distingue si hablas con Marta o si cuentas lo que hace."
+    ],
+    "explicacion": "«Marta» es un vocativo: se habla con ella y se separa con coma. Sin coma, «Marta cierra la ventana» puede leerse como una afirmación sobre lo que hace.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-ORTOGRAFIA",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: reflexión sobre la lengua."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "LEN.ORT.DIA.0010",
+    "competencia": "LEN.ORT.DIA",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Contrastar las formas «de» y «dé» en una misma oración.",
+    "mecanica": "construir",
+    "enunciado": "Completa la frase con «de» y «dé», una vez cada una.",
+    "payload": {
+      "plantilla": "Espero que me {h1} una copia {h2} la llave.",
+      "huecos": [
+        {
+          "id": "h1",
+          "correcta": "p2"
+        },
+        {
+          "id": "h2",
+          "correcta": "p1"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "p1",
+          "texto": "de"
+        },
+        {
+          "id": "p2",
+          "texto": "dé"
+        }
+      ]
+    },
+    "pistas": [],
+    "explicacion": "El primer hueco lleva «dé», forma del verbo dar. El segundo lleva «de», preposición que relaciona «copia» y «llave».",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-ORTOGRAFIA",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: reflexión sobre la lengua."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "LEN.ORT.HOM.0009",
+    "competencia": "LEN.ORT.HOM",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Distinguir «echo» de «hecho» en contextos escritos.",
+    "mecanica": "clasificar",
+    "enunciado": "¿Con qué forma se completa cada frase?",
+    "payload": {
+      "categorias": [
+        {
+          "id": "c1",
+          "nombre": "echo"
+        },
+        {
+          "id": "c2",
+          "nombre": "hecho"
+        }
+      ],
+      "fichas": [
+        {
+          "id": "f1",
+          "texto": "Te ___ de menos.",
+          "categoria": "c1"
+        },
+        {
+          "id": "f2",
+          "texto": "Ya he ___ la compra.",
+          "categoria": "c2"
+        },
+        {
+          "id": "f3",
+          "texto": "Cada mañana ___ agua a las plantas.",
+          "categoria": "c1"
+        },
+        {
+          "id": "f4",
+          "texto": "Es un ___ comprobado.",
+          "categoria": "c2"
+        }
+      ]
+    },
+    "pistas": [],
+    "explicacion": "«Echo» viene de echar: echar de menos o echar agua. «Hecho» es participio de hacer («he hecho») o un sustantivo («un hecho»).",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-ORTOGRAFIA",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: reflexión sobre la lengua."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
   }
 ]

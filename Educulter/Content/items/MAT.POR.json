@@ -83,5 +83,260 @@
       "fecha": ""
     },
     "version": 1
+  },
+  {
+    "id": "MAT.POR.PROP.0001",
+    "competencia": "MAT.POR.PROP",
+    "peldano": 2,
+    "dificultad": 2,
+    "objetivo": "Reconocer si se mantiene constante el precio por unidad.",
+    "mecanica": "clasificar",
+    "enunciado": "Compara el precio de una copia con el de tres. ¿En qué casos se mantiene el precio por copia?",
+    "payload": {
+      "categorias": [
+        {
+          "id": "c1",
+          "nombre": "Se mantiene"
+        },
+        {
+          "id": "c2",
+          "nombre": "Cambia"
+        }
+      ],
+      "fichas": [
+        {
+          "id": "f1",
+          "texto": "1 copia: 2 €. Tres: 6 €.",
+          "categoria": "c1"
+        },
+        {
+          "id": "f2",
+          "texto": "1 copia: 4 €. Tres: 10 €.",
+          "categoria": "c2"
+        },
+        {
+          "id": "f3",
+          "texto": "1 copia: 3 €. Tres: 9 €.",
+          "categoria": "c1"
+        },
+        {
+          "id": "f4",
+          "texto": "1 copia: 2 €. Tres: 7 €.",
+          "categoria": "c2"
+        }
+      ]
+    },
+    "pistas": [
+      "Compara el precio de cada copia, no la diferencia en euros."
+    ],
+    "explicacion": "Divide el precio de tres copias entre 3 y compáralo con el de una copia. En los casos de 6 € y 9 €, el precio por copia se mantiene; en los otros cambia.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-PORCENTAJES",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: razonamiento proporcional."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.POR.PROP.0002",
+    "competencia": "MAT.POR.PROP",
+    "peldano": 4,
+    "dificultad": 3,
+    "objetivo": "Justificar una compra usando el coste unitario.",
+    "mecanica": "construir",
+    "enunciado": "En el lote A, 3 cuadernos cuestan 4,50 €. En el B, 5 cuestan 7 €. Completa la comparación.",
+    "payload": {
+      "plantilla": "El lote {h1} sale más barato por cuaderno: cuesta {h2} por unidad.",
+      "huecos": [
+        {
+          "id": "h1",
+          "correcta": "p2"
+        },
+        {
+          "id": "h2",
+          "correcta": "p4"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "p1",
+          "texto": "A"
+        },
+        {
+          "id": "p2",
+          "texto": "B"
+        },
+        {
+          "id": "p3",
+          "texto": "1,50 €"
+        },
+        {
+          "id": "p4",
+          "texto": "1,40 €"
+        }
+      ]
+    },
+    "pistas": [],
+    "explicacion": "A: 4,50 ÷ 3 = 1,50 € por cuaderno. B: 7 ÷ 5 = 1,40 €. Aunque el lote B cuesta más en total, cada cuaderno cuesta menos.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-PORCENTAJES",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: razonamiento proporcional."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.POR.CALC.0001",
+    "competencia": "MAT.POR.CALC",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Calcular un porcentaje usando una fracción de referencia.",
+    "mecanica": "numerico",
+    "enunciado": "Un curso tiene 160 plazas. El 37,5 % se reserva para un turno. ¿Cuántas plazas se reservan?",
+    "payload": {
+      "respuesta": "60",
+      "formato": "entero",
+      "tolerancia": 0,
+      "unidad": "plazas"
+    },
+    "pistas": [],
+    "explicacion": "37,5 % = 0,375 = 3/8. Un octavo de 160 son 20 plazas; tres octavos son 60.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-PORCENTAJES",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: razonamiento proporcional."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.POR.TOTAL.0001",
+    "competencia": "MAT.POR.TOTAL",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Recuperar el valor anterior a una subida porcentual.",
+    "mecanica": "numerico",
+    "enunciado": "Tras subir un 25 %, el abono cuesta 45 €. ¿Cuánto costaba antes?",
+    "payload": {
+      "respuesta": "36",
+      "formato": "decimal",
+      "tolerancia": 0,
+      "unidad": "€"
+    },
+    "pistas": [],
+    "explicacion": "45 € son el 125 % del precio antiguo. Divide 45 entre 1,25: el abono costaba 36 €. Restar el 25 % de 45 cambiaría la base.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-PORCENTAJES",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: razonamiento proporcional."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.POR.VAR.0001",
+    "competencia": "MAT.POR.VAR",
+    "peldano": 4,
+    "dificultad": 4,
+    "objetivo": "Detectar el cambio de base en dos variaciones sucesivas.",
+    "mecanica": "eleccion",
+    "enunciado": "Una tarifa de 50 € sube un 20 % y luego baja un 20 %. ¿Con qué precio termina?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "48 €"
+        },
+        {
+          "id": "o2",
+          "texto": "50 €"
+        },
+        {
+          "id": "o3",
+          "texto": "52 €"
+        },
+        {
+          "id": "o4",
+          "texto": "60 €"
+        }
+      ],
+      "correcta": "o1"
+    },
+    "pistas": [],
+    "explicacion": "La subida lleva 50 € a 60 €. La bajada es el 20 % de 60 €, es decir, 12 €. El precio final es 48 €; los dos porcentajes no usan la misma base.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-PORCENTAJES",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: razonamiento proporcional."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
   }
 ]

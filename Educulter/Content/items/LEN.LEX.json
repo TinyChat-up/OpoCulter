@@ -743,7 +743,7 @@
       "opciones": [
         {
           "id": "o1",
-          "texto": "parónimos: se parecen en la forma pero significan cosas distintas"
+          "texto": "parónimos"
         },
         {
           "id": "o2",
@@ -779,10 +779,10 @@
     },
     "validacion": {
       "estado": "aprobado",
-      "revisor": "direccion",
-      "fecha": "2026-11-24"
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
     },
-    "version": 1
+    "version": 2
   },
   {
     "id": "LEN.LEX.POLI.0005",
@@ -1982,6 +1982,300 @@
       "estado": "aprobado",
       "revisor": "direccion",
       "fecha": "2026-11-24"
+    },
+    "version": 1
+  },
+  {
+    "id": "LEN.LEX.CTX.0004",
+    "competencia": "LEN.LEX.CTX",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Señalar la pista textual que permite inferir un significado.",
+    "mecanica": "marcarTexto",
+    "enunciado": "Toca la palabra que mejor aclara qué hizo la tutora al «avalar» la propuesta.",
+    "payload": {
+      "unidad": "palabra",
+      "tokens": [
+        {
+          "id": "t1",
+          "texto": "Mi"
+        },
+        {
+          "id": "t2",
+          "texto": "tutora"
+        },
+        {
+          "id": "t3",
+          "texto": "avaló"
+        },
+        {
+          "id": "t4",
+          "texto": "la"
+        },
+        {
+          "id": "t5",
+          "texto": "propuesta:"
+        },
+        {
+          "id": "t6",
+          "texto": "la"
+        },
+        {
+          "id": "t7",
+          "texto": "defendió"
+        },
+        {
+          "id": "t8",
+          "texto": "en"
+        },
+        {
+          "id": "t9",
+          "texto": "la"
+        },
+        {
+          "id": "t10",
+          "texto": "reunión."
+        }
+      ],
+      "correctos": [
+        "t7"
+      ]
+    },
+    "pistas": [],
+    "explicacion": "«Defendió» muestra que la tutora apoyó la propuesta. «Reunión» indica dónde ocurrió, pero no explica el sentido de «avaló».",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-LEXICO",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: significado y uso de las palabras."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "LEN.LEX.REG.0003",
+    "competencia": "LEN.LEX.REG",
+    "peldano": 4,
+    "dificultad": 3,
+    "objetivo": "Ajustar el registro sin perder la petición ni el plazo.",
+    "mecanica": "eleccion",
+    "enunciado": "Elige la versión formal de «Mándame el archivo antes de las tres» que conserva la petición y el plazo.",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "Envíeme el archivo antes de las tres, por favor."
+        },
+        {
+          "id": "o2",
+          "texto": "Envíeme el archivo a las tres, por favor."
+        },
+        {
+          "id": "o3",
+          "texto": "Envíeme el archivo cuando pueda, por favor."
+        }
+      ],
+      "correcta": "o1"
+    },
+    "pistas": [],
+    "explicacion": "«Envíeme el archivo» mantiene la petición en registro formal. «Antes de las tres» conserva el plazo: «a las tres» fija otra hora y «cuando pueda» lo elimina.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-LEXICO",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: significado y uso de las palabras."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "LEN.LEX.DEN.0002",
+    "competencia": "LEN.LEX.DEN",
+    "peldano": 2,
+    "dificultad": 2,
+    "objetivo": "Distinguir uso literal y figurado a partir del contexto.",
+    "mecanica": "clasificar",
+    "enunciado": "Clasifica el uso de «sembrar» en cada frase.",
+    "payload": {
+      "categorias": [
+        {
+          "id": "c1",
+          "nombre": "Literal"
+        },
+        {
+          "id": "c2",
+          "nombre": "Figurado"
+        }
+      ],
+      "fichas": [
+        {
+          "id": "f1",
+          "texto": "Siembra trigo en otoño.",
+          "categoria": "c1"
+        },
+        {
+          "id": "f2",
+          "texto": "La noticia sembró dudas.",
+          "categoria": "c2"
+        },
+        {
+          "id": "f3",
+          "texto": "Sembraron semillas en el huerto.",
+          "categoria": "c1"
+        },
+        {
+          "id": "f4",
+          "texto": "Sus palabras sembraron discordia.",
+          "categoria": "c2"
+        }
+      ]
+    },
+    "pistas": [
+      "Busca si se habla de semillas o de algo que alguien provoca."
+    ],
+    "explicacion": "En sentido literal, sembrar es esparcir o plantar semillas. En «sembrar dudas» o «sembrar discordia» significa provocar que aparezcan.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-LEXICO",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: significado y uso de las palabras."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "LEN.LEX.CAMPO.0006",
+    "competencia": "LEN.LEX.CAMPO",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Distinguir raíz compartida de relación por tema.",
+    "mecanica": "eleccion",
+    "enunciado": "Todas estas parejas se relacionan con el jardín. ¿Cuál comparte además la misma familia léxica?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "flor / florero"
+        },
+        {
+          "id": "o2",
+          "texto": "rosal / jardín"
+        },
+        {
+          "id": "o3",
+          "texto": "pétalo / hoja"
+        },
+        {
+          "id": "o4",
+          "texto": "ramo / florista"
+        }
+      ],
+      "correcta": "o1"
+    },
+    "pistas": [],
+    "explicacion": "«Flor» y «florero» comparten la raíz flor-. Que dos palabras aparezcan en un mismo tema no basta: «ramo» y «florista» no comparten raíz.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-LEXICO",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: significado y uso de las palabras."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "LEN.LEX.FRAS.0002",
+    "competencia": "LEN.LEX.FRAS",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Reformular una expresión fija sin perder el sentido.",
+    "mecanica": "eleccion",
+    "enunciado": "«En la reunión, Irene dio en el clavo al señalar la causa del fallo». ¿Qué reformulación conserva el sentido?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "Irene acertó al identificar la causa."
+        },
+        {
+          "id": "o2",
+          "texto": "Irene evitó comentar la causa."
+        },
+        {
+          "id": "o3",
+          "texto": "Irene causó el fallo al intervenir."
+        }
+      ],
+      "correcta": "o1"
+    },
+    "pistas": [],
+    "explicacion": "«Dar en el clavo» significa acertar. Irene identificó bien la causa del fallo; la frase no dice que lo provocara.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "LEN-LEXICO",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Lengua Castellana y Literatura: significado y uso de las palabras."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
     },
     "version": 1
   }

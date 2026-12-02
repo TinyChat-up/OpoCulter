@@ -9,6 +9,8 @@ struct PantallaRonda: View {
     let cerrar: () -> Void
 
     @State private var confirmarSalida = false
+    @State private var retoTransferenciaAbierto: RetoTransferenciaA1?
+    @State private var retosTransferenciaAbiertos: Set<String> = []
     /// Borrador táctil (05I §4): solo en Matemáticas; se borra al pasar de ítem. No cuenta como pista.
     @State private var verBorrador = false
     @State private var borrador = Data()
@@ -40,7 +42,9 @@ struct PantallaRonda: View {
                         .transition(Movimiento.transicion(reducir: reducir))
                 } else if let resumen = modelo.resumen {
                     PantallaResumen(resumen: resumen, nombreCompetencia: modelo.nombreCompetencia,
-                                    resultadoModo: textoModo, otraRonda: trasResultado { modelo.otraRonda() }, terminar: trasResultado(cerrar))
+                                    resultadoModo: textoModo, retoTransferencia: retoParaResumen,
+                                    abrirTransferencia: abrirRetoTransferencia,
+                                    otraRonda: trasResultado { modelo.otraRonda() }, terminar: trasResultado(cerrar))
                         .transition(Movimiento.transicion(reducir: reducir))
                 }
             case .vacia:
@@ -58,6 +62,9 @@ struct PantallaRonda: View {
                     .onAppear { altoPantalla = g.size.height }
                     .onChange(of: g.size.height) { _, nuevo in altoPantalla = nuevo }
             }
+        }
+        .sheet(item: $retoTransferenciaAbierto) { reto in
+            PantallaTransferenciaA1(reto: reto)
         }
         .sheet(isPresented: $verBorrador) {
             HojaBorrador(enunciado: modelo.itemActual?.enunciado ?? "", dibujo: $borrador)
@@ -98,6 +105,17 @@ struct PantallaRonda: View {
         }
         .onAppear { modelo.sonido = sonido }
         .onChange(of: modelo.fase) { _, nueva in if nueva == .resumen { entorno.rondaCompletada() } }
+    }
+
+    /// Solo se ofrece un reto relacionado con una competencia de los ejercicios de la ronda.
+    private var retoParaResumen: RetoTransferenciaA1? {
+        RetoTransferenciaA1.paraRonda(competencias: modelo.items.map(\.competencia),
+                                     semilla: modelo.semillaOrden, excluidos: retosTransferenciaAbiertos)
+    }
+
+    private func abrirRetoTransferencia(_ reto: RetoTransferenciaA1) {
+        retosTransferenciaAbiertos.insert(reto.id)
+        retoTransferenciaAbierto = reto
     }
 
     /// Resultado de la prueba de nivel o del Reto de bloque, para el resumen.
@@ -433,6 +451,8 @@ struct PantallaResumen: View {
     let nombreCompetencia: (String) -> String
     /// Resultado de la prueba de nivel o del Reto de bloque (Fase 05D).
     var resultadoModo: String? = nil
+    var retoTransferencia: RetoTransferenciaA1? = nil
+    var abrirTransferencia: ((RetoTransferenciaA1) -> Void)? = nil
     let otraRonda: () -> Void
     let terminar: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reducir
@@ -481,6 +501,11 @@ struct PantallaResumen: View {
                         .foregroundStyle(Paleta.textoSecundario)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("textoRacha")
+                }
+
+                if let retoTransferencia, let abrirTransferencia {
+                    EntradaTransferenciaA1(reto: retoTransferencia) { abrirTransferencia(retoTransferencia) }
+                        .accessibilityIdentifier("abrirTransferenciaDesdeRonda")
                 }
 
                 // Los botones van al final del contenido (no fijos), para que nada quede cortado.

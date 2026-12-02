@@ -230,6 +230,67 @@ extension Item {
         if let origen { return "id|" + origen }
         return claveGenerada.map { "gen|" + $0 } ?? "id|" + id
     }
+
+    /// Familia editorial: una preferencia de variedad, nunca una clave de deduplicación.
+    /// No usa la semilla ni la dificultad de una plantilla. Para estáticos, exige coincidencia
+    /// de competencia, objetivo, acción de respuesta y consigna (sin números).
+    var familiaEditorial: String {
+        if let partes = MotorGeneradores.partes(de: id) {
+            return "plantilla|" + (MotorGeneradores.ajuste(de: partes.plantilla)?.base ?? partes.plantilla)
+        }
+        let consigna = Self.normalizarFamilia(enunciado)
+        let objetivoEditorial = Self.normalizarFamilia(objetivo)
+        let representacion: String
+        switch payload {
+        case .fraccionBarras(let barra):
+            // Una barra de 12 partes para representar 3/4 no pide lo mismo que una de 4.
+            let representaEquivalencia: Bool
+            if let partes = barra.partes, let denominador = barra.fraccionObjetivo?.denominador {
+                representaEquivalencia = partes != denominador
+            } else {
+                representaEquivalencia = !(barra.particionesPermitidas ?? []).isEmpty
+            }
+            representacion = "\(barra.modo.rawValue)|\(representaEquivalencia)"
+        case .marcarTexto(let marca):
+            representacion = marca.unidad.rawValue
+        default:
+            representacion = ""
+        }
+        return "estatico|\(competencia)|\(mecanica.rawValue)|\(representacion)|\(objetivoEditorial)|\(consigna)"
+    }
+
+    private static func normalizarFamilia(_ texto: String) -> String {
+        let limpio = texto.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return limpio.replacingOccurrences(of: #"\d+(?:[.,]\d+)?"#, with: "#", options: .regularExpression)
+    }
+}
+
+/// Preferencia blanda: reutilizar una familia si el banco elegible no ofrece otra.
+/// Se conserva el orden (ya barajado con semilla) en los empates.
+struct VariedadEditorial {
+    private var usos: [String: Int] = [:]
+    private var ultima: String?
+
+    mutating func registrar(_ item: Item) {
+        let clave = item.familiaEditorial
+        usos[clave, default: 0] += 1
+        ultima = clave
+    }
+
+    func preferido(en elegibles: [Item]) -> Item? {
+        var mejor: Item?
+        var nota = (Int.max, Int.max)
+        for item in elegibles {
+            let clave = item.familiaEditorial
+            let candidata = (usos[clave, default: 0], clave == ultima ? 1 : 0)
+            if candidata < nota {
+                mejor = item
+                nota = candidata
+                if candidata.0 == 0 { break }
+            }
+        }
+        return mejor
+    }
 }
 
 extension Array where Element == Item {

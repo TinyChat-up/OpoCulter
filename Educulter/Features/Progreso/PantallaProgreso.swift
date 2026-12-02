@@ -271,11 +271,17 @@ struct PantallaProgreso: View {
 
     private var seccionPreguntas: some View {
         VStack(alignment: .leading, spacing: Espacio.xs) {
-            titulo("Preguntas disponibles")
-            Text(preguntas.map { "\($0.exacto ? "" : "Al menos ")\($0.total.formatted()) preguntas distintas" } ?? "Sin datos")
-                .font(.numerica(.title3)).foregroundStyle(Paleta.textoPrincipal)
-            Text("Solo cuenta el contenido revisado y aprobado. Crece con cada lote.")
-                .font(.footnote).foregroundStyle(Paleta.textoSecundario)
+            titulo("Banco de práctica")
+            if let preguntas {
+                Text("\(preguntas.estaticos.formatted()) ejercicios fijos")
+                    .font(.numerica(.title3)).foregroundStyle(Paleta.textoPrincipal)
+                Text("\(preguntas.exacto ? "" : "Al menos ")\(preguntas.generados.formatted()) variantes generadas. Cambian los datos para que puedas practicar sin memorizar la respuesta.")
+                    .font(.footnote).foregroundStyle(Paleta.textoSecundario)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("No se pudo cargar el recuento del banco.")
+                    .font(.footnote).foregroundStyle(Paleta.textoSecundario)
+            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("preguntasDisponibles")

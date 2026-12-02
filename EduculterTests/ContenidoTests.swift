@@ -13,10 +13,8 @@ struct ContenidoEmpaquetadoTests {
     @Test("El contenido del bundle se carga completo en Debug")
     func cargaCompleta() throws {
         let banco = try cargador.cargar(politica: .todos)
-        // 25 borradores de prueba + LEN.ORT (50 ítems y 5 tarjetas) + MAT.NUM (9 ítems y 2 tarjetas)
-        // + lote 03a: LEN.LEX (30 ítems y 4 tarjetas) y LEN.COM (19 ítems y 4 tarjetas).
-        // + 05G: LEN.COM.INFER.0004 (evidencia) y MAT.GEO.AREA.0001 (figura, borrador).
-        #expect(banco.numeroEstaticos == 135)
+        // Todo ítem estático aprobado o en borrador se incluye en el bundle de desarrollo.
+        #expect(banco.numeroEstaticos > 135)
         // Fase 05C: 8 plantillas de prueba (borrador) que siguen + 38 del lote 02 + 4 del lote 02b.
         // + 05G: 3 pasos de J46 y 6 niveles de J63.
         // + 05H: 24 de Editor, Fábrica, recursos y glosario.
@@ -55,21 +53,23 @@ struct ContenidoEmpaquetadoTests {
         #expect(release.plantillas.allSatisfy { $0.validacion.estado == .aprobado } && release.plantillas.count == 147)
         #expect(release.teoria.allSatisfy { $0.validacion.estado == .aprobado })
         #expect(release.simulacros.allSatisfy { $0.validacion.estado == .aprobado })
-        // Aprobado: LEN.ORT (50 ítems y 5 tarjetas), MAT.NUM (9 y 2), LEN.LEX (30 y 4) y LEN.COM (19 y 4,
-        // lote 03a; + LEN.COM.INFER.0004 en la 05G); ningún borrador. Lote 02: además, variantes de las plantillas aprobadas.
-        #expect(release.itemsEstaticos.count == 109)
-        #expect(release.itemsEstaticos.filter { $0.competencia.hasPrefix("LEN.ORT.") }.count == 50)
-        #expect(release.itemsEstaticos.filter { $0.competencia.hasPrefix("MAT.NUM.") }.count == 9)
-        #expect(release.itemsEstaticos.filter { $0.competencia.hasPrefix("LEN.LEX.") }.count == 30)
-        #expect(release.itemsEstaticos.filter { $0.competencia.hasPrefix("LEN.COM.") }.count == 20)
-        #expect(release.items.count > 108)
+        // Las incorporaciones editoriales deben estar en el bundle Release y no perder
+        // ítems previos. El recuento individual por área se verifica en RecuentoPrecalculadoTests.
+        let esperados = todos.itemsEstaticos.filter { $0.validacion.estado == .aprobado }
+        #expect(Set(release.itemsEstaticos.map(\.id)) == Set(esperados.map(\.id)))
+        #expect(release.itemsEstaticos.count > 109)
+        for bloque in ["LEN.ORT.", "LEN.LEX.", "MAT.NUM.", "MAT.POR."] {
+            #expect(release.itemsEstaticos.contains {
+                $0.competencia.hasPrefix(bloque) && $0.validacion.revisor == "dot-editorial"
+            }, "Debe cargarse el lote editorial de \(bloque)")
+        }
         #expect(release.teoria.filter { $0.competencia.hasPrefix("LEN.ORT.") }.count == 5)
         #expect(release.teoria.filter { $0.competencia.hasPrefix("MAT.NUM.") }.count == 5)
         #expect(release.teoria.filter { $0.competencia.hasPrefix("LEN.LEX.") }.count == 8)
         #expect(release.teoria.filter { $0.competencia.hasPrefix("LEN.COM.") }.count == 7)
         #expect(release.teoria.count == 64, "15 + las 9 del ANEXO B (05E parte 2) + las 36 del lote 06 + 3 de la 05K + 1 de la 05L")
         #expect(release.textos.count == 7)
-        #expect(release.items.allSatisfy { $0.validacion.revisor == "direccion" })
+        #expect(release.items.allSatisfy { ["direccion", "dot-editorial"].contains($0.validacion.revisor ?? "") })
         #expect(release.simulacros.isEmpty)
         #expect(todos.items.contains { $0.validacion.estado == .borrador })
         #expect(release.catalogo == todos.catalogo)

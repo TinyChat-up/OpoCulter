@@ -375,3 +375,95 @@ struct SesionSinDiagnosticoTests {
         #expect(r.tipo == .sesion(duracion: .cinco, foco: .mixto) && r.items.count == 8 && r.items.allSatisfy { $0.motivo == .nuevo })
     }
 }
+
+@Suite("Variedad editorial sin romper los motivos de práctica")
+struct VariedadEditorialTests {
+    private let comp = "MAT.NUM.PRUEBA"
+    private let ahora = Fx.fecha(2026, 12, 2)
+
+    private func pregunta(_ numero: Int, familia: String = "molde", competencia: String? = nil) -> Item {
+        let c = competencia ?? comp
+        var item = Fx.item("\(c).\(numero)", competencia: c, validacion: Fx.aprobado)
+        item.enunciado = "Completa \(familia) \(numero)."
+        return item
+    }
+
+    private func construirSesion(_ banco: BancoContenido, n: Int, vistos: [String: Date] = [:],
+                                 variantes: [ItemRonda] = [], huellasExcluidas: Set<String> = []) -> SesionDiaria {
+        ConstructorSesion(banco: banco).construir(
+            n: n, foco: .matematicas, estados: [comp: EstadoCompetencia(competenciaId: comp, escalera: .init(peldano: 2))],
+            remedios: [], plan: [comp], vistos: vistos, ahora: ahora, calendario: Fx.madrid, semilla: 21,
+            variantes: [(competencia: comp, items: variantes)], huellasExcluidas: huellasExcluidas)
+    }
+
+    @Test("Semilla y dificultad no convierten una plantilla en una familia nueva")
+    func generadas() {
+        let a = Fx.item("MAT.POR.CALC.G01#3")
+        let b = Fx.item("MAT.POR.CALC.G01@d5p3#34")
+        let c = Fx.item("MAT.POR.CALC.G02#3")
+        #expect(a.familiaEditorial == b.familiaEditorial)
+        #expect(a.huella != b.huella)
+        #expect(a.familiaEditorial != c.familiaEditorial)
+    }
+
+    @Test("Los estáticos distinguen el razonamiento y no cuentan números distintos como novedad")
+    func estaticas() throws {
+        let a = try #require(bancoAprobado.item(id: "MAT.NUM.FRAREP.0001"))
+        let b = try #require(bancoAprobado.item(id: "MAT.NUM.FRAREP.0002"))
+        let distinta = try #require(bancoAprobado.item(id: "MAT.NUM.FRAREP.0003"))
+        let equivalencia = try #require(bancoAprobado.item(id: "MAT.NUM.FRAEQ.0003"))
+        #expect(a.familiaEditorial == b.familiaEditorial)
+        #expect(a.familiaEditorial != distinta.familiaEditorial)
+        #expect(a.familiaEditorial != equivalencia.familiaEditorial)
+        #expect(a.huella != b.huella)
+    }
+
+    @Test("Sesión diaria y ronda escogen tres familias disponibles antes del tercer clon")
+    func dentroDelBloque() {
+        let items = (1...8).map { pregunta($0) } + [pregunta(9, familia: "diagrama"), pregunta(10, familia: "justificación")]
+        let banco = Fx.banco(items)
+        let s = construirSesion(banco, n: 6)
+        var rng = GeneradorConSemilla(semilla: 21)
+        let r = ConstructorRondas(banco: banco).construir(
+            estados: [comp: EstadoCompetencia(competenciaId: comp, escalera: .init(peldano: 2))],
+            rescate: ColaRescate(), enCurso: comp, vistos: [:], ahora: ahora, calendario: Fx.madrid, rng: &rng)
+        let familias: ([ItemRonda]) -> [String] = { rondas in
+            rondas.compactMap { banco.item(id: $0.itemId)?.familiaEditorial }
+        }
+        #expect(Set(familias(Array(s.items.prefix(3)))).count == 3)
+        #expect(Set(familias(r.items)).count == 3)
+        #expect(s.items.count == 6)
+        #expect(s.items.allSatisfy { $0.motivo == .nuevo })
+    }
+
+    @Test("Si solo queda un molde, se admiten variantes frescas sin cambiar de foco")
+    func escasez() {
+        let items = (1...8).map { pregunta($0) }
+        let vista = pregunta(9, familia: "diagrama")
+        let fuera = pregunta(1, familia: "lectura", competencia: "LEN.COM.ABC")
+        let banco = Fx.banco(items + [vista, fuera])
+        let s = construirSesion(banco, n: 6, vistos: [vista.id: ahora.addingTimeInterval(-1)])
+        #expect(s.items.count == 6)
+        #expect(Set(s.items.map(\.itemId)).count == 6)
+        #expect(s.items.allSatisfy { items.map(\.id).contains($0.itemId) })
+    }
+
+    @Test("Una variante conserva el motivo e impide que otra pregunta de la misma huella entre detrás")
+    func reservarVariante() {
+        let items = (1...8).map { pregunta($0) }
+        var variante = pregunta(9, familia: "diagrama")
+        variante.origen = items[0].id
+        let banco = Fx.banco(items + [variante])
+        let varianteRonda = ItemRonda(itemId: variante.id, motivo: .variante, sinAyudas: true)
+        let s = construirSesion(banco, n: 6, variantes: [varianteRonda])
+        let huellas = s.items.compactMap { banco.item(id: $0.itemId)?.huella }
+        #expect(s.items.first == varianteRonda)
+        #expect(!s.items.map(\.itemId).contains(items[0].id))
+        #expect(Set(huellas).count == s.items.count)
+
+        let bloqueada = construirSesion(banco, n: 6, variantes: [varianteRonda], huellasExcluidas: [variante.huella])
+        #expect(!bloqueada.items.contains { $0.motivo == .variante })
+        #expect(!bloqueada.items.map(\.itemId).contains(items[0].id))
+        #expect(!bloqueada.items.map(\.itemId).contains(variante.id))
+    }
+}
