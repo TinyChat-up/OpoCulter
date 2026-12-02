@@ -214,5 +214,185 @@
       "fecha": ""
     },
     "version": 1
+  },
+  {
+    "id": "MAT.OPE.POT.0001",
+    "competencia": "MAT.OPE.POT",
+    "peldano": 1,
+    "dificultad": 1,
+    "objetivo": "Relacionar una multiplicación repetida con la notación de potencia.",
+    "mecanica": "eleccion",
+    "enunciado": "¿Qué potencia representa 10 × 10 × 10?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "3¹⁰"
+        },
+        {
+          "id": "o2",
+          "texto": "10²"
+        },
+        {
+          "id": "o3",
+          "texto": "10³"
+        },
+        {
+          "id": "o4",
+          "texto": "10⁴"
+        }
+      ],
+      "correcta": "o3"
+    },
+    "pistas": [
+      "Cuenta cuántas veces aparece el 10 como factor."
+    ],
+    "explicacion": "La base es 10 y el exponente cuenta los factores iguales: hay tres dieces, así que es 10³.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-POTENCIAS",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.OPE.POT.0002",
+    "competencia": "MAT.OPE.POT",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Reconstruir un número a partir de sus potencias de diez.",
+    "mecanica": "numerico",
+    "enunciado": "Escribe como número entero: 4 × 10³ + 7 × 10¹.",
+    "payload": {
+      "respuesta": "4070",
+      "formato": "entero",
+      "tolerancia": 0,
+      "unidad": null
+    },
+    "pistas": [],
+    "explicacion": "4 × 1 000 son 4 000 y 7 × 10 son 70. Al sumar, queda 4 070: el 0 ocupa las centenas y las unidades.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-POTENCIAS",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.OPE.POT.0003",
+    "competencia": "MAT.OPE.POT",
+    "peldano": 4,
+    "dificultad": 5,
+    "objetivo": "Verificar una equivalencia al compensar el coeficiente y el exponente.",
+    "mecanica": "eleccion",
+    "enunciado": "¿Qué pareja de expresiones tiene el mismo valor?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "0,048 × 10⁵ y 48 × 10²"
+        },
+        {
+          "id": "o2",
+          "texto": "0,048 × 10⁵ y 48 × 10³"
+        },
+        {
+          "id": "o3",
+          "texto": "0,048 × 10⁴ y 48 × 10²"
+        },
+        {
+          "id": "o4",
+          "texto": "0,48 × 10⁵ y 48 × 10²"
+        }
+      ],
+      "correcta": "o1"
+    },
+    "pistas": [],
+    "explicacion": "0,048 × 10⁵ = 4 800 y 48 × 10² = 4 800. Al multiplicar el primer coeficiente por 1 000, hay que dividir la potencia por 1 000 para conservar el valor.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-POTENCIAS",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.OPE.POT.0004",
+    "competencia": "MAT.OPE.POT",
+    "peldano": 5,
+    "dificultad": 6,
+    "objetivo": "Despejar e interpretar un exponente en una igualdad con potencias de diez.",
+    "mecanica": "numerico",
+    "enunciado": "¿Qué exponente entero n hace verdadera esta igualdad? 6 × 10ⁿ − 2 × 10⁴ = 580000.",
+    "payload": {
+      "respuesta": "5",
+      "formato": "entero",
+      "tolerancia": 0,
+      "unidad": null
+    },
+    "pistas": [],
+    "explicacion": "2 × 10⁴ = 20 000. Al sumarlo a ambos lados, 6 × 10ⁿ = 600 000. Dividimos entre 6: 10ⁿ = 100 000 = 10⁵. Por tanto, n = 5.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-POTENCIAS",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
   }
 ]

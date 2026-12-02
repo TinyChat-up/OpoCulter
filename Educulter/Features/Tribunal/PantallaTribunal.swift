@@ -55,7 +55,7 @@ struct PantallaTribunal: View {
                     seccion("Convocatorias anteriores") {
                         ForEach(convocatorias) { e in
                             let libre = acceso.permitido(.convocatoriasAnteriores)
-                            let filaConvocatoria = fila(e.nombre, detalle: "Reproducción literal · Comunidad de Madrid", icono: "building.columns",
+                            let filaConvocatoria = fila(e.nombre, detalle: "Prueba de la Comunidad de Madrid", icono: "building.columns",
                                                         estado: e.completo ? "Modo examen" : "Solo repaso", bloqueada: !libre)
                             Group {
                                 if libre {
@@ -326,7 +326,16 @@ struct PantallaConvocatoria: View {
             VStack(alignment: .leading, spacing: Espacio.l) {
                 Text("Convocatoria \(examen.nombre)").font(.exhibicion(.title2))
                 Text(examen.cita).font(.footnote).fixedSize(horizontal: false, vertical: true)
-                if let url = URL(string: examen.fuente) { Link("Cuadernillo oficial (Comunidad de Madrid)", destination: url).font(.footnote.weight(.semibold)) }
+                if let url = URL(string: examen.fuente) {
+                    Link(destination: url) {
+                        Label(url.pathExtension.lowercased() == "pdf"
+                              ? "Abrir PDF oficial para imprimir" : "Descargar archivo oficial para imprimir",
+                              systemImage: "doc")
+                    }
+                    .buttonStyle(EstiloBotonSecundario())
+                    .accessibilityHint("Abre el cuadernillo original de la Comunidad de Madrid")
+                    .accessibilityIdentifier("abrirPDFOficial")
+                }
                 if examen.completo {
                     BotonPrincipal(titulo: "Hacer el examen (\(examen.duracionMin) min)", icono: "doc.text", acento: Paleta.primario, accion: empezar)
                         .disabled(bloqueado)

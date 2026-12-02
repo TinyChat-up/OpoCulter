@@ -64,5 +64,365 @@
       "fecha": ""
     },
     "version": 1
+  },
+  {
+    "id": "MAT.DIV.MCM.0001",
+    "competencia": "MAT.DIV.MCM",
+    "peldano": 1,
+    "dificultad": 1,
+    "objetivo": "Reconocer el mínimo común múltiplo en dos listas de múltiplos.",
+    "mecanica": "eleccion",
+    "enunciado": "¿Cuál es el primer múltiplo positivo que comparten 4 y 6?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "8"
+        },
+        {
+          "id": "o2",
+          "texto": "12"
+        },
+        {
+          "id": "o3",
+          "texto": "18"
+        },
+        {
+          "id": "o4",
+          "texto": "24"
+        }
+      ],
+      "correcta": "o2"
+    },
+    "pistas": [
+      "Escribe los múltiplos de cada número desde el menor positivo y busca la primera coincidencia."
+    ],
+    "explicacion": "Los múltiplos positivos de 4 empiezan en 4, 8, 12; los de 6, en 6, 12. El primer número común es 12.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-MCM",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.DIV.MCM.0002",
+    "competencia": "MAT.DIV.MCM",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Aplicar el mínimo común múltiplo sin ayuda en un problema de periodicidad.",
+    "mecanica": "numerico",
+    "enunciado": "Dos alarmas suenan a la vez. A partir de ese momento, una se activa cada 14 minutos y la otra cada 21. ¿Tras cuántos minutos sonarán juntas por primera vez?",
+    "payload": {
+      "respuesta": "42",
+      "formato": "entero",
+      "tolerancia": 0,
+      "unidad": null
+    },
+    "pistas": [],
+    "explicacion": "La primera alerta necesita 3 intervalos de 14 minutos y la segunda, 2 de 21. Antes de 42 las listas no coinciden. El mínimo común múltiplo es 42.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-MCM",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.DIV.MCM.0003",
+    "competencia": "MAT.DIV.MCM",
+    "peldano": 4,
+    "dificultad": 5,
+    "objetivo": "Justificar el mínimo común múltiplo usando los exponentes máximos.",
+    "mecanica": "eleccion",
+    "enunciado": "¿Qué cálculo demuestra que 72 es el mínimo común múltiplo de 18 y 24?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "2 × 3"
+        },
+        {
+          "id": "o2",
+          "texto": "2³ × 3²"
+        },
+        {
+          "id": "o3",
+          "texto": "2³ × 3"
+        },
+        {
+          "id": "o4",
+          "texto": "2⁴ × 3²"
+        }
+      ],
+      "correcta": "o2"
+    },
+    "pistas": [],
+    "explicacion": "18 = 2 × 3² y 24 = 2³ × 3. Todo múltiplo común debe contener al menos tres doses y dos treses. Su producto, 72, es el menor que cumple ambas condiciones.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-MCM",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.DIV.MCM.0004",
+    "competencia": "MAT.DIV.MCM",
+    "peldano": 5,
+    "dificultad": 6,
+    "objetivo": "Determinar una coincidencia periódica en una ventana temporal posterior.",
+    "mecanica": "numerico",
+    "enunciado": "Tres balizas se encienden juntas en el minuto 0. Luego se encienden cada 8, 12 y 18 minutos, respectivamente. ¿En qué minuto se encenderán juntas por primera vez después del minuto 100?",
+    "payload": {
+      "respuesta": "144",
+      "formato": "entero",
+      "tolerancia": 0,
+      "unidad": null
+    },
+    "pistas": [],
+    "explicacion": "El mínimo común múltiplo de 8, 12 y 18 es 2³ × 3² = 72. Coinciden en los minutos 72, 144, 216… El primero después de 100 es 144.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-MCM",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.DIV.REGLAS.0001",
+    "competencia": "MAT.DIV.REGLAS",
+    "peldano": 1,
+    "dificultad": 1,
+    "objetivo": "Reconocer el criterio de divisibilidad por 5.",
+    "mecanica": "eleccion",
+    "enunciado": "¿Cuál de estos números es divisible por 5?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "32"
+        },
+        {
+          "id": "o2",
+          "texto": "34"
+        },
+        {
+          "id": "o3",
+          "texto": "38"
+        },
+        {
+          "id": "o4",
+          "texto": "45"
+        }
+      ],
+      "correcta": "o4"
+    },
+    "pistas": [
+      "Fíjate en la última cifra de cada número."
+    ],
+    "explicacion": "Un número es divisible por 5 si su última cifra es 0 o 5. Solo 45 cumple esa condición.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-DIVISIBILIDAD",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.DIV.REGLAS.0002",
+    "competencia": "MAT.DIV.REGLAS",
+    "peldano": 3,
+    "dificultad": 3,
+    "objetivo": "Hallar una cifra aplicando el criterio del 9.",
+    "mecanica": "numerico",
+    "enunciado": "¿Qué cifra debe ir en el hueco de 4□52 para que el número sea divisible por 9?",
+    "payload": {
+      "respuesta": "7",
+      "formato": "entero",
+      "tolerancia": 0,
+      "unidad": null
+    },
+    "pistas": [],
+    "explicacion": "Las cifras conocidas suman 4 + 5 + 2 = 11. El único múltiplo de 9 alcanzable al añadir una sola cifra es 18, así que falta un 7.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-DIVISIBILIDAD",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.DIV.REGLAS.0003",
+    "competencia": "MAT.DIV.REGLAS",
+    "peldano": 4,
+    "dificultad": 5,
+    "objetivo": "Contrastar simultáneamente los criterios de divisibilidad por 4 y por 9.",
+    "mecanica": "eleccion",
+    "enunciado": "¿Cuál de estos números es divisible a la vez por 4 y por 9?",
+    "payload": {
+      "opciones": [
+        {
+          "id": "o1",
+          "texto": "234"
+        },
+        {
+          "id": "o2",
+          "texto": "352"
+        },
+        {
+          "id": "o3",
+          "texto": "216"
+        },
+        {
+          "id": "o4",
+          "texto": "414"
+        }
+      ],
+      "correcta": "o3"
+    },
+    "pistas": [],
+    "explicacion": "216 acaba en 16, múltiplo de 4, y suma 9. 352 supera solo la prueba del 4; 234 y 414 superan solo la del 9.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-DIVISIBILIDAD",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
+  },
+  {
+    "id": "MAT.DIV.REGLAS.0004",
+    "competencia": "MAT.DIV.REGLAS",
+    "peldano": 5,
+    "dificultad": 6,
+    "objetivo": "Buscar el menor número que cumple dos criterios de divisibilidad.",
+    "mecanica": "numerico",
+    "enunciado": "Completa el número 7□4□. ¿Cuál es el menor entero de esa forma que es divisible por 4 y por 9? Escribe las cuatro cifras.",
+    "payload": {
+      "respuesta": "7344",
+      "formato": "entero",
+      "tolerancia": 0,
+      "unidad": null
+    },
+    "pistas": [],
+    "explicacion": "Las dos últimas cifras pueden ser 40, 44 o 48. La suma de cifras debe ser 18 o 27. Resultan 7740, 7344 y 7848, respectivamente; el menor es 7344.",
+    "erroresHabituales": [],
+    "referencia": {
+      "tipoPregunta": "MAT-DIVISIBILIDAD",
+      "examenes": [],
+      "normativa": "Decreto 61/2022 (Comunidad de Madrid), Matemáticas: sentido numérico."
+    },
+    "procedencia": {
+      "tipo": "original",
+      "autorTexto": null,
+      "anioMuerteAutor": null,
+      "fuente": null,
+      "licencia": "propia",
+      "notas": "Ejercicio original para EduCulter; no reproduce un enunciado oficial."
+    },
+    "validacion": {
+      "estado": "aprobado",
+      "revisor": "dot-editorial",
+      "fecha": "2026-12-02"
+    },
+    "version": 1
   }
 ]

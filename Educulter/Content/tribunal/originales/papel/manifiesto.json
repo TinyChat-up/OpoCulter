@@ -1,0 +1,22 @@
+{
+  "SIM.DEMO.01": {
+    "revision": 1,
+    "sha256Datos": "78c23a521ed06dc25e536e3053c615145de6e602e3e6fc97fbe6860a441e4197",
+    "sha256PDF": "9304d5f209396f73773a5595c1ba5c27dafdf8c3f46967238f4a18426d1f0c36"
+  },
+  "SIM.OR.01": {
+    "revision": 1,
+    "sha256Datos": "7bd5433c74f9d73bdaab4b377dac485081a531d37a18611891918528e15bf6f1",
+    "sha256PDF": "63faa30f2dfaf93cfa5f536aeaa28e09f1ba26d62357f7dee9b74ee033f1f3f9"
+  },
+  "SIM.OR.02": {
+    "revision": 1,
+    "sha256Datos": "1b068fef7e96b1788fd2b56dc9265ebdf83020be973563e6c7837d8288ea1725",
+    "sha256PDF": "c92d430f40ce9b7ae6fed5428e83188b561006f5167b5bc2214df023aac8493c"
+  },
+  "SIM.OR.03": {
+    "revision": 1,
+    "sha256Datos": "775c5811144223a3f68d41b06630db1e545e92f779275ed21e1b5618f8210e51",
+    "sha256PDF": "64b37f704d1530ebc71d6f1d9c622c6ac1fcc06ebdf0501ce463b814f8bb7387"
+  }
+}

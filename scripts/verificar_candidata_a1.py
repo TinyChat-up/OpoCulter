@@ -2,6 +2,7 @@
 """Verifica EduCulter desde Linux o macOS. No firma, archiva ni distribuye."""
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -65,6 +66,27 @@ def verificar_transferencia():
     print(f"Transferencia: {len(ids)} retos con IDs únicos y competencias válidas.", flush=True)
 
 
+def verificar_papel():
+    originales = CONTENIDO / "tribunal" / "originales"
+    papel = originales / "papel"
+    catalogo = leer(originales / "Catalogo-tribunal.json")["simulacros"]
+    manifiesto = leer(papel / "manifiesto.json")
+    ids = {e["id"] for e in catalogo}
+    exigir(set(manifiesto) == ids and {ruta.stem for ruta in papel.glob("*.pdf")} == ids,
+           "Falta un cuadernillo o hay un PDF sobrante.")
+    for entrada in catalogo:
+        identificador = entrada["id"]
+        m = manifiesto[identificador]
+        datos = (originales / entrada["datos"]).read_bytes()
+        pdf = (papel / (identificador + ".pdf")).read_bytes()
+        exigir(m["revision"] == entrada["revision"]
+               and m["sha256Datos"] == entrada["sha256Datos"] == hashlib.sha256(datos).hexdigest(),
+               f"{identificador}: PDF vinculado a otros datos o a otra revisión.")
+        exigir(pdf.startswith(b"%PDF-") and m["sha256PDF"] == hashlib.sha256(pdf).hexdigest(),
+               f"{identificador}: PDF manipulado o dañado.")
+    print(f"Papel: {len(ids)} PDF verificados contra sus fuentes y su manifiesto.", flush=True)
+
+
 def ejecutar():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--simulador", metavar="DESTINO", help="En un Mac con Xcode, añade la batería iOS. Pasa un destino de xcodebuild.")
@@ -73,6 +95,7 @@ def ejecutar():
         subprocess.run([sys.executable, str(RAIZ / "scripts" / nombre)], cwd=RAIZ, check=True)
     verificar_banco()
     verificar_transferencia()
+    verificar_papel()
     if not opciones.simulador:
         print("Validación de datos completada. No se ha compilado ni ejecutado la app iOS.", flush=True)
         return
