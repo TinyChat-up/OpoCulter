@@ -104,14 +104,39 @@ struct ConstructorSesion: Sendable {
         let esReciente: (String) -> Bool = { id in vistos[id].map { ahora.timeIntervalSince($0) < config.segundosSinRepetir } ?? false }
         // Preguntas con variante de mecánica vistas hoy o ayer (05H): fuera.
         var usados = Set<String>(), huellas = huellasExcluidas
-        func tomar(_ candidatos: [Item], _ cuantos: Int) -> [Item] {
+        var variedad = VariedadEditorial()
+
+        // Reserva solo lo que se incorpora al bloque definitivo (puede cambiar al agrupar un juego).
+        func confirmar(_ items: [Item]) -> Bool {
+            let ids = Set(items.map(\.id))
+            let claves = Set(items.map(banco.huella))
+            guard ids.count == items.count, claves.count == items.count,
+                  usados.isDisjoint(with: ids), huellas.isDisjoint(with: claves) else { return false }
+            usados.formUnion(ids)
+            huellas.formUnion(claves)
+            for i in items { variedad.registrar(i) }
+            return true
+        }
+
+        func resolver(_ rondas: [ItemRonda]) -> [Item]? {
+            let items = rondas.compactMap { banco.item(id: $0.itemId) }
+            return items.count == rondas.count ? items : nil
+        }
+
+        func tomar(_ candidatos: [Item], _ cuantos: Int, variar: Bool = true) -> [Item] {
             var r: [Item] = []
-            let ordenados = candidatos.sorted { $0.id < $1.id }.shuffled(using: &rng)
+            var ids = usados, claves = huellas
+            var preferencia = variedad
+            var pendientes = candidatos.sorted { $0.id < $1.id }.shuffled(using: &rng)
             for permitirRecientes in [false, true] {
-                for i in ordenados where r.count < cuantos && (permitirRecientes || !esReciente(i.id)) {
-                    guard !usados.contains(i.id), !huellas.contains(banco.huella(i)) else { continue }
-                    usados.insert(i.id)
-                    huellas.insert(banco.huella(i))
+                pendientes.removeAll { ids.contains($0.id) || claves.contains(banco.huella($0)) }
+                while r.count < cuantos {
+                    let elegibles = pendientes.filter { permitirRecientes || !esReciente($0.id) }
+                    guard let i = variar ? preferencia.preferido(en: elegibles) : elegibles.first else { break }
+                    ids.insert(i.id)
+                    claves.insert(banco.huella(i))
+                    pendientes.removeAll { $0.id == i.id || banco.huella($0) == banco.huella(i) }
+                    preferencia.registrar(i)
                     r.append(i)
                 }
             }
@@ -126,8 +151,8 @@ struct ConstructorSesion: Sendable {
             if r.error.remedio.esEstatico {
                 // Remedio estático (05J): ítems estáticos aprobados de la competencia.
                 let candidatos = r.error.remedio.items?.compactMap { banco.item(id: $0) }.filter { $0.validacion.estado == .aprobado } ?? []
-                let items = tomar(candidatos, min(Self.tamanoBloque, cupo))
-                guard !items.isEmpty else { continue }
+                let items = tomar(candidatos, min(Self.tamanoBloque, cupo), variar: false)
+                guard !items.isEmpty, confirmar(items) else { continue }
                 cupo -= items.count
                 remediosPendientes.append(Unidad(items.map { ItemRonda(itemId: $0.id, motivo: .remedio, errorId: r.error.id) },
                                                  competencia: r.error.competencia, tipo: .remedio))
@@ -135,18 +160,20 @@ struct ConstructorSesion: Sendable {
             }
             guard let p = banco.plantilla(id: r.error.remedio.plantilla ?? "") else { continue }
             let ajustada = MotorGeneradores.ajustada(p, dificultad: min(max(r.dificultad, 1), 6))
-            let items = tomar(banco.variantes(de: ajustada), min(Self.tamanoBloque, cupo))
-            guard !items.isEmpty else { continue }
+            let items = tomar(banco.variantes(de: ajustada), min(Self.tamanoBloque, cupo), variar: false)
+            guard !items.isEmpty, confirmar(items) else { continue }
             cupo -= items.count
             remediosPendientes.append(Unidad(items.map { ItemRonda(itemId: $0.id, motivo: .remedio, errorId: r.error.id) },
                                              competencia: p.competencia, tipo: .remedio))
         }
         // Variantes sin ayudas de los juegos (05G §2): un bloque por competencia, tras los remedios.
-        for v in variantes where enFoco(v.competencia) && !v.items.isEmpty && v.items.count <= n {
+        var ocupadoRemedios = remediosPendientes.reduce(0) { $0 + $1.items.count }
+        for v in variantes where enFoco(v.competencia) && !v.items.isEmpty && v.items.count <= n - ocupadoRemedios {
+            // Si el bloque incluye una pregunta ya reservada, no mostrar una actividad incompleta.
+            guard let items = resolver(v.items), confirmar(items) else { continue }
             remediosPendientes.append(Unidad(v.items, competencia: v.competencia, tipo: .variante))
-            for i in v.items { usados.insert(i.itemId) }
+            ocupadoRemedios += items.count
         }
-        let ocupadoRemedios = remediosPendientes.reduce(0) { $0 + $1.items.count }
 
         // 3 (se reserva antes del repaso). Plan de lo nuevo con contenido.
         let planValido = plan.filter { enFoco($0) && banco.tieneItems(competencia: $0, peldanoMaximo: config.peldanoMaximoEnRonda) }
@@ -169,7 +196,9 @@ struct ConstructorSesion: Sendable {
         var enCurso: String?
 
         func siguienteRemedio(relajar: Bool) -> Unidad? {
-            guard let i = remediosPendientes.firstIndex(where: { relajar || Self.cabe($0, tras: secuencia, mixto: foco == .mixto) }) else { return nil }
+            guard let i = remediosPendientes.firstIndex(where: {
+                $0.items.count <= n - colocados && (relajar || Self.cabe($0, tras: secuencia, mixto: foco == .mixto))
+            }) else { return nil }
             return remediosPendientes.remove(at: i)
         }
         func siguienteRepaso(relajar: Bool) -> Unidad? {
@@ -180,7 +209,8 @@ struct ConstructorSesion: Sendable {
                 let prueba = Unidad([ItemRonda(itemId: "", motivo: .repaso)], competencia: c, tipo: .repaso)
                 guard relajar || Self.cabe(prueba, tras: secuencia, mixto: foco == .mixto) else { continue }
                 guard let e = estados[c] else { agotadas.insert(c); continue }
-                guard let i = tomar(rondas.candidatos(competencia: c, peldano: e.escalera.peldano), 1).first else {
+                guard let i = tomar(rondas.candidatos(competencia: c, peldano: e.escalera.peldano), 1).first,
+                      confirmar([i]) else {
                     agotadas.insert(c)
                     continue
                 }
@@ -201,17 +231,24 @@ struct ConstructorSesion: Sendable {
                 let items = tomar(rondas.candidatos(competencia: c, peldano: peldano), cuantos)
                 colaNuevo.remove(at: k)
                 guard !items.isEmpty else { continue }
+                // Conserva la progresión de dificultad y el orden mixto en caso de empate.
+                let orden = items.enumerated().sorted { ($0.element.dificultad, $0.offset) < ($1.element.dificultad, $1.offset) }
+                let base = orden.map { ItemRonda(itemId: $0.element.id, motivo: .nuevo) }
+                var bloque = ActividadesJuego.agrupar(base, competencia: c, banco: banco)
+
+                if peldano == Peldano.descubre.rawValue, bloque.count >= 2 {
+                    bloque = EjemplosResueltos.aplicar(bloque, competencia: c, banco: banco, excluir: usados,
+                                                      huellasExcluidas: huellas, rng: &rng)
+                }
+                let confirmado = resolver(bloque).map { !$0.isEmpty && confirmar($0) } ?? false
+                if !confirmado {
+                    // Si alguna sustitución coincide con otra reserva, no partir la actividad J46.
+                    let respaldo = orden.map(\.element).filter { $0.juego != ActividadesJuego.j46 }
+                    guard !respaldo.isEmpty, confirmar(respaldo) else { continue }
+                    bloque = respaldo.map { ItemRonda(itemId: $0.id, motivo: .nuevo) }
+                }
                 if vuelta + 1 < 3 { colaNuevo.append((c, vuelta + 1)) }
                 enCurso = enCurso ?? c
-                var bloque = items.sorted { ($0.dificultad, $0.id) < ($1.dificultad, $1.id) }.map { ItemRonda(itemId: $0.id, motivo: .nuevo) }
-                // J46: el bloque pasa a ser la actividad completa sobre un mismo texto (05G §6).
-                bloque = ActividadesJuego.agrupar(bloque, competencia: c, banco: banco)
-                for i in bloque { usados.insert(i.itemId) }
-                // Peldaño 1 (Descubrir): el bloque empieza con un ejemplo resuelto y su gemelo (§5).
-                if peldano == Peldano.descubre.rawValue, bloque.count >= 2 {
-                    bloque = EjemplosResueltos.aplicar(bloque, competencia: c, banco: banco, excluir: usados, rng: &rng)
-                    for i in bloque { usados.insert(i.itemId); if let x = banco.item(id: i.itemId) { huellas.insert(banco.huella(x)) } }
-                }
                 return Unidad(bloque, competencia: c, tipo: .nuevo)
             }
             return nil

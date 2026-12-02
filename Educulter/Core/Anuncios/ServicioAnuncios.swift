@@ -14,15 +14,15 @@ protocol ProveedorAnuncios: AnyObject {
     var opcionesPrivacidadRequeridas: Bool { get }
     /// Actualiza el consentimiento y, si hace falta, muestra el formulario de UMP. `eee` (solo Debug)
     /// fuerza la geografía de depuración del EEE.
-    func actualizarConsentimiento(eee: Bool) async
+    func actualizarConsentimiento(eee: Bool) async -> Bool
     /// Pide el permiso de seguimiento (ATT) si aún no se ha pedido.
     func pedirPermisoSeguimiento() async
     /// Inicializa el SDK (una vez).
     func iniciar() async
     /// Carga un intersticial (si no hay ya uno).
     func cargar(_ bloque: String) async
-    /// Presenta el intersticial cargado. `false` si no hay ninguno o no se puede presentar.
-    func presentar(alCerrar: @escaping @MainActor () -> Void) -> Bool
+    /// Presenta el intersticial cargado. Devuelve false si no inicia; alCerrar indica si se mostró.
+    func presentar(alCerrar: @escaping @MainActor (Bool) -> Void) -> Bool
     func abrirOpcionesPrivacidad() async
 }
 
@@ -68,6 +68,9 @@ final class ServicioAnuncios {
     @ObservationIgnored private let reloj: any Reloj
     @ObservationIgnored private let conexion: any MonitorConexion
     @ObservationIgnored private var preparando = false
+    @ObservationIgnored private var sdkListo = false
+    @ObservationIgnored private var presentando = false
+    @ObservationIgnored private var editandoPrivacidad = false
     /// Solo Debug: geografía de depuración EEE para ver el formulario de UMP.
     @ObservationIgnored var depuracionEEE = false
 
@@ -101,7 +104,7 @@ final class ServicioAnuncios {
     #endif
 
     var entorno: EntornoAnuncio {
-        EntornoAnuncio(premium: acceso.premium, conectado: conexion.conectado, consentimiento: proveedor.puedePedirAnuncios,
+        EntornoAnuncio(premium: acceso.premium, conectado: conexion.conectado, consentimiento: !editandoPrivacidad && consentimientoActualizado && proveedor.puedePedirAnuncios,
                        identificadores: identificadores.validos, cargado: proveedor.cargado)
     }
 
@@ -114,46 +117,66 @@ final class ServicioAnuncios {
     /// consentimiento (UMP, con su formulario si hace falta), pide ATT si UMP permite anuncios,
     /// inicializa el SDK y precarga el primer intersticial. Nunca dentro de una ronda.
     func prepararEnInicio() async {
-        guard activos, !preparando, !consentimientoActualizado else { return }
+        guard activos, conexion.conectado, !preparando, !consentimientoActualizado else { return }
         preparando = true
         defer { preparando = false }
-        await proveedor.actualizarConsentimiento(eee: depuracionEEE)
+        guard await proveedor.actualizarConsentimiento(eee: depuracionEEE), !Task.isCancelled else { return }
         consentimientoActualizado = true
-        guard proveedor.puedePedirAnuncios else { return }
+        guard activos, proveedor.puedePedirAnuncios else { return }
         await proveedor.pedirPermisoSeguimiento()
-        await proveedor.iniciar()
+        await inicializarSiProcede()
         await precargar()
+    }
+
+    private func inicializarSiProcede() async {
+        guard activos, !sdkListo, proveedor.puedePedirAnuncios else { return }
+        await proveedor.iniciar()
+        sdkListo = true
     }
 
     /// Carga el siguiente intersticial si puede haber anuncios.
     func precargar() async {
-        guard activos, consentimientoActualizado, proveedor.puedePedirAnuncios, conexion.conectado, !proveedor.cargado else { return }
+        guard activos, sdkListo, !editandoPrivacidad, consentimientoActualizado, proveedor.puedePedirAnuncios, conexion.conectado, !proveedor.cargado else { return }
         await proveedor.cargar(identificadores.intersticial)
     }
 
-    /// El usuario pulsa «Continuar» en el resultado de una ronda (o de una pantalla del Tribunal):
-    /// la ronda cuenta y, si la política lo permite, sale un intersticial; `seguir` se llama al
-    /// cerrarlo, o en el acto si no hay anuncio (nunca se espera a que cargue).
+    /// Solo cuenta rondas de práctica terminadas. «Terminar» sale inmediatamente.
+    /// Si el proveedor no está listo o falla la presentación, nunca se espera a la red.
     func continuar(_ momento: MomentoAnuncio, seguir: @escaping @MainActor () -> Void) {
+        guard !presentando else { return }
         let ahora = reloj.ahora
-        if momento == .continuarTrasRonda {
+        if momento == .continuarTrasRonda || momento == .terminarTrasRonda {
             registro = politica.rondaTerminada(registro, premium: acceso.premium, ahora: ahora)
         }
         let decision = politica.decidir(momento, registro: registro, entorno: entorno, ahora: ahora)
-        if decision == .mostrar, proveedor.presentar(alCerrar: { [weak self] in
-            seguir()
-            Task { await self?.precargar() }
-        }) {
-            registro = politica.anuncioMostrado(registro, ahora: ahora)
-        } else {
-            if decision == .no(.noCargado) { Task { await precargar() } }
-            seguir()
-        }
         guardarRegistro()
+        if decision == .mostrar {
+            presentando = true
+            if proveedor.presentar(alCerrar: { [weak self] seMostro in
+                guard let self, self.presentando else { return }
+                self.presentando = false
+                if seMostro {
+                    self.registro = self.politica.anuncioMostrado(self.registro, ahora: ahora)
+                    self.guardarRegistro()
+                }
+                seguir()
+                Task { await self.precargar() }
+            }) { return }
+            presentando = false
+            Task { await precargar() }
+        } else if decision == .no(.noCargado) {
+            Task { await precargar() }
+        }
+        seguir()
     }
 
     func abrirOpcionesPrivacidad() async {
+        guard opcionesPrivacidadRequeridas, !editandoPrivacidad else { return }
+        editandoPrivacidad = true
         await proveedor.abrirOpcionesPrivacidad()
+        editandoPrivacidad = false
+        await inicializarSiProcede()
+        await precargar()
     }
 
     private func guardarRegistro() {

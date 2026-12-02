@@ -1,8 +1,10 @@
 # Estado del proyecto
 
-**Fase actual:** 07 (calidad y TestFlight) · **Terminada y fusionada en `main`**. Sin subir a TestFlight: falta la membresía de Apple Developer.
-**Siguiente:** beta con opositores (en cuanto haya membresía y app en App Store Connect) y después la fase 08 (ficha de la App Store).
-**Última actualización:** 2026-11-30
+## Candidata A1 · 2 de diciembre de 2026
+
+[PR #1](https://github.com/TinyChat-up/OpoCulter/pull/1) en borrador, sin fusionar. Esta candidata añade práctica escalonada, retos libres de transferencia, cuadernillos A4 y un cambio de monetización: un único Premium (Tribunal completo y sin anuncios), con publicidad limitada en la práctica gratis. Sustituye la propuesta de dos suscripciones descrita en fases históricas.
+
+La validación de datos y el análisis sintáctico no sustituyen compilar ni probar la app. El próximo paso en esta rama es [probar en el simulador de Xcode](docs/beta/PUESTA_EN_MARCHA_XCODE.md). La validación antigua en un iPhone o de un archive no corresponde a esta candidata. No se ha subido a TestFlight, registrado el producto ni activado publicidad real.
 
 ## Fase 07 — Resultado
 

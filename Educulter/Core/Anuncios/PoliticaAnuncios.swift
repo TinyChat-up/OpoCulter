@@ -2,11 +2,11 @@ import Foundation
 
 /// Momento en que la app podría mostrar un anuncio. Solo `continuarTrasRonda` lo permite.
 enum MomentoAnuncio: Sendable, Equatable {
-    /// El usuario pulsa «Continuar» en el resultado de una ronda terminada.
+    /// El usuario pulsa «Otra ronda» al terminar y revisar el resultado.
     case continuarTrasRonda
     /// Cualquier pantalla del Tribunal (incluidas las rondas de «Por bloques»).
     case tribunal
-    case aperturaApp, mitadRonda, bienvenida, diagnostico
+    case terminarTrasRonda, aperturaApp, mitadRonda, bienvenida, diagnostico
 }
 
 /// Registro persistente de los anuncios: primera apertura, rondas desde el último y los del día.
@@ -18,6 +18,8 @@ struct RegistroAnuncios: Codable, Sendable, Equatable {
     /// Día natural del contador diario y anuncios mostrados ese día.
     var dia: Int?
     var anunciosDia = 0
+    /// Opcional para leer registros anteriores a la pausa mínima.
+    var ultimoAnuncio: Date?
 
     init(primeraApertura: DiaCivil) {
         self.primeraApertura = primeraApertura.clave
@@ -42,16 +44,17 @@ struct EntornoAnuncio: Sendable, Equatable {
 ///
 /// - Nunca para Premium.
 /// - Nunca los 2 primeros días naturales desde la primera apertura (desde el día 3, sí).
-/// - Solo al pulsar «Continuar» en el resultado de una ronda terminada; nunca al abrir la app, a
-///   mitad de ronda, en la bienvenida ni en el Tribunal.
+/// - Solo al pulsar «Otra ronda» tras leer el resultado. «Terminar» suma la ronda, pero sale
+///   sin anuncio. Nunca al abrir, durante una corrección, en el diagnóstico ni en el Tribunal.
 /// - Uno cada 2 rondas terminadas desde el último (solo cuentan las rondas del día 3 en adelante).
-/// - Como mucho 4 al día (día natural, zona horaria del dispositivo).
+/// - Como mucho 2 al día y un mínimo de 10 minutos entre anuncios reales.
 /// - Sin conexión, sin consentimiento o con identificadores pendientes, ninguno.
 /// - Si no está cargado, no se espera: se sigue sin anuncio (y la ronda sigue contando).
 struct PoliticaAnuncios: Sendable {
     static let diasDeGracia = 2
     static let rondasPorAnuncio = 2
-    static let maximoDiario = 4
+    static let maximoDiario = 2
+    static let intervaloMinimo: TimeInterval = 10 * 60
 
     var calendario: Calendar = .current
 
@@ -61,7 +64,7 @@ struct PoliticaAnuncios: Sendable {
     }
 
     enum Motivo: Sendable, Equatable {
-        case premium, diasDeGracia, momento, faltanRondas, maximoDiario, sinConexion, sinConsentimiento, identificadores, noCargado
+        case premium, diasDeGracia, momento, faltanRondas, maximoDiario, intervalo, sinConexion, sinConsentimiento, identificadores, noCargado
     }
 
     /// Día natural de uso desde la primera apertura (la primera apertura es el día 1).
@@ -83,7 +86,7 @@ struct PoliticaAnuncios: Sendable {
     func rondaTerminada(_ registro: RegistroAnuncios, premium: Bool, ahora: Date) -> RegistroAnuncios {
         guard !premium, fueraDeGracia(registro, ahora: ahora) else { return registro }
         var r = registro
-        r.rondasDesdeUltimo += 1
+        r.rondasDesdeUltimo = min(r.rondasDesdeUltimo, Self.rondasPorAnuncio - 1) + 1
         return r
     }
 
@@ -94,6 +97,9 @@ struct PoliticaAnuncios: Sendable {
         guard fueraDeGracia(registro, ahora: ahora) else { return .no(.diasDeGracia) }
         guard registro.rondasDesdeUltimo >= Self.rondasPorAnuncio else { return .no(.faltanRondas) }
         guard anunciosHoy(registro, ahora: ahora) < Self.maximoDiario else { return .no(.maximoDiario) }
+        if let ultimo = registro.ultimoAnuncio, ahora.timeIntervalSince(ultimo) < Self.intervaloMinimo {
+            return .no(.intervalo)
+        }
         guard entorno.identificadores else { return .no(.identificadores) }
         guard entorno.conectado else { return .no(.sinConexion) }
         guard entorno.consentimiento else { return .no(.sinConsentimiento) }
@@ -107,6 +113,7 @@ struct PoliticaAnuncios: Sendable {
         let hoy = DiaCivil(ahora, calendario: calendario).clave
         r.anunciosDia = (r.dia == hoy ? r.anunciosDia : 0) + 1
         r.dia = hoy
+        r.ultimoAnuncio = ahora
         r.rondasDesdeUltimo = 0
         return r
     }

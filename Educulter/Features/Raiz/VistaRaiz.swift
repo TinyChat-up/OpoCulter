@@ -8,7 +8,7 @@ struct VistaRaiz: View {
     var body: some View {
         if let servicio = entorno.servicio {
             TabView(selection: $pestana) {
-                PantallaHoy(modelo: HoyViewModel(servicio: servicio), irA: { pestana = $0 })
+                PantallaHoy(modelo: HoyViewModel(servicio: servicio), irA: { pestana = $0 }, seleccionada: pestana == .hoy)
                     .tabItem { Label("Hoy", systemImage: "sun.max.fill") }
                     .tag(Pestana.hoy)
                 PantallaCamino(servicio: servicio)

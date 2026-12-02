@@ -56,7 +56,7 @@ final class CapturasFase06UITests: CasoUI {
     }
 
     /// Día 3, gratis: formulario de UMP (EEE de depuración) en Hoy, ATT, una ronda y el intersticial
-    /// de prueba al terminarla; después, Ajustes > Privacidad y anuncios.
+    /// de prueba al pulsar «Otra ronda» desde su resultado; después, Ajustes > Privacidad y anuncios.
     @MainActor
     func testConsentimientoIntersticialYPrivacidad() throws {
         let app = lanzar(["-gratis", "-diaUso", "3", "-rondasAnuncio", "1", "-rondaItems", "LEN.ORT.AGU.0010"])
@@ -78,13 +78,19 @@ final class CapturasFase06UITests: CasoUI {
         esperar(12)
         app.buttons["botonEmpezarRonda"].tap()
         jugarHastaElFinal(app)
-        XCTAssertTrue(app.buttons["botonTerminar"].waitForExistence(timeout: 15))
-        app.buttons["botonTerminar"].tap()
+        let otra = app.buttons["botonOtraRonda"]
+        vueltasHasta(app, otra)
+        otra.tap()
         esperar(6)
         captura("intersticial")
         // Cerrar el anuncio (el botón de cierre del SDK) y abrir Ajustes > Privacidad y anuncios.
         if let cerrar = boton(app, ["Close", "Cerrar"]) { cerrar.tap() }
         esperar(3)
+        // Otra ronda empieza al cerrar el anuncio: completarla y salir sin otro intersticial.
+        jugarHastaElFinal(app)
+        let terminar = app.buttons["botonTerminar"]
+        vueltasHasta(app, terminar)
+        terminar.tap()
         app.tabBars.buttons["Progreso"].firstMatch.tap()
         let ajustes = app.buttons["botonAjustes"]
         vueltasHasta(app, ajustes)

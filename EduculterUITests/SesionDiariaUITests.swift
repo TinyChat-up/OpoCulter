@@ -32,10 +32,9 @@ final class SesionDiariaUITests: CasoUI {
         let app = lanzar(["-politicaRelease"])
         try auditar(app, "Hoy", bordesDelScroll: true)
         XCTAssertTrue(app.descendants(matching: .any)["puntosSemana"].exists, "Meta semanal en Hoy")
-        let mates = app.segmentedControls["selectorArea"].buttons["Matemáticas"]
-        visible(app, mates)
-        mates.tap()
+        elegirFocoSesion(app, "Matemáticas")
         elegirDuracion(app, 5)
+        mostrarOpcionesSesion(app, false)
         app.scrollViews.firstMatch.swipeDown()
         let empezar = app.buttons["botonEmpezarRonda"]
         visible(app, empezar)
@@ -108,9 +107,8 @@ final class SesionDiariaUITests: CasoUI {
         try auditar(app, "Progreso al final", bordesDelScroll: true)
         // La sesión de Matemáticas empieza por el remedio (primero en la prioridad).
         pestana(app, "Hoy")
-        let mates = app.segmentedControls["selectorArea"].buttons["Matemáticas"]
-        visible(app, mates)
-        mates.tap()
+        elegirFocoSesion(app, "Matemáticas")
+        mostrarOpcionesSesion(app, false)
         app.scrollViews.firstMatch.swipeDown()
         app.buttons["botonEmpezarRonda"].tap()
         if app.buttons["botonEmpezarTrasTeoria"].waitForExistence(timeout: 5) { app.buttons["botonEmpezarTrasTeoria"].tap() }
@@ -158,6 +156,11 @@ final class SesionDiariaUITests: CasoUI {
             let nombre = modo.joined(separator: " ")
             let app = lanzar(["-politicaRelease", "-errorDemo"] + modo)
             try auditar(app, "Hoy \(nombre)", bordesDelScroll: true)
+            mostrarOpcionesSesion(app)
+            let selector = app.descendants(matching: .any)["selectorArea"].firstMatch
+            hacerloVisibleEnHoy(selector, app)
+            try auditar(app, "Hoy · opciones de sesión \(nombre)", bordesDelScroll: true)
+            mostrarOpcionesSesion(app, false)
             app.scrollViews.firstMatch.swipeUp(velocity: .slow)
             try auditar(app, "Hoy abajo \(nombre)", bordesDelScroll: true)
             pestana(app, "Progreso")

@@ -1,5 +1,4 @@
 import Foundation
-import StoreKit
 
 // Qué incluye cada versión (fase 06 §1.2, con la corrección de la dirección): una tabla pura que no
 // sabe de StoreKit. El servicio de acceso le pasa si hay Premium; las vistas preguntan al servicio.
@@ -16,7 +15,7 @@ enum FuncionApp: String, CaseIterable, Sendable {
     /// «Convocatorias anteriores»: los 7 exámenes oficiales, también para consultar los enunciados.
     case convocatoriasAnteriores
     case simulacros, modoExamen, correccion, informe, porBloques
-    /// Supervivencia: 1 partida al día gratis; ilimitada con Premium.
+    /// Supervivencia: gratis, sin cupo asociado a la compra.
     case supervivencia
 }
 
@@ -25,20 +24,15 @@ enum Acceso: Sendable, Equatable {
 }
 
 enum TablaAcceso {
-    /// Partidas de Supervivencia al día en la versión gratuita.
-    static let partidasSupervivenciaGratis = 1
-
-    /// Acceso a una función. `partidasSupervivenciaHoy` solo cuenta para Supervivencia (las que ya
-    /// se han empezado hoy, día natural del dispositivo).
+    /// Acceso a una función. La compra solo cambia los anuncios y el acceso al Tribunal completo.
+    /// El contador anterior se conserva como argumento compatible; ya no limita el acceso.
     static func acceso(_ funcion: FuncionApp, premium: Bool, partidasSupervivenciaHoy: Int = 0) -> Acceso {
         if premium { return .permitido }
         switch funcion {
-        case .camino, .sesionDiaria, .rescate, .juegos, .teoria, .glosario, .tribunalMuestra:
+        case .camino, .sesionDiaria, .rescate, .juegos, .teoria, .glosario, .tribunalMuestra, .supervivencia:
             return .permitido
         case .sinAnuncios, .convocatoriasAnteriores, .simulacros, .modoExamen, .correccion, .informe, .porBloques:
             return .soloPremium
-        case .supervivencia:
-            return partidasSupervivenciaHoy < partidasSupervivenciaGratis ? .permitido : .soloPremium
         }
     }
 
@@ -58,8 +52,8 @@ enum TablaAcceso {
     }
 }
 
-/// Productos de la suscripción «Premium» (un grupo, dos suscripciones autorrenovables con 7 días
-/// gratis). Los ids se derivan del identificador del paquete: `<bundleID>.premium.mensual|anual`.
+/// Premium se vende como una sola compra no consumible. Los identificadores anteriores se
+/// reconocen al verificar un derecho vigente, pero ya no se consultan ni ofrecen en la tienda.
 enum ProductosPremium {
     static let prefijoPorDefecto = "com.educulter.app"
 
@@ -68,18 +62,23 @@ enum ProductosPremium {
         bundle.bundleIdentifier ?? prefijoPorDefecto
     }
 
+    static var permanente: String { prefijo() + ".premium.permanente" }
+    static var todos: [String] { [permanente] }
+
+    // Compatibilidad de lectura para derechos previamente verificados.
     static var mensual: String { prefijo() + ".premium.mensual" }
     static var anual: String { prefijo() + ".premium.anual" }
-    static var todos: [String] { [mensual, anual] }
+    static var historicos: [String] { [mensual, anual] }
+    static var conDerecho: [String] { todos + historicos }
 }
 
 /// Último estado conocido del Premium, guardado para funcionar sin conexión.
 struct EstadoPremium: Codable, Sendable, Equatable {
     /// Producto con derecho vigente (nil = sin Premium).
     var producto: String?
-    /// Fin del periodo pagado o de prueba (las suscripciones siempre lo traen).
+    /// Fin de un derecho histórico. La compra no consumible no caduca.
     var caducidad: Date?
-    /// El derecho vigente empezó con la oferta introductoria (7 días gratis).
+    /// Campo de un derecho histórico, conservado para leer el estado guardado.
     var enPrueba = false
     /// Cuándo se leyó de StoreKit.
     var actualizado: Date?
@@ -133,55 +132,30 @@ final class AlmacenEnMemoria: AlmacenClaves, @unchecked Sendable {
     func guardar(_ datos: Data?, _ clave: String) { cerrojo.withLock { valores[clave] = datos } }
 }
 
-/// Un plan Premium tal como lo da StoreKit, para los textos de venta.
-struct OfertaPremium: Identifiable, Sendable, Equatable {
+/// La oferta que devuelve StoreKit para la única compra disponible.
+struct OfertaPremium: Sendable, Equatable {
     var id: String
-    var nombre: String
     /// Precio con su moneda, de StoreKit (`displayPrice`).
     var precio: String
-    /// Periodo en singular con su artículo para «al …»: «mes», «año», «3 meses».
-    var periodo: String
-    /// Días de prueba gratis, si el usuario aún tiene derecho a ella.
-    var diasPrueba: Int?
-
-    static func periodo(_ unidad: Product.SubscriptionPeriod.Unit, _ valor: Int) -> String? {
-        let (uno, varios): (String, String)
-        switch unidad {
-        case .day: (uno, varios) = ("día", "días")
-        case .week: (uno, varios) = ("semana", "semanas")
-        case .month: (uno, varios) = ("mes", "meses")
-        case .year: (uno, varios) = ("año", "años")
-        @unknown default: return nil
-        }
-        return valor == 1 ? uno : "\(valor) \(varios)"
-    }
-
-    static func dias(_ unidad: Product.SubscriptionPeriod.Unit, _ valor: Int) -> Int? {
-        switch unidad {
-        case .day: valor
-        case .week: valor * 7
-        default: nil
-        }
-    }
-
-    /// «Mensual: 7 días gratis. Después, 9,99 € al mes.» (fase 06 §1.4), o sin la prueba si ya se usó.
-    var condiciones: String {
-        let cada = periodo.first?.isNumber == true ? "cada \(periodo)" : "al \(periodo)"
-        if let diasPrueba { return "\(nombre): \(diasPrueba) días gratis. Después, \(precio) \(cada)." }
-        return "\(nombre): \(precio) \(cada)."
-    }
 }
 
-/// Textos de venta: sencillos y honestos (fase 06 §1.5). Sin cuentas atrás ni urgencias.
+enum ResultadoCompraPremium: Sendable, Equatable {
+    case comprada, pendiente, cancelada
+}
+
+enum FalloCompraPremium: Error {
+    case noDisponible, noVerificada
+}
+
+/// Textos de venta: precio de StoreKit, sin urgencia ni renovación.
 enum TextosPremium {
-    /// Lo que incluye, en 3 líneas cortas.
     static let incluye = [
-        "Simulacros y los 7 exámenes oficiales, con su tiempo.",
+        "Tribunal completo: simulacros y los 7 exámenes oficiales.",
         "Corrección con criterios, informe y práctica por bloques.",
-        "Sin anuncios y Supervivencia sin límite.",
+        "Sin anuncios.",
     ]
-    static let renovacion = "Se renueva sola. Puedes cancelar cuando quieras en Ajustes > tu nombre > Suscripciones."
-    static let gratis = "El aprendizaje diario (Camino, sesión diaria, Rescate, juegos, teoría y Glosario) sigue siendo gratis."
+    static let pagoUnico = "Un solo pago. Sin suscripción ni renovación."
+    static let gratis = "El aprendizaje diario, Supervivencia y la muestra del Tribunal siguen siendo gratis."
 }
 
 /// Enlaces legales de la pantalla Premium. Los `!` son invariantes: URL literales válidas (un test

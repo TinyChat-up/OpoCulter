@@ -14,12 +14,12 @@ Necesitas un iPhone con iOS 17 o posterior.
 
 Úsala como la usarías de verdad: unos minutos al día durante una o dos semanas. Si puedes, prueba esto:
 
-- **La sesión diaria** (pestaña **Hoy**, botón **Empezar**): la primera vez hace una prueba de nivel corta y después propone lo que más te conviene.
+- **La sesión diaria** (pestaña **Hoy**, botón **Empezar**): puedes saltarte la prueba de nivel al iniciar. Después entra en una ronda corta y observa si sabes qué hacer sin pedir ayuda.
 - **Los juegos** de Lengua y Matemáticas (pestaña **Camino**): tocar palabras, ordenar, clasificar, completar tablas y gráficos, calcular áreas y volúmenes…
 - **Tus errores** (pestaña **Progreso**): la app detecta qué fallas a menudo y te propone repasarlo.
 - **El Tribunal** (pestaña **Tribunal**): la muestra **SIM.DEMO.01** se puede hacer entera, con reloj y corrección.
-- **Premium**: ábrelo desde el Tribunal o desde Progreso > Ajustes. **En la beta las compras son de prueba: no se te cobra nada**, aunque veas el precio. Puedes suscribirte para probar el Tribunal completo y después cancelar.
-  - Las suscripciones de prueba pueden renovarse mucho más deprisa que en la realidad (en minutos u horas). Es normal.
+- **Del juego al papel**: si quieres, prueba una pregunta sin opciones y mira si la solución te ayuda a corregirla. Puedes encontrar los retos gratis en **Tribunal**; no son necesarios para acabar la sesión.
+- **En esta primera beta no hace falta comprar ni suscribirse**. Céntrate en el recorrido de aprendizaje.
 - **Con el texto grande o con VoiceOver**, si los usas en tu día a día.
 
 ## 3. Cómo enviarnos comentarios

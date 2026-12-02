@@ -51,13 +51,13 @@ enum EjemplosResueltos {
     /// lugar del segundo ítem de la competencia (o añadido si no lo hay). Sin ítems con pasos o sin
     /// gemelo posible, no cambia nada.
     static func aplicar(_ items: [ItemRonda], competencia: String, banco: BancoContenido, excluir: Set<String> = [],
-                        rng: inout GeneradorConSemilla) -> [ItemRonda] {
+                        huellasExcluidas: Set<String> = [], rng: inout GeneradorConSemilla) -> [ItemRonda] {
         let deLaCompetencia = items.indices.filter { banco.item(id: items[$0].itemId)?.competencia == competencia }
         guard let primero = deLaCompetencia.first,
               let k = deLaCompetencia.first(where: { !(banco.item(id: items[$0].itemId)?.pasos.isEmpty ?? true) }),
               let base = plantilla(de: items[k].itemId), let p = banco.plantilla(id: base) else { return items }
         let usados = Set(items.map(\.itemId)).union(excluir)
-        let huellas = Set(items.compactMap { banco.item(id: $0.itemId).map(banco.huella) })
+        let huellas = Set(items.compactMap { banco.item(id: $0.itemId).map(banco.huella) }).union(huellasExcluidas)
         guard let gemelo = banco.variantes(de: p).shuffled(using: &rng)
             .first(where: { !usados.contains($0.id) && !huellas.contains(banco.huella($0)) }) else { return items }
         var r = items
@@ -114,12 +114,14 @@ struct ConstructorRondas: Sendable {
         var usados = Set<String>()
         // Preguntas con variante de mecánica vistas hoy o ayer (05H): fuera.
         var huellas = huellasExcluidas
+        var variedad = VariedadEditorial()
 
         func anadir(_ item: Item?, _ motivo: ItemRonda.Motivo) -> Bool {
             guard let item, !usados.contains(item.id), elegidos.count < config.maximo else { return false }
             usados.insert(item.id)
             guard huellas.insert(banco.huella(item)).inserted else { return false }
             elegidos.append(ItemRonda(itemId: item.id, motivo: motivo))
+            variedad.registrar(item)
             return true
         }
 
@@ -151,16 +153,19 @@ struct ConstructorRondas: Sendable {
         if let enCurso {
             let peldano = estados[enCurso]?.escalera.peldano ?? 1
             let candidatos = candidatos(competencia: enCurso, peldano: peldano)
+            var prioridadEnCurso = variedad
             while elegidos.count + enCursoElegidos.count + reserva < config.objetivo,
                   let item = elegir(candidatos, usados: usados.union(enCursoElegidos.map(\.id)),
                                     huellas: huellas.union(enCursoElegidos.map(banco.huella)
                                         + (intercalable.map { [banco.huella($0)] } ?? [])), esReciente: esReciente,
-                                    permitirRecientes: false, rng: &rng) {
+                                    permitirRecientes: false, variedad: prioridadEnCurso, rng: &rng) {
                 enCursoElegidos.append(item)
+                prioridadEnCurso.registrar(item)
             }
-            for item in enCursoElegidos.sorted(by: { ($0.dificultad, $0.id) < ($1.dificultad, $1.id) }) {
-                _ = anadir(item, .enCurso)
+            let orden = enCursoElegidos.enumerated().sorted {
+                ($0.element.dificultad, $0.offset) < ($1.element.dificultad, $1.offset)
             }
+            for paso in orden { _ = anadir(paso.element, .enCurso) }
         }
 
         // 4. Intercalado.
@@ -189,12 +194,13 @@ struct ConstructorRondas: Sendable {
             for estado in empezadas where elegidos.count < config.minimo {
                 let candidatos = candidatos(competencia: estado.competenciaId, peldano: estado.escalera.peldano)
                 _ = anadir(elegir(candidatos, usados: usados, huellas: huellas, esReciente: esReciente,
-                                  permitirRecientes: permitirRecientes, rng: &rng), .relleno)
+                                  permitirRecientes: permitirRecientes, variedad: variedad, rng: &rng), .relleno)
             }
             guard elegidos.count < config.minimo else { break }
             for grupo in [resto().area, resto().todo] {
                 while elegidos.count < config.minimo,
-                      let item = elegir(grupo, usados: usados, huellas: huellas, esReciente: esReciente, permitirRecientes: permitirRecientes, rng: &rng) {
+                      let item = elegir(grupo, usados: usados, huellas: huellas, esReciente: esReciente, permitirRecientes: permitirRecientes,
+                                        variedad: variedad, rng: &rng) {
                     _ = anadir(item, .relleno)
                 }
             }
@@ -242,9 +248,12 @@ struct ConstructorRondas: Sendable {
     /// Elige un ítem no usado y cuya pregunta no esté ya en la ronda, prefiriendo los no vistos
     /// recientemente. Con `permitirRecientes == false` nunca devuelve un ítem reciente.
     private func elegir(_ candidatos: [Item], usados: Set<String>, huellas: Set<String>, esReciente: (String) -> Bool,
-                        permitirRecientes: Bool = true, rng: inout some RandomNumberGenerator) -> Item? {
+                        permitirRecientes: Bool = true, variedad: VariedadEditorial? = nil,
+                        rng: inout some RandomNumberGenerator) -> Item? {
         let libres = candidatos.filter { !usados.contains($0.id) && !huellas.contains(banco.huella($0)) }
         let frescos = libres.filter { !esReciente($0.id) }
-        return (frescos.isEmpty && permitirRecientes ? libres : frescos).randomElement(using: &rng)
+        let elegibles = frescos.isEmpty && permitirRecientes ? libres : frescos
+        if let variedad { return variedad.preferido(en: elegibles.shuffled(using: &rng)) }
+        return elegibles.randomElement(using: &rng)
     }
 }

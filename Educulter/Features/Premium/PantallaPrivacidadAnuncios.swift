@@ -13,7 +13,7 @@ struct PantallaPrivacidadAnuncios: View {
                 bloque("Tu progreso es tuyo",
                        "La app no tiene cuentas ni servidor: tu progreso se guarda solo en este iPhone.")
                 bloque("Cuándo hay anuncios",
-                       "En la versión gratuita, a veces sale un anuncio a pantalla completa al terminar una ronda. Nunca durante una ronda, en el Tribunal ni en tus dos primeros días; como mucho, uno cada dos rondas y cuatro al día. Con Premium no hay anuncios.")
+                       "En la versión gratuita puede salir un anuncio al elegir otra ronda, después de ver el resultado. Como máximo, dos al día, separados por diez minutos y al menos dos rondas. No salen en tus dos primeros días, al salir, en el Tribunal ni con Premium.")
                 bloque("Quién los muestra",
                        "Los anuncios los sirve Google (AdMob). Antes del primero te pedimos tu consentimiento cuando la ley lo exige y, después, el permiso de seguimiento de Apple. Si dices que no, la app funciona exactamente igual.")
                 if entorno.acceso.premium {

@@ -9,6 +9,8 @@ struct PantallaRonda: View {
     let cerrar: () -> Void
 
     @State private var confirmarSalida = false
+    @State private var retoTransferenciaAbierto: RetoTransferenciaA1?
+    @State private var retosTransferenciaAbiertos: Set<String> = []
     /// Borrador táctil (05I §4): solo en Matemáticas; se borra al pasar de ítem. No cuenta como pista.
     @State private var verBorrador = false
     @State private var borrador = Data()
@@ -35,12 +37,14 @@ struct PantallaRonda: View {
                         .transition(Movimiento.transicion(reducir: reducir))
                 } else if let r = modelo.resultadoPartida {
                     PantallaFinPartida(resultado: r, servicio: modelo.servicio,
-                                       otraPartida: otraPartidaPermitida ? trasResultado { modelo.otraRonda() } : nil,
-                                       terminar: trasResultado(cerrar))
+                                       otraPartida: trasResultado { modelo.otraRonda() },
+                                       terminar: trasResultado(termina: true, cerrar))
                         .transition(Movimiento.transicion(reducir: reducir))
                 } else if let resumen = modelo.resumen {
                     PantallaResumen(resumen: resumen, nombreCompetencia: modelo.nombreCompetencia,
-                                    resultadoModo: textoModo, otraRonda: trasResultado { modelo.otraRonda() }, terminar: trasResultado(cerrar))
+                                    resultadoModo: textoModo, retoTransferencia: retoParaResumen,
+                                    abrirTransferencia: abrirRetoTransferencia,
+                                    otraRonda: trasResultado { modelo.otraRonda() }, terminar: trasResultado(termina: true, cerrar))
                         .transition(Movimiento.transicion(reducir: reducir))
                 }
             case .vacia:
@@ -58,6 +62,9 @@ struct PantallaRonda: View {
                     .onAppear { altoPantalla = g.size.height }
                     .onChange(of: g.size.height) { _, nuevo in altoPantalla = nuevo }
             }
+        }
+        .sheet(item: $retoTransferenciaAbierto) { reto in
+            PantallaTransferenciaA1(reto: reto)
         }
         .sheet(isPresented: $verBorrador) {
             HojaBorrador(enunciado: modelo.itemActual?.enunciado ?? "", dibujo: $borrador)
@@ -100,6 +107,17 @@ struct PantallaRonda: View {
         .onChange(of: modelo.fase) { _, nueva in if nueva == .resumen { entorno.rondaCompletada() } }
     }
 
+    /// Solo se ofrece un reto relacionado con una competencia de los ejercicios de la ronda.
+    private var retoParaResumen: RetoTransferenciaA1? {
+        RetoTransferenciaA1.paraRonda(competencias: modelo.items.map(\.competencia),
+                                     semilla: modelo.semillaOrden, excluidos: retosTransferenciaAbiertos)
+    }
+
+    private func abrirRetoTransferencia(_ reto: RetoTransferenciaA1) {
+        retosTransferenciaAbiertos.insert(reto.id)
+        retoTransferenciaAbierto = reto
+    }
+
     /// Resultado de la prueba de nivel o del Reto de bloque, para el resumen.
     private var textoModo: String? {
         guard let e = modelo.efectoFinal else { return nil }
@@ -114,6 +132,13 @@ struct PantallaRonda: View {
     }
 
     // MARK: Ítem
+
+    private func desplazarRonda(_ lector: ScrollViewProxy, a destino: String) {
+        // Sin animación de scroll añadida, también con Reducir movimiento.
+        var transaccion = Transaction(animation: nil)
+        transaccion.disablesAnimations = true
+        withTransaction(transaccion) { lector.scrollTo(destino, anchor: .top) }
+    }
 
     private var pantallaItem: some View {
         let item = modelo.itemActual
@@ -131,82 +156,93 @@ struct PantallaRonda: View {
                     .transition(Movimiento.transicion(reducir: reducir))
             }
             GeometryReader { geo in
-            ScrollView {
-                if let item {
-                    VStack(alignment: .leading, spacing: Espacio.l) {
-                        HStack {
-                            Label {
-                                Text(modelo.nombreCompetencia(item.competencia).uppercased())
-                            } icon: {
-                                Image(systemName: SimboloBloque.de(competencia: item.competencia)).accessibilityHidden(true)
-                            }
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Paleta.tinta(competencia: item.competencia))
-                            .accessibilityIdentifier("cabeceraCompetencia")
-                            Spacer(minLength: Espacio.s)
-                            if Catalogo.area(de: item.competencia) == "MAT" && modelo.fase == .respondiendo {
-                                Button { verBorrador = true } label: {
-                                    Image(systemName: "pencil.and.scribble").font(.subheadline)
-                                        .frame(minWidth: Medidas.tactilMinimo, minHeight: Medidas.tactilMinimo)
-                                        .contentShape(Rectangle())
+                ScrollViewReader { lector in
+                ScrollView {
+                    if let item {
+                        VStack(alignment: .leading, spacing: Espacio.l) {
+                            HStack {
+                                Label {
+                                    Text(modelo.nombreCompetencia(item.competencia).uppercased())
+                                } icon: {
+                                    Image(systemName: SimboloBloque.de(competencia: item.competencia)).accessibilityHidden(true)
                                 }
-                                    .foregroundStyle(Paleta.textoSecundario)
-                                    .accessibilityLabel("Borrador")
-                                    .accessibilityIdentifier("botonBorradorRonda")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Paleta.tinta(competencia: item.competencia))
+                                .accessibilityIdentifier("cabeceraCompetencia")
+                                Spacer(minLength: Espacio.s)
+                                if Catalogo.area(de: item.competencia) == "MAT" && modelo.fase == .respondiendo {
+                                    Button { verBorrador = true } label: {
+                                        Image(systemName: "pencil.and.scribble").font(.subheadline)
+                                            .frame(minWidth: Medidas.tactilMinimo, minHeight: Medidas.tactilMinimo)
+                                            .contentShape(Rectangle())
+                                    }
+                                        .foregroundStyle(Paleta.textoSecundario)
+                                        .accessibilityLabel("Borrador")
+                                        .accessibilityIdentifier("botonBorradorRonda")
+                                }
                             }
-                        }
-                        if let distintivo = DistintivoNivel(dificultad: item.dificultad) { distintivo }
-                        Text(item.enunciado)
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(Paleta.textoPrincipal)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                            .accessibilityIdentifier("enunciado")
-                        ForEach(modelo.pistasMostradas, id: \.self) { pista in
-                            Label { Text(pista) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(Paleta.recompensaTexto) }
-                                .font(.subheadline)
+                            if let distintivo = DistintivoNivel(dificultad: item.dificultad) { distintivo }
+                            Text(item.enunciado)
+                                .font(.title3.weight(.semibold))
                                 .foregroundStyle(Paleta.textoPrincipal)
-                                .padding(Espacio.m)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Paleta.recompensa.opacity(0.15), in: RoundedRectangle(cornerRadius: Radio.ficha))
-                                .accessibilityIdentifier("pista")
-                        }
-                        // Reintento de un juego (05G §2): la pista explica el razonamiento, no la solución.
-                        if let pista = modelo.pistaReintento {
-                            Label { Text(pista) } icon: { Image(systemName: "arrow.uturn.backward.circle.fill").foregroundStyle(Paleta.recompensaTexto) }
-                                .font(.subheadline)
-                                .foregroundStyle(Paleta.textoPrincipal)
-                                .padding(Espacio.m)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Paleta.recompensa.opacity(0.15), in: RoundedRectangle(cornerRadius: Radio.ficha))
-                                .accessibilityLabel("Pista para el reintento: \(pista)")
-                                .accessibilityIdentifier("pistaReintento")
-                        }
-                        if modelo.esEjemplo {
-                            VistaEjemploResuelto(pasos: modelo.pasosEjemplo, visibles: modelo.pasosVisibles,
-                                                 ultimo: item.pasos.last, listo: modelo.ejemploListo)
-                        }
-                        // La mecánica se reparte en el espacio libre (no se amontona arriba).
-                        Spacer(minLength: 0)
-                        // Panel protagonista: el único elemento tintado de la pantalla (v2). En un
-                        // ejemplo resuelto aparece cuando ya se han visto los pasos.
-                        if modelo.ejemploListo {
-                            PanelProtagonista(tinte: Paleta.tinte(competencia: item.competencia)) {
-                                VistaMecanica(contexto: ContextoMecanica(item: item, acento: acento, resultado: modelo.resultado, semillaOrden: modelo.semillaOrden,
-                                                                       marcasReintento: modelo.marcasReintento, sinAyudas: modelo.sinAyudas),
-                                              respuesta: $modelo.respuesta)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityAddTraits(.isHeader)
+                                .accessibilityIdentifier("enunciado")
+                            ForEach(modelo.pistasMostradas, id: \.self) { pista in
+                                Label { Text(pista) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(Paleta.recompensaTexto) }
+                                    .font(.subheadline)
+                                    .foregroundStyle(Paleta.textoPrincipal)
+                                    .padding(Espacio.m)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(Paleta.recompensa.opacity(0.15), in: RoundedRectangle(cornerRadius: Radio.ficha))
+                                    .accessibilityIdentifier("pista")
                             }
-                            .modifier(PulsoAcierto(disparo: modelo.resultado?.correcto == true ? modelo.respondidos : 0))
-                            .id(item.id)
-                            .transition(.opacity)
+                            // Reintento de un juego (05G §2): la pista explica el razonamiento, no la solución.
+                            if let pista = modelo.pistaReintento {
+                                Label { Text(pista) } icon: { Image(systemName: "arrow.uturn.backward.circle.fill").foregroundStyle(Paleta.recompensaTexto) }
+                                    .font(.subheadline)
+                                    .foregroundStyle(Paleta.textoPrincipal)
+                                    .padding(Espacio.m)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(Paleta.recompensa.opacity(0.15), in: RoundedRectangle(cornerRadius: Radio.ficha))
+                                    .accessibilityLabel("Pista para el reintento: \(pista)")
+                                    .accessibilityIdentifier("pistaReintento")
+                            }
+                            if modelo.esEjemplo {
+                                VistaEjemploResuelto(pasos: modelo.pasosEjemplo, visibles: modelo.pasosVisibles,
+                                                     ultimo: item.pasos.last, listo: modelo.ejemploListo)
+                            }
+                            // La mecánica se reparte en el espacio libre (no se amontona arriba).
+                            Spacer(minLength: 0)
+                            // Panel protagonista: el único elemento tintado de la pantalla (v2). En un
+                            // ejemplo resuelto aparece cuando ya se han visto los pasos.
+                            if modelo.ejemploListo {
+                                PanelProtagonista(tinte: Paleta.tinte(competencia: item.competencia)) {
+                                    VistaMecanica(contexto: ContextoMecanica(item: item, acento: acento, resultado: modelo.resultado, semillaOrden: modelo.semillaOrden,
+                                                                           marcasReintento: modelo.marcasReintento, sinAyudas: modelo.sinAyudas),
+                                                  respuesta: $modelo.respuesta)
+                                }
+                                .modifier(PulsoAcierto(disparo: modelo.resultado?.correcto == true ? modelo.respondidos : 0))
+                                .id(item.id)
+                                .transition(.opacity)
+                            }
+                            Spacer(minLength: 0)
                         }
-                        Spacer(minLength: 0)
+                        .padding(Espacio.l)
+                        .frame(minHeight: geo.size.height, alignment: .top)
+                            .id("inicioPreguntaRonda")
                     }
-                    .padding(Espacio.l)
-                    .frame(minHeight: geo.size.height, alignment: .top)
                 }
-            }
-            .scrollDismissesKeyboard(.never)
+                .scrollDismissesKeyboard(.never)
+                    .onChange(of: modelo.pasosVisibles) { antes, ahora in
+                        // La primera fila se muestra al abrir el ejemplo, sin saltar el enunciado.
+                        guard antes > 0, ahora > antes, modelo.esEjemplo else { return }
+                        desplazarRonda(lector, a: "anclaPasoRonda_\(ahora)")
+                    }
+                    .onChange(of: modelo.itemActual?.id) { _, _ in
+                        desplazarRonda(lector, a: "inicioPreguntaRonda")
+                    }
+                }
             }
             // El pie va debajo del scroll (no superpuesto): el contenido nunca queda tapado por
             // el panel, solo recortado por el borde del scroll (D-049).
@@ -384,16 +420,14 @@ struct PantallaRonda: View {
 
     // MARK: Anuncios y acceso (fase 06)
 
-    /// Al dejar el resultado de una ronda terminada («Otra ronda» o «Terminar»): la política de
-    /// anuncios decide si sale un intersticial antes de seguir. En el Tribunal, nunca.
-    private func trasResultado(_ accion: @escaping () -> Void) -> () -> Void {
-        let momento: MomentoAnuncio = enTribunal ? .tribunal : .continuarTrasRonda
+    /// La corrección y el resumen se leen primero. Salir no muestra anuncios; repetir
+    /// puede mostrar uno solo en una pausa natural, y nunca desde el Tribunal.
+    private func trasResultado(termina: Bool = false, _ accion: @escaping () -> Void) -> () -> Void {
+        let momento: MomentoAnuncio
+        if enTribunal { momento = .tribunal }
+        else if modelo.esDiagnostico { momento = .diagnostico }
+        else { momento = termina ? .terminarTrasRonda : .continuarTrasRonda }
         return { entorno.anuncios.continuar(momento) { accion() } }
-    }
-
-    /// Supervivencia gratis: 1 partida al día (la que acaba de terminar ya cuenta).
-    private var otraPartidaPermitida: Bool {
-        entorno.acceso.acceso(.supervivencia, partidasSupervivenciaHoy: (try? modelo.servicio.partidasSupervivenciaHoy()) ?? 0) == .permitido
     }
 
     // MARK: Teoría previa y vacío
@@ -433,6 +467,8 @@ struct PantallaResumen: View {
     let nombreCompetencia: (String) -> String
     /// Resultado de la prueba de nivel o del Reto de bloque (Fase 05D).
     var resultadoModo: String? = nil
+    var retoTransferencia: RetoTransferenciaA1? = nil
+    var abrirTransferencia: ((RetoTransferenciaA1) -> Void)? = nil
     let otraRonda: () -> Void
     let terminar: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reducir
@@ -472,6 +508,17 @@ struct PantallaResumen: View {
                         .accessibilityIdentifier("resultadoModo")
                 }
 
+                // Las acciones de cierre preceden al detalle; no hace falta repasar las estadísticas.
+                VStack(spacing: Espacio.m) {
+                    BotonPrincipal(titulo: resumen.esSesion ? "5 minutos más" : "Otra ronda", icono: resumen.esSesion ? "plus" : "arrow.clockwise",
+                                   acento: Paleta.primario, accion: otraRonda)
+                        .accessibilityIdentifier("botonOtraRonda")
+                    Button("Terminar", action: terminar)
+                        .buttonStyle(EstiloBotonSecundario())
+                        .accessibilityIdentifier("botonTerminar")
+                }
+                .padding(.top, Espacio.s)
+
                 xp
                 if !resumen.subidas.isEmpty { dominio }
                 if !resumen.errores.isEmpty { errores }
@@ -483,16 +530,22 @@ struct PantallaResumen: View {
                         .accessibilityIdentifier("textoRacha")
                 }
 
-                // Los botones van al final del contenido (no fijos), para que nada quede cortado.
-                VStack(spacing: Espacio.m) {
-                    BotonPrincipal(titulo: resumen.esSesion ? "5 minutos más" : "Otra ronda", icono: resumen.esSesion ? "plus" : "arrow.clockwise",
-                                   acento: Paleta.primario, accion: otraRonda)
-                        .accessibilityIdentifier("botonOtraRonda")
-                    Button("Terminar", action: terminar)
-                        .buttonStyle(EstiloBotonSecundario())
-                        .accessibilityIdentifier("botonTerminar")
+                if let retoTransferencia, let abrirTransferencia {
+                    Button {
+                        abrirTransferencia(retoTransferencia)
+                    } label: {
+                        Text("Probar sin ayudas · opcional")
+                            .font(.subheadline.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(Paleta.primario)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, minHeight: Medidas.tactilMinimo)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Abre un reto de respuesta escrita, sin nota")
+                    .accessibilityIdentifier("abrirTransferenciaDesdeRonda")
                 }
-                .padding(.top, Espacio.s)
             }
             .padding(Espacio.l)
         }
@@ -697,6 +750,7 @@ struct VistaEjemploResuelto: View {
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(pasos.prefix(visibles).enumerated()), id: \.offset) { i, p in
                 FilaPaso(numero: i + 1, paso: p)
+                    .id("anclaPasoRonda_\(i + 1)")
                     .transition(.opacity)
             }
             if listo, let ultimo {

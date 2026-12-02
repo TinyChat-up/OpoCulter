@@ -49,7 +49,11 @@ final class PilotoUITests: CasoUI {
         XCTAssertEqual(despues.racha, antes.racha)
         XCTAssertEqual(despues.semana, antes.semana)
         XCTAssertEqual(despues.avatar, antes.avatar)
+        XCTAssertTrue(app.staticTexts["duracionSesion"].label.contains("5 minutos"), "La duración guardada se ve sin desplegar ajustes")
+        XCTAssertFalse(app.segmentedControls["selectorDuracion"].exists)
+        mostrarOpcionesSesion(app)
         XCTAssertTrue(app.segmentedControls["selectorDuracion"].buttons["5 min"].isSelected, "La duración se recuerda")
+        mostrarOpcionesSesion(app, false)
         XCTAssertEqual(despues.diagnostico, antes.diagnostico, "Peldaño, Leitner, Rescate, XP y avatar")
 
         // Perfil: cambiar el avatar.
@@ -97,10 +101,9 @@ final class PilotoUITests: CasoUI {
     func testRondaDeMatematicasConFraccionBarras() throws {
         let app = lanzar(["-politicaRelease"])
         // Hoy → foco Matemáticas (se recuerda).
-        let mates = app.segmentedControls["selectorArea"].buttons["Matemáticas"]
-        XCTAssertTrue(mates.waitForExistence(timeout: 5))
-        mates.tap()
-        XCTAssertTrue(mates.isSelected)
+        elegirFocoSesion(app, "Matemáticas")
+        XCTAssertTrue(app.staticTexts["duracionSesion"].label.contains("Matemáticas"))
+        mostrarOpcionesSesion(app, false)
         try auditar(app, "Hoy · Matemáticas", bordesDelScroll: true)
         // fraccionBarras con toques reales: Camino → Matemáticas → «Representar fracciones» → Practicar.
         app.tabBars.buttons["Camino"].firstMatch.tap()

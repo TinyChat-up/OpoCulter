@@ -49,15 +49,44 @@ class CasoUI: XCTestCase {
         return vueltas
     }
 
+    @MainActor
+    func mostrarOpcionesSesion(_ app: XCUIApplication, _ mostrar: Bool = true) {
+        let boton = app.buttons["opcionesSesion"]
+        hacerloVisibleEnHoy(boton, app)
+        let valor = mostrar ? "Expandido" : "Contraído"
+        if boton.value as? String != valor { boton.tap() }
+        let estado = NSPredicate(format: "value == %@", valor)
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: estado, object: boton)], timeout: 5), .completed)
+    }
+
     /// Elige la duración de la sesión en Hoy (5, 10 o 15 min).
     @MainActor
     func elegirDuracion(_ app: XCUIApplication, _ minutos: Int) {
+        mostrarOpcionesSesion(app)
         let boton = app.segmentedControls["selectorDuracion"].buttons["\(minutos) min"]
-        XCTAssertTrue(boton.waitForExistence(timeout: 5))
-        var n = 0
-        while !boton.isHittable && n < 8 { app.scrollViews.firstMatch.swipeUp(velocity: .slow); n += 1 }
+        hacerloVisibleEnHoy(boton, app)
         boton.tap()
         XCTAssertTrue(boton.isSelected)
+    }
+
+    @MainActor
+    func elegirFocoSesion(_ app: XCUIApplication, _ foco: String) {
+        mostrarOpcionesSesion(app)
+        let boton = app.segmentedControls["selectorArea"].buttons[foco]
+        hacerloVisibleEnHoy(boton, app)
+        boton.tap()
+        XCTAssertTrue(boton.isSelected)
+    }
+
+    @MainActor
+    func hacerloVisibleEnHoy(_ elemento: XCUIElement, _ app: XCUIApplication) {
+        XCTAssertTrue(elemento.waitForExistence(timeout: 5))
+        let scroll = app.scrollViews.firstMatch
+        for _ in 0..<8 where !elemento.isHittable {
+            if elemento.frame.minY < scroll.frame.minY { scroll.swipeDown(velocity: .slow) }
+            else { scroll.swipeUp(velocity: .slow) }
+        }
+        XCTAssertTrue(elemento.isHittable, elemento.debugDescription)
     }
 
     /// Incidencias de accesibilidad acumuladas en el test (se informa de todas al final).
@@ -166,6 +195,15 @@ final class RondaUITests: CasoUI {
     @MainActor
     func testRondaRecomendadaCompleta() throws {
         let app = lanzar()
+        // Se puede empezar sin configurar: la primera acción útil precede a la estadística.
+        let inicio = app.buttons["botonEmpezarRonda"]
+        let semana = app.staticTexts["metaSemanalTexto"]
+        XCTAssertTrue(inicio.isHittable)
+        XCTAssertTrue(semana.exists)
+        XCTAssertTrue(!semana.isHittable || inicio.frame.minY < semana.frame.minY)
+        XCTAssertFalse(app.segmentedControls["selectorDuracion"].exists)
+        XCTAssertFalse(app.segmentedControls["selectorArea"].exists)
+        XCTAssertTrue(app.staticTexts["duracionSesion"].label.contains("Mixto"))
         // Hoy arriba y desplazado hasta el final (el margen inferior deja ver todo el contenido).
         try auditar(app, "Hoy", bordesDelScroll: true)
         app.scrollViews.firstMatch.swipeUp(velocity: .slow)
@@ -174,7 +212,9 @@ final class RondaUITests: CasoUI {
         app.scrollViews.firstMatch.swipeDown(velocity: .slow)
         Thread.sleep(forTimeInterval: 3)
         // Globo explicativo de la racha.
-        app.buttons["chipRacha"].tap()
+        let chip = app.buttons["chipRacha"]
+        hacerloVisibleEnHoy(chip, app)
+        chip.tap()
         XCTAssertTrue(app.descendants(matching: .any)["globoRacha"].waitForExistence(timeout: 5))
         try auditar(app, "Globo de racha", bordesDelScroll: true, trasPopover: true)
         let globo = app.descendants(matching: .any)["globoRacha"]
@@ -185,7 +225,11 @@ final class RondaUITests: CasoUI {
         // Sesión de 5 minutos (8 preguntas): la duración elegida se ve debajo de «Empezar».
         elegirDuracion(app, 5)
         XCTAssertTrue(app.staticTexts["duracionSesion"].label.contains("8 preguntas"), app.staticTexts["duracionSesion"].label)
-        app.buttons["botonEmpezarRonda"].tap()
+        mostrarOpcionesSesion(app, false)
+        XCTAssertFalse(app.segmentedControls["selectorDuracion"].exists)
+        let empezar = app.buttons["botonEmpezarRonda"]
+        hacerloVisibleEnHoy(empezar, app)
+        empezar.tap()
         if app.buttons["botonEmpezarTrasTeoria"].waitForExistence(timeout: 5) {
             try auditar(app, "Teoría previa")
             app.buttons["botonEmpezarTrasTeoria"].tap()

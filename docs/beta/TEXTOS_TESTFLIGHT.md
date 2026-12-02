@@ -18,16 +18,16 @@ Para enviar un comentario, haz una captura de pantalla dentro de la app y compá
 ## Notas para la revisión de la beta («Review Notes»)
 
 - No hace falta iniciar sesión: la app no tiene cuentas.
-- Premium (suscripción mensual o anual, con 7 días gratis) se puede comprar en el entorno de pruebas (sandbox) desde la pestaña **Tribunal**: toca cualquier simulacro con candado y después **Ver Premium**. También desde **Progreso > Ajustes > Premium**.
+- Si esta compilación tiene la compra de prueba habilitada, Premium (un único desbloqueo, sin renovación) se puede probar en el sandbox de Apple desde la pestaña **Tribunal**: toca cualquier simulacro con candado y después **Ver Premium**. También desde **Progreso > Ajustes > Premium**.
 - El **Tribunal** es la tercera pestaña. La muestra **SIM.DEMO.01** es gratuita y se puede hacer entera.
-- La beta no muestra anuncios.
+- La beta interna de aprendizaje no muestra anuncios ni requiere una compra.
 - Contenido: preguntas originales y exámenes oficiales publicados por la Comunidad de Madrid, reproducidos según sus condiciones de reutilización. La app no está patrocinada por la Comunidad de Madrid.
 
 **English (for App Review):**
 - No sign-in is required: the app has no accounts.
-- Premium (monthly or yearly subscription with a 7-day free trial) can be purchased in the sandbox from the **Tribunal** tab: tap any locked mock exam, then **Ver Premium**. It is also under **Progreso > Ajustes > Premium**.
+- If enabled in this build, Premium (a one-time non-consumable purchase) can be tested in the sandbox from the **Tribunal** tab: tap any locked mock exam, then **Ver Premium**. It is also under **Progreso > Ajustes > Premium**.
 - **Tribunal** is the third tab. The sample exam **SIM.DEMO.01** is free and can be completed in full.
-- The beta shows no ads.
+- The internal learning beta shows no ads and requires no purchase.
 - Content: original questions plus official exams published by the Community of Madrid, reproduced under its reuse terms. The app is not sponsored by the Community of Madrid.
 
 ## Datos de contacto de la revisión

@@ -4,8 +4,8 @@ import SwiftUI
 /// principal (primero la muestra; luego el siguiente simulacro sin hacer) con «Continuar» si hay un
 /// intento activo o, si no, «Hacer en la app» e «Imprimir PDF» al mismo nivel. Debajo, los
 /// resultados anteriores y los bloques «Simulacros originales», «Convocatorias anteriores» y «Por
-/// bloques». Sin anuncios. Versión gratuita (fase 06 §1.2): solo la muestra SIM.DEMO.01; lo demás
-/// se ve con candado y, al tocarlo, abre la hoja de bloqueo con «Ver Premium».
+/// bloques». Sin anuncios. La práctica breve «Del juego al papel» y la muestra SIM.DEMO.01 son
+/// gratuitas; los demás simulacros y bloques conservan sus permisos de acceso.
 struct PantallaTribunal: View {
     let servicio: ServicioSesion
     @Environment(EntornoApp.self) private var entorno
@@ -19,6 +19,7 @@ struct PantallaTribunal: View {
     @State private var ronda: RondaViewModel?
     @State private var error: String?
     @State private var bloqueo: MotivoBloqueo?
+    @State private var verTransferencia = false
 
     private var acceso: ServicioAcceso { entorno.acceso }
 
@@ -31,6 +32,8 @@ struct PantallaTribunal: View {
                         .font(.subheadline).foregroundStyle(Paleta.textoSecundario).fixedSize(horizontal: false, vertical: true)
                     tarjetaPrincipal
                     if let oficialEnCurso { tarjetaOficialEnCurso(oficialEnCurso) }
+                    EntradaTransferenciaA1 { verTransferencia = true }
+                        .accessibilityIdentifier("abrirTransferenciaDesdeTribunal")
                     if let error { Text(error).font(.footnote).foregroundStyle(Paleta.fallo) }
                     resultados
                     seccion("Simulacros originales") {
@@ -52,7 +55,7 @@ struct PantallaTribunal: View {
                     seccion("Convocatorias anteriores") {
                         ForEach(convocatorias) { e in
                             let libre = acceso.permitido(.convocatoriasAnteriores)
-                            let filaConvocatoria = fila(e.nombre, detalle: "Reproducción literal · Comunidad de Madrid", icono: "building.columns",
+                            let filaConvocatoria = fila(e.nombre, detalle: "Prueba de la Comunidad de Madrid", icono: "building.columns",
                                                         estado: e.completo ? "Modo examen" : "Solo repaso", bloqueada: !libre)
                             Group {
                                 if libre {
@@ -64,6 +67,15 @@ struct PantallaTribunal: View {
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("convocatoria_\(e.id)")
                         }
+                    }
+                    if let fuente = URL(string: "https://www.comunidad.madrid/educacion/documentacion-procesos-selectivos-oposiciones-2026-maestros") {
+                        Link(destination: fuente) {
+                            Label("Documentos públicos de la convocatoria 2026", systemImage: "arrow.up.right.square")
+                                .font(.footnote.weight(.semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(minHeight: Medidas.tactilMinimo)
+                        }
+                        .accessibilityIdentifier("enlaceDocumentosPublicosTribunal")
                     }
                     seccion("Por bloques") {
                         Text("Práctica de 12–20 minutos con ítems de juego, explicación y pistas. Su puntuación no se compara con la del examen.")
@@ -90,6 +102,7 @@ struct PantallaTribunal: View {
         .fullScreenCover(item: $ronda, onDismiss: cargar) { r in
             PantallaRonda(modelo: r, ayudasDePrueba: entorno.opciones.ayudasDePrueba, enTribunal: true) { ronda = nil }
         }
+        .sheet(isPresented: $verTransferencia) { PantallaTransferenciaA1() }
         .sheet(item: $bloqueo) { m in HojaBloqueoPremium(motivo: m) }
         .sheet(item: $pdf) { s in
             HojaPDF(simulacro: s, empezarEnPapel: { pdf = nil; empezar(s, .papel) }, corregirEnPapel: { pdf = nil; corregirPapel(s) })
@@ -322,7 +335,16 @@ struct PantallaConvocatoria: View {
             VStack(alignment: .leading, spacing: Espacio.l) {
                 Text("Convocatoria \(examen.nombre)").font(.exhibicion(.title2))
                 Text(examen.cita).font(.footnote).fixedSize(horizontal: false, vertical: true)
-                if let url = URL(string: examen.fuente) { Link("Cuadernillo oficial (Comunidad de Madrid)", destination: url).font(.footnote.weight(.semibold)) }
+                if let url = URL(string: examen.fuente) {
+                    Link(destination: url) {
+                        Label(url.pathExtension.lowercased() == "pdf"
+                              ? "Abrir PDF oficial para imprimir" : "Descargar archivo oficial para imprimir",
+                              systemImage: "doc")
+                    }
+                    .buttonStyle(EstiloBotonSecundario())
+                    .accessibilityHint("Abre el cuadernillo original de la Comunidad de Madrid")
+                    .accessibilityIdentifier("abrirPDFOficial")
+                }
                 if examen.completo {
                     BotonPrincipal(titulo: "Hacer el examen (\(examen.duracionMin) min)", icono: "doc.text", acento: Paleta.primario, accion: empezar)
                         .disabled(bloqueado)

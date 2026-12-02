@@ -1,46 +1,33 @@
-# Monetización
+# Monetización de EduCulter
 
-> **Propósito:** modelo de pago, anuncios y su implementación (fase 06). Las decisiones están en [DECISIONES.md](DECISIONES.md), D-149 a D-160.
-> No se crea ningún producto en App Store Connect ni en AdMob sin autorización explícita. Los pasos del propietario están en [docs/legal/PENDIENTES_PROPIETARIO.md](docs/legal/PENDIENTES_PROPIETARIO.md).
+La candidata de lanzamiento sustituye los planes mensual y anual de la fase 06. No se han registrado productos ni activado cobros o anuncios reales.
 
-## 1. Modelo
-- **Premium:** un grupo de suscripción con dos suscripciones autorrenovables, las dos con 7 días gratis (una vez por grupo).
-  - `<bundleID>.premium.mensual`: 9,99 €/mes.
-  - `<bundleID>.premium.anual`: 49,99 €/año.
-- **Versión gratuita:** con anuncios intersticiales de Google AdMob y consentimiento de UMP.
-
-## 2. Qué es gratis y qué es de pago (D-152)
 | Función | Gratis | Premium |
 |---|---|---|
-| Aprendizaje: Camino, sesión diaria, Rescate, juegos, teoría y Glosario | Todo | Todo |
-| Anuncios | Sí, con las reglas del §3 | No |
-| Tribunal: la muestra SIM.DEMO.01 | Sí | Sí |
-| Tribunal: convocatorias anteriores (los 7 exámenes oficiales) | No | Sí |
-| Tribunal: simulacros, modo examen, corrección, informe y «Por bloques» | No | Sí |
-| Supervivencia | 1 partida al día | Ilimitada |
+| Camino, sesión diaria, Rescate, juegos, teoría, Glosario y Supervivencia | Sí | Sí |
+| Muestra del Tribunal: hacerla, corregirla o imprimirla | Sí | Sí |
+| Tribunal completo: simulacros, convocatorias en modo examen y corrección | No | Sí |
+| Anuncios | Ocasionales en práctica | Ninguno |
 
-## 3. Anuncios (D-157)
-- **Nunca:** con Premium, los 2 primeros días naturales, al abrir la app, a mitad de ronda, en la bienvenida ni en el Tribunal.
-- **Cuándo:** al dejar el resultado de una ronda terminada, uno cada 2 rondas y como mucho 4 al día.
-- **Sin espera:** si no hay anuncio cargado, se sigue sin él.
+## Un desbloqueo, sin renovación
 
-## 4. Implementación
-- **Acceso:**
-  - `ServicioAcceso` (StoreKit 2) es lo único que consulta StoreKit.
-  - Las vistas preguntan a `ServicioAcceso`, que aplica `TablaAcceso`.
-- **Anuncios:**
-  - `ServicioAnuncios` aplica `PoliticaAnuncios`.
-  - `ProveedorGoogle` es el único archivo que importa los SDK de Google.
-- **Configuración:**
-  - `Educulter.storekit`: tienda local para Debug y para los tests.
-  - `Config/Anuncios-*.xcconfig`: identificadores de AdMob. En Release están pendientes (marcador de ceros y `PENDIENTE`, D-161) hasta tener los reales.
+- Una compra no consumible de Apple: `com.educulter.app.premium.permanente` para el bundle estándar. Quita anuncios y abre el Tribunal completo. No hay período de prueba ni suscripciones a la venta en la candidata.
+- El precio visible procede de StoreKit. El del archivo `Educulter.storekit` solo sirve para el simulador; **no es el precio de lanzamiento**.
+- La pantalla ofrece «Restaurar compras». Solo concede acceso con una compra verificada. Un reembolso revoca el derecho; el aprendizaje gratuito y el progreso se conservan.
+- Si no se puede cargar la tienda, sigue funcionando la parte gratuita. No hay pasarela externa ni flujo de compra desde una publicidad.
 
-## 5. Pruebas
-- **Unitarias:** `Fase06Tests`.
-  - Política de anuncios.
-  - Servicio de anuncios con proveedor falso.
-  - Tabla de acceso.
-  - Identificadores.
-  - StoreKitTest: compra, prueba, caducidad, reembolso, restaurar y actualizaciones.
-- **Interfaz:** `TribunalUITests.testGratisSimulacroAbreHojaYPantallaPremium`.
-- **Sandbox (TestFlight):** necesita la membresía de pago, el acuerdo de apps de pago y los productos creados en App Store Connect.
+## Publicidad discreta
+
+- No sale al responder ni al ver la corrección. Solo al tocar **Otra ronda** o su equivalente después del resumen. **Terminar** sale directamente y también cuenta esa ronda para el siguiente descanso.
+- Dos primeros días naturales sin anuncios. A partir del tercero: al menos dos rondas completadas desde el último, diez minutos de separación y un máximo de dos al día. No se acumula deuda publicitaria.
+- Nunca al abrir la app, en la bienvenida, en el diagnóstico, en correcciones o en el Tribunal (incluida la muestra). Premium no pide ni presenta anuncios.
+- AdMob con UMP. Sin conexión, permisos suficientes o anuncio válido listo, no se espera ni se retrasa el siguiente ejercicio. Una presentación fallida no consume el cupo. Los cambios de privacidad invalidan los anuncios precargados.
+- No se añaden banners, vidas a cambio de publicidad ni anuncios al abandonar la app. Antes de subir la frecuencia, medir rondas terminadas, vuelta al día siguiente e ingresos reales por usuario.
+
+## Puertas de verificación
+
+1. **Simulador local:** compra, cancelación, restauración, reembolso, aplicación gratis sin conexión; anuncio de prueba solo al repetir y nunca en Tribunal o con Premium. Ver [puesta en marcha](docs/beta/PUESTA_EN_MARCHA_XCODE.md).
+2. **Beta interna de aprendizaje:** Release con IDs de AdMob pendientes, sin anuncios; no hace falta activar la compra para evaluar el aprendizaje.
+3. **Cobro y revisión pública:** verificar membresía y acuerdo, fijar un precio comercial, completar StoreKit sandbox, IDs de AdMob de producción y configuración de privacidad, publicar soporte y privacidad y revisar los anuncios. Ver [pendientes del propietario](docs/legal/PENDIENTES_PROPIETARIO.md). Nada de esto se activa desde el archivo local.
+
+Referencias: [directrices de Apple](https://developer.apple.com/app-store/review/guidelines/), [intersticiales de AdMob](https://developers.google.com/admob/ios/interstitial) y [consentimiento de Google UMP](https://developers.google.com/admob/ios/privacy).

@@ -156,7 +156,7 @@ struct SimulacrosEscritosTests {
     @MainActor
     func pdf() throws {
         for s in banco.tribunal.originales {
-            let doc = try #require(PDFDocument(data: PDFSimulacro.generar(s)))
+            let doc = try #require(PDFDocument(data: try PDFSimulacro.generar(s)))
             let pagina = try #require(doc.page(at: 0))
             #expect(abs(pagina.bounds(for: .mediaBox).width - 595.28) < 1 && abs(pagina.bounds(for: .mediaBox).height - 841.89) < 1)
             let texto = (0..<doc.pageCount).compactMap { doc.page(at: $0)?.string }.joined(separator: "\n")
@@ -166,6 +166,32 @@ struct SimulacrosEscritosTests {
             #expect(orden == orden.sorted(), "\(s.id): ids fuera de orden")
             #expect(texto.contains(s.entrada.titulo) && texto.contains(String(s.datos.texto.prefix(20))))
             #expect(!texto.contains(String(s.datos.preguntas[0].solucion.prefix(30))), "\(s.id): sin soluciones")
+        }
+    }
+
+    @Test("Un PDF ausente, desfasado o alterado nunca se sustituye por líneas genéricas")
+    func papelRechazaCambios() throws {
+        let simulacro = try #require(banco.tribunal.original("SIM.DEMO.01"))
+        let carpeta = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: carpeta) }
+        #expect(throws: PDFSimulacro.ErrorPapel.ausente) {
+            _ = try PDFSimulacro.cargar(simulacro, desde: carpeta)
+        }
+        let rutaManifiesto = carpeta.appendingPathComponent("manifiesto.json")
+        let rutaPDF = carpeta.appendingPathComponent(simulacro.id + ".pdf")
+        let entrada: [String: [String: Any]] = [
+            simulacro.id: ["revision": simulacro.entrada.revision, "sha256Datos": simulacro.entrada.sha256Datos, "sha256PDF": "0"]
+        ]
+        try JSONSerialization.data(withJSONObject: entrada).write(to: rutaManifiesto)
+        try Data("%PDF-manipulado".utf8).write(to: rutaPDF)
+        #expect(throws: PDFSimulacro.ErrorPapel.integridad) {
+            _ = try PDFSimulacro.cargar(simulacro, desde: carpeta)
+        }
+        var desfasado = simulacro
+        desfasado.entrada.revision += 1
+        #expect(throws: PDFSimulacro.ErrorPapel.desfasado) {
+            _ = try PDFSimulacro.cargar(desfasado, desde: carpeta)
         }
     }
 

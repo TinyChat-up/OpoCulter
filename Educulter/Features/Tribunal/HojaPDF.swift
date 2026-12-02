@@ -39,6 +39,7 @@ struct HojaPDF: View {
                         }
                     }
                     BotonPrincipal(titulo: "Empezar en papel", icono: "timer", acento: Paleta.primario) { empezarEnPapel() }
+                        .disabled(archivo == nil)
                         .accessibilityIdentifier("botonEmpezarPapel")
                     Button { corregirEnPapel() } label: {
                         Text("Corregir una prueba hecha en papel").multilineTextAlignment(.center)
