@@ -503,11 +503,6 @@ struct PantallaResumen: View {
                         .accessibilityIdentifier("textoRacha")
                 }
 
-                if let retoTransferencia, let abrirTransferencia {
-                    EntradaTransferenciaA1(reto: retoTransferencia) { abrirTransferencia(retoTransferencia) }
-                        .accessibilityIdentifier("abrirTransferenciaDesdeRonda")
-                }
-
                 // Los botones van al final del contenido (no fijos), para que nada quede cortado.
                 VStack(spacing: Espacio.m) {
                     BotonPrincipal(titulo: resumen.esSesion ? "5 minutos más" : "Otra ronda", icono: resumen.esSesion ? "plus" : "arrow.clockwise",
@@ -516,6 +511,22 @@ struct PantallaResumen: View {
                     Button("Terminar", action: terminar)
                         .buttonStyle(EstiloBotonSecundario())
                         .accessibilityIdentifier("botonTerminar")
+                    if let retoTransferencia, let abrirTransferencia {
+                        Button {
+                            abrirTransferencia(retoTransferencia)
+                        } label: {
+                            Text("Probar sin ayudas · opcional")
+                                .font(.subheadline.weight(.semibold))
+                                .multilineTextAlignment(.center)
+                                .foregroundStyle(Paleta.primario)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, minHeight: Medidas.tactilMinimo)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Abre un reto de respuesta escrita, sin nota")
+                        .accessibilityIdentifier("abrirTransferenciaDesdeRonda")
+                    }
                 }
                 .padding(.top, Espacio.s)
             }
