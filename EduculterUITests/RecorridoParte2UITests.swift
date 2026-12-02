@@ -46,10 +46,9 @@ final class RecorridoParte2UITests: CasoUI {
 
         // Hoy: foco Matemáticas y 5 minutos.
         XCTAssertTrue(app.buttons["botonEmpezarRonda"].waitForExistence(timeout: 15))
-        let mates = app.segmentedControls["selectorArea"].buttons["Matemáticas"]
-        visible(app, mates)
-        mates.tap()
+        elegirFocoSesion(app, "Matemáticas")
         elegirDuracion(app, 5)
+        mostrarOpcionesSesion(app, false)
         app.scrollViews.firstMatch.swipeDown()
         captura(app, "03_hoy")
         app.scrollViews.firstMatch.swipeUp()

@@ -76,8 +76,8 @@ final class HoyViewModel {
     }
 }
 
-/// Pestaña Hoy (05E parte 2 §3.1): la semana y la racha, un único botón «Empezar» con la duración
-/// debajo, los selectores de duración y de foco, y las baldosas de los modos. Nada más.
+/// Hoy entra por la sesión de práctica: un toque para empezar, ajustes opcionales y,
+/// después, la semana, la racha y los modos.
 struct PantallaHoy: View {
     @Environment(EntornoApp.self) private var entorno
     @State var modelo: HoyViewModel
@@ -85,6 +85,7 @@ struct PantallaHoy: View {
     var irA: (Pestana) -> Void = { _ in }
     @State private var mostrarRevision = false
     @State private var mostrarPerfil = false
+    @State private var mostrarOpcionesSesion = false
     @Environment(\.dynamicTypeSize) private var tamano
 
     var body: some View {
@@ -184,8 +185,8 @@ struct PantallaHoy: View {
 
     @ViewBuilder
     private func contenido(_ estado: EstadoHoy) -> some View {
-        if let meta = modelo.meta { semana(meta, estado) }
         panelSesion
+        if let meta = modelo.meta { semana(meta, estado) }
         baldosas(estado)
         #if DEBUG
         if entorno.opciones.almacenPruebas != nil {
@@ -246,7 +247,7 @@ struct PantallaHoy: View {
 
     // MARK: Sesión
 
-    /// La acción principal: «Empezar» con la duración debajo y, después, los selectores.
+    /// Empezar no requiere elegir nada. Duración, foco y carga estimada quedan a la vista.
     private var panelSesion: some View {
         let ajustes = entorno.ajustes
         let items = modelo.itemsPorDuracion[ajustes.duracion] ?? ajustes.duracion.itemsPorDefecto
@@ -254,24 +255,46 @@ struct PantallaHoy: View {
             VStack(alignment: .leading, spacing: Espacio.xs) {
                 Text("Sesión de hoy").font(.exhibicion(.title2)).foregroundStyle(Paleta.textoPrincipal)
                     .accessibilityAddTraits(.isHeader)
-                Text("Lo nuevo, el repaso que toca y los errores que estás corrigiendo.")
+                Text("Un poco de práctica y repaso.")
                     .font(.subheadline).foregroundStyle(Paleta.textoSecundario)
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: Espacio.s) {
                 BotonPrincipal(titulo: "Empezar", icono: "play.fill", acento: Paleta.primario) {
+                    mostrarOpcionesSesion = false
                     modelo.empezar(entorno.tipoRondaPrincipal)
                 }
                 .accessibilityIdentifier("botonEmpezarRonda")
-                Text("≈ \(ajustes.duracion.rawValue) min · \(items) preguntas")
+                Text("≈ \(ajustes.duracion.rawValue) min · \(ajustes.foco.nombre) · \(items) preguntas")
                     .font(.numerica(.footnote, peso: .regular))
                     .foregroundStyle(Paleta.textoSecundario)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("Unos \(ajustes.duracion.rawValue) minutos, \(items) preguntas")
+                    .accessibilityLabel("Unos \(ajustes.duracion.rawValue) minutos, foco \(ajustes.foco.nombre), \(items) preguntas")
                     .accessibilityIdentifier("duracionSesion")
             }
-            selectores
+            Button {
+                mostrarOpcionesSesion.toggle()
+            } label: {
+                HStack(spacing: Espacio.s) {
+                    Image(systemName: "slider.horizontal.3").accessibilityHidden(true)
+                    Text("Ajustar sesión")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: Espacio.s)
+                    Image(systemName: mostrarOpcionesSesion ? "chevron.up" : "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .accessibilityHidden(true)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Paleta.primario)
+                .frame(minHeight: Medidas.tactilMinimo)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(mostrarOpcionesSesion ? "Expandido" : "Contraído")
+            .accessibilityHint("Cambia la duración o el foco de la sesión")
+            .accessibilityIdentifier("opcionesSesion")
+            if mostrarOpcionesSesion { selectores }
         }
         .padding(Espacio.l)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -281,19 +304,45 @@ struct PantallaHoy: View {
     }
 
     private var selectores: some View {
-        let ajustes = entorno.ajustes
-        return VStack(alignment: .leading, spacing: Espacio.s) {
-            Picker("Duración", selection: Binding(get: { ajustes.duracion }, set: { var a = entorno.ajustes; a.duracion = $0; entorno.guardar(a) })) {
-                ForEach(DuracionSesion.allCases, id: \.self) { d in Text("\(d.rawValue) min").tag(d) }
+        VStack(alignment: .leading, spacing: Espacio.m) {
+            if tamano.isAccessibilitySize {
+                selectorDuracion.pickerStyle(.menu)
+                selectorFoco.pickerStyle(.menu)
+            } else {
+                VStack(alignment: .leading, spacing: Espacio.xs) {
+                    Text("Duración").font(.caption.weight(.semibold)).accessibilityHidden(true)
+                    selectorDuracion.pickerStyle(.segmented)
+                }
+                VStack(alignment: .leading, spacing: Espacio.xs) {
+                    Text("Foco").font(.caption.weight(.semibold)).accessibilityHidden(true)
+                    selectorFoco.pickerStyle(.segmented)
+                }
             }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("selectorDuracion")
-            Picker("Foco", selection: Binding(get: { ajustes.foco }, set: { var a = entorno.ajustes; a.foco = $0; entorno.guardar(a) })) {
-                ForEach(FocoSesion.allCases, id: \.self) { f in Text(f.nombre).tag(f) }
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("selectorArea")
         }
+        .foregroundStyle(Paleta.textoPrincipal)
+        .tint(Paleta.primario)
+    }
+
+    private var selectorDuracion: some View {
+        Picker("Duración", selection: Binding(get: { entorno.ajustes.duracion }, set: {
+            var a = entorno.ajustes
+            a.duracion = $0
+            entorno.guardar(a)
+        })) {
+            ForEach(DuracionSesion.allCases, id: \.self) { d in Text("\(d.rawValue) min").tag(d) }
+        }
+        .accessibilityIdentifier("selectorDuracion")
+    }
+
+    private var selectorFoco: some View {
+        Picker("Foco", selection: Binding(get: { entorno.ajustes.foco }, set: {
+            var a = entorno.ajustes
+            a.foco = $0
+            entorno.guardar(a)
+        })) {
+            ForEach(FocoSesion.allCases, id: \.self) { f in Text(f.nombre).tag(f) }
+        }
+        .accessibilityIdentifier("selectorArea")
     }
 
     // MARK: Modos
